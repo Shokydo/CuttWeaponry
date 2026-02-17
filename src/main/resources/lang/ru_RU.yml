@@ -1,0 +1,41 @@
+commands:
+  help:
+    header: "&6----- &aПомощь по CuttGuns &6-----"
+    give: "&e/cgun give &7- Выдать предметы игроку"
+    give_gun: "&e/cgun give gun <оружие> <игрок> &7- Выдать оружие игроку"
+    give_ammo: "&e/cgun give ammo <патроны> <игрок> [количество] &7- Выдать патроны игроку"
+    reload: "&e/cgun reload &7- Перезагрузить конфигурацию"
+    lang: "&e/cgun lang <en|ru> &7- Изменить язык"
+    help: "&e/cgun help &7- Показать эту справку"
+  give:
+    usage: "&cИспользование: /cgun give <gun|ammo>"
+    gun:
+      usage: "&cИспользование: /cgun give gun <оружие> <игрок>"
+      not_found: "&cОружие не найдено: %weapon%"
+      success: "&aВы выдали %weapon% игроку %player%"
+      success_target: "&aВам выдано оружие: %weapon%"
+    ammo:
+      usage: "&cИспользование: /cgun give ammo <патроны> <игрок> [количество]"
+      not_found: "&cПатроны не найдены: %ammo%"
+      invalid_amount: "&cНеверное количество. Должно быть положительным числом"
+      success: "&aВы выдали %amount%x %ammo% игроку %player%"
+      success_target: "&aВам выдано %amount%x %ammo%"
+  reload:
+    success: "&aКонфигурация CuttGuns перезагружена!"
+  lang:
+    current: "&aТекущий язык: %current%"
+    invalid: "&cНеверный язык. Используйте en_us или ru_ru"
+    changed: "&aЯзык изменен на %lang%"
+  errors:
+    no_permission: "&cУ вас нет прав для использования этой команды"
+    invalid_args: "&cНеверные аргументы. Используйте /cgun help"
+    unknown: "&cНеизвестная подкоманда. Используйте /cgun help"
+
+loading:
+  header: "CuttGuns включен версия %version%"
+  guns: "[ ----- ОРУЖИЕ ----- ]"
+  ammo: "[ ----- ПАТРОНЫ ----- ]"
+  reload_anims: "[ ----- АНИМАЦИИ ПЕРЕЗАРЯДКИ ----- ]"
+  no_guns: "  Нет загруженного оружия. Проверьте папку plugins/CuttGuns/guns"
+  no_ammo: "  Нет загруженных патронов. Проверьте папку plugins/CuttGuns/ammo"
+  no_anims: "  Нет загруженных анимаций. Проверьте папку plugins/CuttGuns/reload_anims"

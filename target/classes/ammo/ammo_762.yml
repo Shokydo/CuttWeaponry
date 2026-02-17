@@ -1,0 +1,28 @@
+ammo_762:
+  name: "<#FFAA00>7.62x39mm"
+  lore:
+    - "<#AAAAAA>Стандартные боеприпасы"
+    - "<#FFAA00>Урон: <#FFFFFF>10"
+    - "<#FFAA00>Отдача: <#FFFFFF>0.25"
+  material: "PAPER"
+  custom_model_data: 2001
+  max-stack: 64
+
+  shoot:
+    type: bullet
+    damage: 10
+    recoil: 0.25
+    spread: 0.05
+    zoom-recoil: 0.08
+    zoom-spread: 0.01
+
+  trace-particle:
+    effect_1:
+      particle: "end_rod"
+      color: "FF5555"
+      size: 0.5
+      duration: 1
+      amount: 50
+      speed: 0.5
+      offset: "0,0,0"
+      delay: 0

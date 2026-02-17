@@ -1,0 +1,38 @@
+ak47:
+  name: "<#FF5555>AK-47"
+  lore:
+    - "<#AAAAAA>Автомат Калашникова"
+    - "<#FF5555>Урон: <#FFFFFF>10"
+    - "<#FF5555>Скорострельность: <#FFFFFF>600 выстр/мин"
+  material: "WOODEN_SWORD"
+  custom_model_data: 1001
+  zoom_custom_model_data: 1002
+
+  reload:
+    anim: ak47_reload
+    reload-delay: 40
+    reload-sound: "minecraft:item.crossbow.loading_start"
+
+  shoot:
+    type: auto
+    shoot-delay: 4
+    recoil: 0.25
+    spread: 0.05
+
+  zoom:
+    zoom-effect: 2
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+
+  range:
+    max-range: 200
+    debuff-range-1: 100
+    debuff-range-multipier-1: 0.8
+    debuff-range-2: 150
+    debuff-range-multipier-2: 0.6
+    debuff-range-3: 180
+    debuff-range-multipier-3: 0.4
+
+  ammo:
+    max-ammo: 30
+    ammo-type: ammo_762

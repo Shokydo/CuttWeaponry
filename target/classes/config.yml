@@ -1,0 +1,35 @@
+# CUTT GUNS - 0.1 #
+# BINDS KEY: LEFT | SNEAK_LEFT | RIGHT | SNEAK_RIGHT | SWAP | SNEAK_SWAP | DROP | SNEAK_DROP #
+
+#SHOOT | ВЫСТРЕЛ
+shoot-key: right
+
+#ZOOM | ПРИЦЕЛ
+zoom-key: left
+
+#RELOAD | ПЕРЕЗАРЯДКА
+reload-key: swap
+
+#NO DROP GUN | РАЗРЕШЕНО ЛИ ВЫКИДЫВАТЬ
+undropable: true
+
+#UNSWAP (BINDKEY SWAP) | НЕ ПЕРЕМЕЩАТЬ НА КЛАВИШУ СМЕНЫ РУК
+unswapable: true
+
+#IF PLACEHOLDER DONT HAVE INFO | ЕСЛИ У ПЛЕЙСХОЛДЕРА НЕТУ ИФНОРМАЦИИ
+#current_name/current_gun_id/current_ammo_name
+#slot1-9_name/slot1-9_gun_id/slot1-9_ammo_name
+empty-placeholder: "---"
+
+#TRHOUGH BLOCKS AND MULTIPLIER DAMAGE | ПРОСТРЕЛИВАЕМЫЕ БЛОКИ И ИХ МНОЖИТЕЛЬ ЧЕРЕЗ НИХ
+through-blocks:
+  - "glass:0.8"
+  - "glass_pane:0.7"
+  - "oak_fence:0.6"
+  - "iron_bars:0.5"
+  - "cobweb:0.9"
+  - "water:0.4"
+  - "lava:0.3"
+
+#DEBUG
+debug: false

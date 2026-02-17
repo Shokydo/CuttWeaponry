@@ -1,0 +1,41 @@
+commands:
+  help:
+    header: "&6----- &aCuttGuns Help &6-----"
+    give: "&e/cgun give &7- Give items to players"
+    give_gun: "&e/cgun give gun <weapon> <player> &7- Give weapon to player"
+    give_ammo: "&e/cgun give ammo <ammo> <player> [amount] &7- Give ammo to player"
+    reload: "&e/cgun reload &7- Reload configuration"
+    lang: "&e/cgun lang <en|ru> &7- Change language"
+    help: "&e/cgun help &7- Show this help"
+  give:
+    usage: "&cUsage: /cgun give <gun|ammo>"
+    gun:
+      usage: "&cUsage: /cgun give gun <weapon> <player>"
+      not_found: "&cWeapon not found: %weapon%"
+      success: "&aYou gave %weapon% to %player%"
+      success_target: "&aYou received %weapon%"
+    ammo:
+      usage: "&cUsage: /cgun give ammo <ammo> <player> [amount]"
+      not_found: "&cAmmo not found: %ammo%"
+      invalid_amount: "&cInvalid amount. Must be a positive number"
+      success: "&aYou gave %amount%x %ammo% to %player%"
+      success_target: "&aYou received %amount%x %ammo%"
+  reload:
+    success: "&aCuttGuns configuration reloaded!"
+  lang:
+    current: "&aCurrent language: %current%"
+    invalid: "&cInvalid language. Use en_us or ru_ru"
+    changed: "&aLanguage changed to %lang%"
+  errors:
+    no_permission: "&cYou don't have permission to use this command"
+    invalid_args: "&cInvalid arguments. Use /cgun help"
+    unknown: "&cUnknown subcommand. Use /cgun help"
+
+loading:
+  header: "CuttGuns Enabled version %version%"
+  guns: "[ ----- GUNS ----- ]"
+  ammo: "[ ----- AMMO ----- ]"
+  reload_anims: "[ ----- RELOAD-ANIMS ----- ]"
+  no_guns: "  No weapons loaded. Check plugins/CuttGuns/guns folder"
+  no_ammo: "  No ammo loaded. Check plugins/CuttGuns/ammo folder"
+  no_anims: "  No animations loaded. Check plugins/CuttGuns/reload_anims folder"
