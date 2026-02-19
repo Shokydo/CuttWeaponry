@@ -299,6 +299,10 @@ public class ShootHandler {
             plugin.debug("No ammo selected for fraction shot");
             return;
         }
+        if (pwd.getCurrentAmmo() <= 0) {
+            plugin.debug("No ammo left for fraction shot");
+            return;
+        }
         pwd.setCurrentAmmo(pwd.getCurrentAmmo() - 1);
         fireSingleShot(player, weapon, pwd, ammo);
     }
@@ -392,6 +396,11 @@ public class ShootHandler {
         AmmoType ammo = getSelectedAmmo(pwd, weapon);
         if (ammo == null) {
             plugin.debug("No ammo selected for single shoot");
+            return;
+        }
+
+        if (pwd.getCurrentAmmo() <= 0) {
+            plugin.debug("No ammo left for single shoot");
             return;
         }
 
