@@ -37,20 +37,30 @@ public class PlayerDataManager {
      * Получает UUID предмета из ItemStack
      */
     public String getItemUuid(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) return null;
+        if (item == null || !item.hasItemMeta()) {
+            plugin.debug("getItemUuid - No item or no meta");
+            return null;
+        }
         
         NamespacedKey uuidKey = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_uuid");
-        return item.getItemMeta().getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
+        String uuid = item.getItemMeta().getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
+        plugin.debug("getItemUuid - UUID: " + uuid);
+        return uuid;
     }
 
     /**
      * Получает ID оружия из ItemStack
      */
     public String getItemWeaponId(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) return null;
+        if (item == null || !item.hasItemMeta()) {
+            plugin.debug("getItemWeaponId - No item or no meta");
+            return null;
+        }
         
         NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
-        return item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        String id = item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        plugin.debug("getItemWeaponId - ID: " + id);
+        return id;
     }
 
     /**
@@ -106,7 +116,9 @@ public class PlayerDataManager {
      * Получает текущее UUID оружия для игрока
      */
     public String getCurrentWeaponUuid(Player player) {
-        return playerCurrentWeaponUuid.get(player.getUniqueId());
+        String uuid = playerCurrentWeaponUuid.get(player.getUniqueId());
+        plugin.debug("getCurrentWeaponUuid for " + player.getName() + ": " + uuid);
+        return uuid;
     }
 
     /**
@@ -115,6 +127,10 @@ public class PlayerDataManager {
     public void updateWeaponAmmo(Player player, ItemStack weaponItem) {
         String weaponUuid = getItemUuid(weaponItem);
         String weaponId = getItemWeaponId(weaponItem);
+        
+        plugin.debug("updateWeaponAmmo - Player: " + player.getName());
+        plugin.debug("updateWeaponAmmo - Item UUID: " + weaponUuid);
+        plugin.debug("updateWeaponAmmo - Item ID: " + weaponId);
         
         if (weaponUuid == null || weaponId == null) {
             plugin.debug("No weapon UUID or ID found in item");
@@ -133,6 +149,8 @@ public class PlayerDataManager {
                 ? weapon.getAmmoConfig().getMaxAmmo() : 0;
             setAmmoForWeapon(weaponUuid, initialAmmo);
             plugin.debug("Initialized ammo for new weapon UUID " + weaponUuid + ": " + initialAmmo);
+        } else {
+            plugin.debug("Existing weapon UUID " + weaponUuid + " has ammo: " + weaponAmmoMap.get(weaponUuid));
         }
         
         // Обновляем текущее UUID оружия для игрока
@@ -154,7 +172,11 @@ public class PlayerDataManager {
      */
     public boolean hasAmmo(Player player) {
         String weaponUuid = getCurrentWeaponUuid(player);
-        return weaponUuid != null && getAmmoForWeapon(weaponUuid) > 0;
+        if (weaponUuid == null) {
+            return false;
+        }
+        int ammo = getAmmoForWeapon(weaponUuid);
+        return ammo > 0;
     }
 
     /**
@@ -162,6 +184,9 @@ public class PlayerDataManager {
      */
     public int getCurrentAmmo(Player player) {
         String weaponUuid = getCurrentWeaponUuid(player);
+        if (weaponUuid == null) {
+            return 0;
+        }
         return getAmmoForWeapon(weaponUuid);
     }
 
@@ -170,7 +195,14 @@ public class PlayerDataManager {
      */
     public void setCurrentAmmo(Player player, int ammo) {
         String weaponUuid = getCurrentWeaponUuid(player);
-        setAmmoForWeapon(weaponUuid, ammo);
+        if (weaponUuid != null) {
+            int oldAmmo = getAmmoForWeapon(weaponUuid);
+            setAmmoForWeapon(weaponUuid, ammo);
+            // Логируем только при изменении количества патронов
+            if (oldAmmo != ammo) {
+                plugin.debug("Ammo changed for " + player.getName() + " (UUID: " + weaponUuid + "): " + oldAmmo + " -> " + ammo);
+            }
+        }
     }
 
     /**

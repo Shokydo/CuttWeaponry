@@ -4,6 +4,11 @@ import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.inventory.meta.ItemMeta;
+
 import ru.shokydo.cuttguns.CuttGuns;
 import ru.shokydo.cuttguns.Weapon;
 import ru.shokydo.cuttguns.AmmoType;
@@ -74,13 +79,12 @@ public class CuttGunsExpansion extends PlaceholderExpansion {
     }
 
     private String handleCurrentWeapon(Player player, String identifier) {
-        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
-        Weapon weapon = plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
-
-        // Если нет оружия в руке, возвращаем пустой плейсхолдер
-        if (weapon == null) {
-            return emptyPlaceholder;
-        }
+        // Получаем текущий предмет в руке и определяем оружие по нему (динамически)
+        org.bukkit.inventory.ItemStack held = player.getInventory().getItemInMainHand();
+        String weaponId = detectWeaponId(held);
+        if (weaponId == null) return emptyPlaceholder;
+        Weapon weapon = plugin.getWeaponManager().getWeapon(weaponId);
+        if (weapon == null) return emptyPlaceholder;
 
         switch (identifier) {
             case "name":
@@ -88,7 +92,8 @@ public class CuttGunsExpansion extends PlaceholderExpansion {
             case "gun_id":
                 return weapon.getId();
             case "ammo":
-                return String.valueOf(pwd.getCurrentAmmo());
+                // Текущее количество патронов — берем из PlayerDataManager по игроку/оружию
+                return String.valueOf(plugin.getPlayerDataManager().getCurrentAmmo(player));
             case "max_ammo":
                 return String.valueOf(weapon.getAmmoConfig().getMaxAmmo());
             case "have_ammo":
@@ -144,34 +149,16 @@ public class CuttGunsExpansion extends PlaceholderExpansion {
 
     private String detectWeaponId(org.bukkit.inventory.ItemStack item) {
         if (item == null || !item.hasItemMeta()) return null;
-
         try {
-            Object itemMeta = item.getItemMeta();
-            if (itemMeta == null) return null;
-
-            Class<?> metaClass = itemMeta.getClass();
-
-            // Получаем метод hasCustomModelData и устанавливаем доступ
-            java.lang.reflect.Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
-            hasCustomModelData.setAccessible(true);
-
-            if (!(boolean) hasCustomModelData.invoke(itemMeta)) return null;
-
-            // Получаем метод getCustomModelData и устанавливаем доступ
-            java.lang.reflect.Method getCustomModelData = metaClass.getMethod("getCustomModelData");
-            getCustomModelData.setAccessible(true);
-
-            int currentCMD = (int) getCustomModelData.invoke(itemMeta);
-
-            for (Weapon weapon : plugin.getWeaponManager().getWeapons().values()) {
-                if (weapon.matchesCustomModelData(currentCMD)) {
-                    return weapon.getId();
-                }
+            ItemMeta meta = item.getItemMeta();
+            if (meta == null) return null;
+            NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
+            if (meta.getPersistentDataContainer().has(key, PersistentDataType.STRING)) {
+                return meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
             }
         } catch (Exception e) {
             plugin.getLogger().warning("Error detecting weapon: " + e.getMessage());
         }
-
         return null;
     }
 }
