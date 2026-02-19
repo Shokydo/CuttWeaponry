@@ -1,9 +1,12 @@
 package ru.shokydo.cuttguns;
 
 import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.HashMap;
 import java.util.List;
@@ -12,77 +15,180 @@ import java.util.UUID;
 
 public class PlayerDataManager {
     private final CuttGuns plugin;
-    private final Map<UUID, PlayerWeaponData> playerData = new HashMap<>();
-    private final Map<UUID, Map<String, Integer>> ammoCounts = new HashMap<>();
-    private final Map<UUID, Map<String, Boolean>> reloadingStates = new HashMap<>();
-    private final Map<UUID, Map<String, Boolean>> zoomStates = new HashMap<>();
-
+    // Храним патроны по UUID предмета (уникальный идентификатор каждого оружия)
+    // Ключ: UUID предмета-оружия, Значение: текущий патрон в магазине
+    private final Map<String, Integer> weaponAmmoMap = new HashMap<>();
+    // Кэш для отслеживания, какой игрок держит какой UUID оружия
+    private final Map<UUID, String> playerCurrentWeaponUuid = new HashMap<>();
+    
     public PlayerDataManager(CuttGuns plugin) {
         this.plugin = plugin;
     }
 
     public PlayerWeaponData getPlayerData(UUID uuid) {
-        return playerData.computeIfAbsent(uuid, k -> new PlayerWeaponData(uuid));
+        return plugin.playerData.computeIfAbsent(uuid, k -> new PlayerWeaponData(uuid));
     }
 
     public void saveAll() {
         // Сохранение данных
     }
 
-    public boolean hasAmmoData(UUID uuid, String ammoType) {
-        return ammoCounts.containsKey(uuid) && ammoCounts.get(uuid).containsKey(ammoType);
+    /**
+     * Получает UUID предмета из ItemStack
+     */
+    public String getItemUuid(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return null;
+        
+        NamespacedKey uuidKey = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_uuid");
+        return item.getItemMeta().getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
     }
 
-    public int getAmmoCount(UUID uuid, String ammoType) {
-        if (!hasAmmoData(uuid, ammoType)) {
-            return 0;
+    /**
+     * Получает ID оружия из ItemStack
+     */
+    public String getItemWeaponId(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return null;
+        
+        NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
+        return item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+    }
+
+    /**
+     * Устанавливает количество патронов для конкретного UUID оружия
+     */
+    public void setAmmoForWeapon(String weaponUuid, int ammo) {
+        if (weaponUuid != null) {
+            weaponAmmoMap.put(weaponUuid, ammo);
+            plugin.debug("Set ammo " + ammo + " for weapon UUID " + weaponUuid);
         }
-        return ammoCounts.get(uuid).get(ammoType);
     }
 
-    public boolean isReloading(UUID uuid, String ammoType) {
-        return reloadingStates.containsKey(uuid) &&
-                reloadingStates.get(uuid).containsKey(ammoType) &&
-                reloadingStates.get(uuid).get(ammoType);
+    /**
+     * Получает количество патронов для конкретного UUID оружия
+     */
+    public int getAmmoForWeapon(String weaponUuid) {
+        if (weaponUuid == null) return 0;
+        return weaponAmmoMap.getOrDefault(weaponUuid, 0);
     }
 
-    public boolean isZoomed(UUID uuid, String ammoType) {
-        return zoomStates.containsKey(uuid) &&
-                zoomStates.get(uuid).containsKey(ammoType) &&
-                zoomStates.get(uuid).get(ammoType);
+    /**
+     * Добавляет патроны к конкретному UUID оружия
+     */
+    public void addAmmoToWeapon(String weaponUuid, int amount) {
+        if (weaponUuid == null) return;
+        int current = getAmmoForWeapon(weaponUuid);
+        setAmmoForWeapon(weaponUuid, current + amount);
     }
 
-    public void updateAmmoData(Player player) {
-        plugin.debug("Updating ammo data for " + player.getName());
+    /**
+     * Удаляет патроны из конкретного UUID оружия
+     */
+    public void removeAmmoFromWeapon(String weaponUuid, int amount) {
+        if (weaponUuid == null) return;
+        int current = getAmmoForWeapon(weaponUuid);
+        setAmmoForWeapon(weaponUuid, Math.max(0, current - amount));
+    }
 
-        UUID uuid = player.getUniqueId();
-        ammoCounts.putIfAbsent(uuid, new HashMap<>());
-        reloadingStates.putIfAbsent(uuid, new HashMap<>());
-        zoomStates.putIfAbsent(uuid, new HashMap<>());
+    /**
+     * Обновляет текущее UUID оружия для игрока
+     */
+    public void setCurrentWeaponUuid(Player player, String weaponUuid) {
+        if (weaponUuid != null && !weaponUuid.isEmpty()) {
+            playerCurrentWeaponUuid.put(player.getUniqueId(), weaponUuid);
+            plugin.debug("Set current weapon UUID " + weaponUuid + " for player " + player.getName());
+        } else {
+            playerCurrentWeaponUuid.remove(player.getUniqueId());
+            plugin.debug("Cleared current weapon UUID for player " + player.getName());
+        }
+    }
 
-        // Получаем все типы оружия
-        for (Weapon weapon : plugin.getWeaponManager().getWeapons().values()) {
-            // Получаем ID всех типов патронов для этого оружия
-            List<String> ammoTypeIds = weapon.getAmmoConfig().getAmmoTypes();
+    /**
+     * Получает текущее UUID оружия для игрока
+     */
+    public String getCurrentWeaponUuid(Player player) {
+        return playerCurrentWeaponUuid.get(player.getUniqueId());
+    }
 
-            for (String ammoTypeId : ammoTypeIds) {
-                int count = 0;
-                AmmoType ammo = plugin.getWeaponManager().getAmmoType(ammoTypeId);
+    /**
+     * Обновляет информацию о патронах при смене оружия
+     */
+    public void updateWeaponAmmo(Player player, ItemStack weaponItem) {
+        String weaponUuid = getItemUuid(weaponItem);
+        String weaponId = getItemWeaponId(weaponItem);
+        
+        if (weaponUuid == null || weaponId == null) {
+            plugin.debug("No weapon UUID or ID found in item");
+            return;
+        }
+        
+        Weapon weapon = plugin.getWeaponManager().getWeapon(weaponId);
+        if (weapon == null) {
+            plugin.debug("Weapon not found: " + weaponId);
+            return;
+        }
+        
+        // Если для этого UUID ещё нет патронов, инициализируем
+        if (!weaponAmmoMap.containsKey(weaponUuid)) {
+            int initialAmmo = player.getGameMode() == org.bukkit.GameMode.CREATIVE 
+                ? weapon.getAmmoConfig().getMaxAmmo() : 0;
+            setAmmoForWeapon(weaponUuid, initialAmmo);
+            plugin.debug("Initialized ammo for new weapon UUID " + weaponUuid + ": " + initialAmmo);
+        }
+        
+        // Обновляем текущее UUID оружия для игрока
+        setCurrentWeaponUuid(player, weaponUuid);
+        
+        plugin.debug("Updated weapon ammo for " + player.getName() + ": UUID=" + weaponUuid + ", Ammo=" + getAmmoForWeapon(weaponUuid));
+    }
 
-                if (ammo == null) continue;
+    /**
+     * Очищает данные для игрока при выходе
+     */
+    public void clearPlayerData(Player player) {
+        playerCurrentWeaponUuid.remove(player.getUniqueId());
+        // Не очищаем weaponAmmoMap - патроны сохраняются за UUID оружия
+    }
 
-                for (ItemStack item : player.getInventory().getContents()) {
-                    if (item != null && isAmmoItem(item, ammo)) {
-                        count += item.getAmount();
-                    }
-                }
+    /**
+     * Проверяет, есть ли патроны у текущего оружия игрока
+     */
+    public boolean hasAmmo(Player player) {
+        String weaponUuid = getCurrentWeaponUuid(player);
+        return weaponUuid != null && getAmmoForWeapon(weaponUuid) > 0;
+    }
 
-                ammoCounts.get(uuid).put(ammoTypeId, count);
-                plugin.debug("Ammo count for " + ammoTypeId + ": " + count);
+    /**
+     * Получает количество патронов текущего оружия игрока
+     */
+    public int getCurrentAmmo(Player player) {
+        String weaponUuid = getCurrentWeaponUuid(player);
+        return getAmmoForWeapon(weaponUuid);
+    }
+
+    /**
+     * Устанавливает количество патронов текущего оружия игрока
+     */
+    public void setCurrentAmmo(Player player, int ammo) {
+        String weaponUuid = getCurrentWeaponUuid(player);
+        setAmmoForWeapon(weaponUuid, ammo);
+    }
+
+    /**
+     * Получает общее количество патронов подходящего типа в инвентаре игрока
+     */
+    public int getTotalAmmoCount(Player player, Weapon weapon) {
+        int total = 0;
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item != null && isAmmoItemForWeapon(item, weapon)) {
+                total += item.getAmount();
             }
         }
+        return total;
     }
 
+    /**
+     * Получает название типа патронов текущего оружия
+     */
     public String getCurrentAmmoName(Player player, Weapon weapon) {
         for (String ammoTypeId : weapon.getAmmoConfig().getAmmoTypes()) {
             AmmoType ammo = plugin.getWeaponManager().getAmmoType(ammoTypeId);
@@ -97,54 +203,9 @@ public class PlayerDataManager {
         return "";
     }
 
-    public int getTotalAmmoCount(Player player, Weapon weapon) {
-        int total = 0;
-        List<String> ammoTypeIds = weapon.getAmmoConfig().getAmmoTypes();
-
-        for (String ammoTypeId : ammoTypeIds) {
-            AmmoType ammo = plugin.getWeaponManager().getAmmoType(ammoTypeId);
-            if (ammo != null) {
-                for (ItemStack item : player.getInventory().getContents()) {
-                    if (item != null && isAmmoItem(item, ammo)) {
-                        total += item.getAmount();
-                    }
-                }
-            }
-        }
-
-        plugin.debug("Total ammo count for weapon: " + total);
-        return total;
-    }
-
-    public void removeAmmo(Player player, Weapon weapon, int amount) {
-        plugin.debug("Removing " + amount + " ammo from " + player.getName());
-
-        List<String> ammoTypeIds = weapon.getAmmoConfig().getAmmoTypes();
-
-        for (ItemStack item : player.getInventory().getContents()) {
-            if (amount <= 0) break;
-
-            if (item != null) {
-                for (String ammoTypeId : ammoTypeIds) {
-                    AmmoType ammo = plugin.getWeaponManager().getAmmoType(ammoTypeId);
-                    if (ammo != null && isAmmoItem(item, ammo)) {
-                        int toRemove = Math.min(amount, item.getAmount());
-                        if (toRemove == item.getAmount()) {
-                            item.setAmount(0);
-                        } else {
-                            item.setAmount(item.getAmount() - toRemove);
-                        }
-                        amount -= toRemove;
-                        break;
-                    }
-                }
-            }
-        }
-
-        // Обновляем данные об амуниции
-        updateAmmoData(player);
-    }
-
+    /**
+     * Проверяет, является ли предмет патроном данного типа
+     */
     private boolean isAmmoItem(ItemStack item, AmmoType ammo) {
         if (item == null || !item.hasItemMeta()) return false;
 
@@ -154,55 +215,101 @@ public class PlayerDataManager {
 
             Class<?> metaClass = itemMeta.getClass();
 
-            // Получаем метод hasCustomModelData и устанавливаем доступ
             java.lang.reflect.Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
             hasCustomModelData.setAccessible(true);
 
             if (!(boolean) hasCustomModelData.invoke(itemMeta)) return false;
 
-            // Получаем метод getCustomModelData и устанавливаем доступ
             java.lang.reflect.Method getCustomModelData = metaClass.getMethod("getCustomModelData");
             getCustomModelData.setAccessible(true);
 
             int cmd = (int) getCustomModelData.invoke(itemMeta);
 
-            return cmd == ammo.getCustomModelData();
+            if (cmd == ammo.getCustomModelData()) {
+                if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
+                    String display = ChatColor.stripColor(item.getItemMeta().getDisplayName()).trim();
+                    String expected = stripHexTags(ammo.getName());
+                    expected = ChatColor.stripColor(expected).trim();
+                    if (!expected.isEmpty() && display.equalsIgnoreCase(expected)) {
+                        return true;
+                    } else {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            return false;
         } catch (Exception e) {
             plugin.getLogger().warning("Error checking ammo item: " + e.getMessage());
             return false;
         }
     }
 
-    private AmmoType detectAmmoType(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) return null;
+    /**
+     * Удаляет патроны из инвентаря игрока
+     */
+    public void removeAmmo(Player player, Weapon weapon, int amount) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (amount <= 0) break;
+            if (item != null && isAmmoItemForWeapon(item, weapon)) {
+                int toRemove = Math.min(amount, item.getAmount());
+                if (toRemove == item.getAmount()) {
+                    item.setAmount(0);
+                } else {
+                    item.setAmount(item.getAmount() - toRemove);
+                }
+                amount -= toRemove;
+            }
+        }
+    }
+
+    /**
+     * Проверяет, является ли предмет патроном для данного оружия
+     */
+    private boolean isAmmoItemForWeapon(ItemStack item, Weapon weapon) {
+        if (item == null || !item.hasItemMeta()) return false;
 
         try {
             Object itemMeta = item.getItemMeta();
-            if (itemMeta == null) return null;
+            if (itemMeta == null) return false;
 
             Class<?> metaClass = itemMeta.getClass();
 
-            // Получаем метод hasCustomModelData и устанавливаем доступ
             java.lang.reflect.Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
             hasCustomModelData.setAccessible(true);
 
-            if (!(boolean) hasCustomModelData.invoke(itemMeta)) return null;
+            if (!(boolean) hasCustomModelData.invoke(itemMeta)) return false;
 
-            // Получаем метод getCustomModelData и устанавливаем доступ
             java.lang.reflect.Method getCustomModelData = metaClass.getMethod("getCustomModelData");
             getCustomModelData.setAccessible(true);
 
             int cmd = (int) getCustomModelData.invoke(itemMeta);
 
-            for (AmmoType ammo : plugin.getWeaponManager().getAmmoTypes().values()) {
-                if (ammo.getCustomModelData() == cmd) {
-                    return ammo;
+            for (String ammoType : weapon.getAmmoConfig().getAmmoTypes()) {
+                AmmoType ammo = plugin.getWeaponManager().getAmmoType(ammoType);
+                if (ammo != null && ammo.getCustomModelData() == cmd) {
+                    if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
+                        String display = ChatColor.stripColor(item.getItemMeta().getDisplayName()).trim();
+                        String expected = stripHexTags(ammo.getName());
+                        expected = ChatColor.stripColor(expected).trim();
+                        if (!expected.isEmpty() && display.equalsIgnoreCase(expected)) {
+                            return true;
+                        } else {
+                            continue;
+                        }
+                    }
+                    return true;
                 }
             }
         } catch (Exception e) {
-            plugin.getLogger().warning("Error detecting ammo: " + e.getMessage());
+            plugin.getLogger().warning("Error checking ammo item: " + e.getMessage());
         }
 
-        return null;
+        return false;
+    }
+
+    private String stripHexTags(String input) {
+        if (input == null) return "";
+        return input.replaceAll("<#([A-Fa-f0-9]{6})>", "");
     }
 }

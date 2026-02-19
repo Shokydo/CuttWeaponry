@@ -10,6 +10,14 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.ChatColor;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class WeaponUpdateHandler implements Listener {
     private final CuttGuns plugin;
@@ -96,29 +104,26 @@ public class WeaponUpdateHandler implements Listener {
 
         // Проверяем, есть ли оружие в руке
         String newWeaponId = detectWeaponId(mainHand);
+        String newWeaponUuid = plugin.getPlayerDataManager().getItemUuid(mainHand);
 
-        plugin.debug("Detected weapon ID: " + newWeaponId);
+        plugin.debug("Detected weapon ID: " + newWeaponId + ", UUID: " + newWeaponUuid);
 
-        // Если оружие изменилось
-        if (!newWeaponId.equals(pwd.getCurrentWeaponId())) {
+        // Если оружие изменилось (по ID или UUID)
+        if (!newWeaponId.equals(pwd.getCurrentWeaponId()) || 
+            (newWeaponUuid != null && !newWeaponUuid.equals(plugin.getPlayerDataManager().getCurrentWeaponUuid(player)))) {
             plugin.debug("Weapon changed from " + pwd.getCurrentWeaponId() + " to " + newWeaponId);
 
             // Обновляем ID оружия
             pwd.setCurrentWeaponId(newWeaponId);
 
-            // Если новое оружие найдено
-            if (!newWeaponId.isEmpty()) {
+            // Обновляем данные о патронах для нового оружия
+            if (!newWeaponId.isEmpty() && newWeaponUuid != null) {
                 Weapon weapon = plugin.getWeaponManager().getWeapon(newWeaponId);
                 if (weapon != null) {
-                    // Устанавливаем количество патронов по умолчанию
-                    // В креативе игрок получает полный магазин, в других режимах - пустой
-                    if (player.getGameMode() == GameMode.CREATIVE) {
-                        pwd.setCurrentAmmo(weapon.getAmmoConfig().getMaxAmmo());
-                        plugin.debug("Set ammo to max (" + weapon.getAmmoConfig().getMaxAmmo() + ") in creative mode");
-                    } else {
-                        pwd.setCurrentAmmo(0);
-                        plugin.debug("Set ammo to 0 in survival mode");
-                    }
+                    // Обновляем патроны для этого UUID оружия
+                    plugin.getPlayerDataManager().updateWeaponAmmo(player, mainHand);
+                    pwd.setCurrentAmmo(plugin.getPlayerDataManager().getAmmoForWeapon(newWeaponUuid));
+                    plugin.debug("Loaded ammo: " + pwd.getCurrentAmmo() + " for weapon UUID " + newWeaponUuid);
 
                     pwd.setReloading(false);
 
@@ -137,73 +142,6 @@ public class WeaponUpdateHandler implements Listener {
                 }
             }
         }
-
-        // Всегда обновляем информацию о патронах для текущего оружия
-        updateAmmoCountForCurrentWeapon(player, pwd);
-    }
-
-    /**
-     * Обновляет количество патронов для текущего оружия
-     */
-    private void updateAmmoCountForCurrentWeapon(org.bukkit.entity.Player player, PlayerWeaponData pwd) {
-        String currentWeaponId = pwd.getCurrentWeaponId();
-        if (currentWeaponId.isEmpty()) return;
-
-        Weapon weapon = plugin.getWeaponManager().getWeapon(currentWeaponId);
-        if (weapon == null) return;
-
-        plugin.debug("Updating ammo count for weapon: " + currentWeaponId);
-
-        // Получаем все патроны нужного типа в инвентаре
-        int totalAmmo = 0;
-        for (ItemStack item : player.getInventory().getContents()) {
-            if (item != null && isAmmoItem(item, weapon)) {
-                totalAmmo += item.getAmount();
-            }
-        }
-
-        plugin.debug("Total ammo in inventory: " + totalAmmo);
-
-        // Обновляем общее количество патронов этого типа
-        plugin.getPlayerDataManager().updateAmmoData(player);
-    }
-
-    /**
-     * Проверяет, является ли предмет патроном для данного оружия
-     */
-    private boolean isAmmoItem(ItemStack item, Weapon weapon) {
-        if (item == null || !item.hasItemMeta()) return false;
-
-        try {
-            Object itemMeta = item.getItemMeta();
-            if (itemMeta == null) return false;
-
-            Class<?> metaClass = itemMeta.getClass();
-
-            // Получаем метод hasCustomModelData и устанавливаем доступ
-            java.lang.reflect.Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
-            hasCustomModelData.setAccessible(true);
-
-            if (!(boolean) hasCustomModelData.invoke(itemMeta)) return false;
-
-            // Получаем метод getCustomModelData и устанавливаем доступ
-            java.lang.reflect.Method getCustomModelData = metaClass.getMethod("getCustomModelData");
-            getCustomModelData.setAccessible(true);
-
-            int cmd = (int) getCustomModelData.invoke(itemMeta);
-
-            // Проверяем, соответствует ли CMD одному из типов патронов оружия
-            for (String ammoType : weapon.getAmmoConfig().getAmmoTypes()) {
-                AmmoType ammo = plugin.getWeaponManager().getAmmoType(ammoType);
-                if (ammo != null && ammo.getCustomModelData() == cmd) {
-                    return true;
-                }
-            }
-        } catch (Exception e) {
-            plugin.getLogger().warning("Error checking ammo item: " + e.getMessage());
-        }
-
-        return false;
     }
 
     /**
@@ -211,38 +149,13 @@ public class WeaponUpdateHandler implements Listener {
      */
     private String detectWeaponId(ItemStack item) {
         if (item == null || !item.hasItemMeta()) return "";
-
-        try {
-            Object itemMeta = item.getItemMeta();
-            if (itemMeta == null) return "";
-
-            Class<?> metaClass = itemMeta.getClass();
-
-            // Получаем метод hasCustomModelData и устанавливаем доступ
-            java.lang.reflect.Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
-            hasCustomModelData.setAccessible(true);
-
-            if (!(boolean) hasCustomModelData.invoke(itemMeta)) return "";
-
-            // Получаем метод getCustomModelData и устанавливаем доступ
-            java.lang.reflect.Method getCustomModelData = metaClass.getMethod("getCustomModelData");
-            getCustomModelData.setAccessible(true);
-
-            int currentCMD = (int) getCustomModelData.invoke(itemMeta);
-
-            plugin.debug("Item CMD: " + currentCMD);
-
-            // Ищем оружие с соответствующим CMD
-            for (Weapon weapon : plugin.getWeaponManager().getWeapons().values()) {
-                if (weapon.matchesCustomModelData(currentCMD)) {
-                    plugin.debug("Found matching weapon: " + weapon.getId() + " (CMD: " + weapon.getCustomModelData() + ")");
-                    return weapon.getId();
-                }
-            }
-        } catch (Exception e) {
-            plugin.getLogger().warning("Error detecting weapon: " + e.getMessage());
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return "";
+        NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
+        if (meta.getPersistentDataContainer().has(key, PersistentDataType.STRING)) {
+            String gid = meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+            return gid != null ? gid : "";
         }
-
         return "";
     }
 }

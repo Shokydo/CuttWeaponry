@@ -7,9 +7,13 @@ import ru.shokydo.cuttguns.placeholder.CuttGunsExpansion;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import java.util.logging.Level;
 
 public class CuttGuns extends JavaPlugin {
+    final Map<UUID, PlayerWeaponData> playerData = new HashMap<>();
     private PlayerDataManager playerDataManager;
     private WeaponManager weaponManager;
     private ProtectionHandler protectionHandler;

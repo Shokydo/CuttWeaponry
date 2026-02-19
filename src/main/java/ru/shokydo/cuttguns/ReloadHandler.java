@@ -7,6 +7,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.lang.reflect.Method;
 
@@ -38,7 +41,8 @@ public class ReloadHandler {
             return;
         }
 
-        if (pwd.getCurrentAmmo() >= weapon.getAmmoConfig().getMaxAmmo()) {
+        int currentAmmo = plugin.getPlayerDataManager().getCurrentAmmo(player);
+        if (currentAmmo >= weapon.getAmmoConfig().getMaxAmmo()) {
             plugin.debug("Already has max ammo");
             return;
         }
@@ -119,7 +123,7 @@ public class ReloadHandler {
 
         // Проверяем, достаточно ли патронов для перезарядки
         if (player.getGameMode() != GameMode.CREATIVE) {
-            int requiredAmmo = weapon.getAmmoConfig().getMaxAmmo() - pwd.getCurrentAmmo();
+            int requiredAmmo = weapon.getAmmoConfig().getMaxAmmo() - currentAmmo;
             if (plugin.getPlayerDataManager().getTotalAmmoCount(player, weapon) < requiredAmmo) {
                 plugin.debug("Not enough ammo to reload (required: " + requiredAmmo + ", have: " +
                         plugin.getPlayerDataManager().getTotalAmmoCount(player, weapon) + ")");
@@ -134,17 +138,18 @@ public class ReloadHandler {
 
             // В креативе игрок получает полный магазин независимо от наличия патронов
             if (player.getGameMode() == GameMode.CREATIVE) {
-                pwd.setCurrentAmmo(weapon.getAmmoConfig().getMaxAmmo());
+                plugin.getPlayerDataManager().setCurrentAmmo(player, weapon.getAmmoConfig().getMaxAmmo());
             } else {
                 // В обычном режиме вычитаем патроны из инвентаря
-                int requiredAmmo = weapon.getAmmoConfig().getMaxAmmo() - pwd.getCurrentAmmo();
+                int currentAmmoReload = plugin.getPlayerDataManager().getCurrentAmmo(player);
+                int requiredAmmo = weapon.getAmmoConfig().getMaxAmmo() - currentAmmoReload;
                 int ammoInInventory = plugin.getPlayerDataManager().getTotalAmmoCount(player, weapon);
 
                 if (ammoInInventory >= requiredAmmo) {
-                    pwd.setCurrentAmmo(weapon.getAmmoConfig().getMaxAmmo());
+                    plugin.getPlayerDataManager().setCurrentAmmo(player, weapon.getAmmoConfig().getMaxAmmo());
                     plugin.getPlayerDataManager().removeAmmo(player, weapon, requiredAmmo);
                 } else {
-                    pwd.setCurrentAmmo(pwd.getCurrentAmmo() + ammoInInventory);
+                    plugin.getPlayerDataManager().setCurrentAmmo(player, currentAmmoReload + ammoInInventory);
                     plugin.getPlayerDataManager().removeAmmo(player, weapon, ammoInInventory);
                 }
             }
@@ -186,41 +191,18 @@ public class ReloadHandler {
     private boolean isHoldingValidWeapon(Player player, PlayerWeaponData pwd) {
         if (pwd.getCurrentWeaponId().isEmpty()) return false;
         ItemStack hand = player.getInventory().getItemInMainHand();
-        if (hand == null) return false;
-
-        try {
-            // Используем рефлексию для проверки наличия CustomModelData
-            Object itemMeta = hand.getItemMeta();
-            if (itemMeta == null) return false;
-
-            Class<?> metaClass = itemMeta.getClass();
-
-            // Получаем метод hasCustomModelData и устанавливаем доступ
-            Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
-            hasCustomModelData.setAccessible(true);
-
-            if (!(boolean) hasCustomModelData.invoke(itemMeta)) return false;
-
-            // Получаем метод getCustomModelData и устанавливаем доступ
-            Method getCustomModelData = metaClass.getMethod("getCustomModelData");
-            getCustomModelData.setAccessible(true);
-
-            int currentCMD = (int) getCustomModelData.invoke(itemMeta);
-
-            Weapon weapon = plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
-            if (weapon == null) return false;
-
-            return weapon.getCustomModelData() == currentCMD ||
-                    (weapon.getZoomCustomModelData() != null && weapon.getZoomCustomModelData() == currentCMD);
-        } catch (Exception e) {
-            plugin.getLogger().warning("Error checking weapon: " + e.getMessage());
-            return false;
-        }
+        if (hand == null || !hand.hasItemMeta()) return false;
+        ItemMeta meta = hand.getItemMeta();
+        if (meta == null) return false;
+        NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
+        if (!meta.getPersistentDataContainer().has(key, PersistentDataType.STRING)) return false;
+        String gid = meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        return gid.equals(pwd.getCurrentWeaponId());
     }
 
     private void resetPlayerState(PlayerWeaponData pwd, Player player) {
         pwd.setCurrentWeaponId("");
-        pwd.setCurrentAmmo(0);
+        plugin.getPlayerDataManager().setCurrentAmmo(player, 0);
         pwd.setReloading(false);
         if (pwd.isZoomed()) {
             new ZoomHandler(plugin).forceCloseZoom(player);

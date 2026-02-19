@@ -31,6 +31,27 @@ public class ShootHandler {
         reloadConfig();
     }
 
+    /**
+     * Получает текущее количество патронов для игрока
+     */
+    private int getCurrentAmmo(Player player) {
+        return plugin.getPlayerDataManager().getCurrentAmmo(player);
+    }
+
+    /**
+     * Устанавливает количество патронов для игрока
+     */
+    private void setCurrentAmmo(Player player, int ammo) {
+        plugin.getPlayerDataManager().setCurrentAmmo(player, ammo);
+    }
+
+    /**
+     * Проверяет, есть ли патроны у игрока
+     */
+    private boolean hasAmmo(Player player) {
+        return plugin.getPlayerDataManager().hasAmmo(player);
+    }
+
     public void reloadConfig() {
         throughBlocks.clear();
         List<String> entries = plugin.getConfig().getStringList("through-blocks");
@@ -99,7 +120,7 @@ public class ShootHandler {
                 return;
             }
 
-            if (pwd.getCurrentAmmo() <= 0) {
+            if (!hasAmmo(player)) {
                 plugin.debug("No ammo left, cannot fire AUTO shot");
                 return;
             }
@@ -196,15 +217,15 @@ public class ShootHandler {
     }
 
     private void fireAutoChargeShot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
-        if (pwd.getCurrentAmmo() <= 0) {
+        if (!hasAmmo(player)) {
             plugin.debug("No ammo left, cannot fire auto charge shot");
             return;
         }
 
-        plugin.debug("Firing auto charge shot (ammo: " + pwd.getCurrentAmmo() + ")");
+        plugin.debug("Firing auto charge shot (ammo: " + getCurrentAmmo(player) + ")");
 
         pwd.setLastShotTick(plugin.getServer().getCurrentTick());
-        pwd.setCurrentAmmo(pwd.getCurrentAmmo() - 1);
+        setCurrentAmmo(player, getCurrentAmmo(player) - 1);
         playShootSound(player, weapon);
 
         Vector direction = player.getEyeLocation().getDirection();
@@ -218,15 +239,15 @@ public class ShootHandler {
         new BukkitRunnable() {
             @Override
             public void run() {
-                if (!player.isOnline() || !isHoldingValidWeapon(player, pwd) || pwd.getCurrentAmmo() <= 0) {
+                if (!player.isOnline() || !isHoldingValidWeapon(player, pwd) || !hasAmmo(player)) {
                     plugin.debug("Stopping auto fire (player offline, weapon invalid, or no ammo)");
                     this.cancel();
                     return;
                 }
 
-                plugin.debug("Auto fire tick (ammo: " + pwd.getCurrentAmmo() + ")");
+                plugin.debug("Auto fire tick (ammo: " + getCurrentAmmo(player) + ")");
                 pwd.setLastShotTick(plugin.getServer().getCurrentTick());
-                pwd.setCurrentAmmo(pwd.getCurrentAmmo() - 1);
+                setCurrentAmmo(player, getCurrentAmmo(player) - 1);
                 playShootSound(player, weapon);
 
                 Vector direction = player.getEyeLocation().getDirection();
@@ -241,7 +262,7 @@ public class ShootHandler {
     }
 
     private void fireMultiChargeShot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
-        int shotsToFire = Math.min(weapon.getShootConfig().getMultiShots(), pwd.getCurrentAmmo());
+        int shotsToFire = Math.min(weapon.getShootConfig().getMultiShots(), getCurrentAmmo(player));
         if (shotsToFire <= 0) {
             plugin.debug("No ammo to fire multi charge shot");
             return;
@@ -250,7 +271,7 @@ public class ShootHandler {
         plugin.debug("Firing multi charge shot (" + shotsToFire + " shots)");
 
         pwd.setLastShotTick(plugin.getServer().getCurrentTick());
-        pwd.setCurrentAmmo(pwd.getCurrentAmmo() - shotsToFire);
+        setCurrentAmmo(player, getCurrentAmmo(player) - shotsToFire);
         playShootSound(player, weapon);
 
         for (int i = 0; i < shotsToFire; i++) {
@@ -282,15 +303,15 @@ public class ShootHandler {
     }
 
     private void fireSingleShoot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
-        if (pwd.getCurrentAmmo() <= 0) {
+        if (!hasAmmo(player)) {
             plugin.debug("No ammo left, cannot fire single shot");
             return;
         }
 
-        plugin.debug("Firing single shot (ammo: " + pwd.getCurrentAmmo() + ")");
+        plugin.debug("Firing single shot (ammo: " + getCurrentAmmo(player) + ")");
 
         pwd.setLastShotTick(plugin.getServer().getCurrentTick());
-        pwd.setCurrentAmmo(pwd.getCurrentAmmo() - 1);
+        setCurrentAmmo(player, getCurrentAmmo(player) - 1);
         playShootSound(player, weapon);
         fireSingleShot(player, weapon, pwd, ammo);
     }
@@ -301,11 +322,11 @@ public class ShootHandler {
             plugin.debug("No ammo selected for fraction shot");
             return;
         }
-        if (pwd.getCurrentAmmo() <= 0) {
+        if (!hasAmmo(player)) {
             plugin.debug("No ammo left for fraction shot");
             return;
         }
-        pwd.setCurrentAmmo(pwd.getCurrentAmmo() - 1);
+        setCurrentAmmo(player, getCurrentAmmo(player) - 1);
         fireSingleShot(player, weapon, pwd, ammo);
     }
 
@@ -368,8 +389,8 @@ public class ShootHandler {
             plugin.debug("MULTI: Too soon to shoot again (shoot-delay)");
             return;
         }
-        
-        int shotsToFire = Math.min(weapon.getShootConfig().getMultiShots(), pwd.getCurrentAmmo());
+
+        int shotsToFire = Math.min(weapon.getShootConfig().getMultiShots(), getCurrentAmmo(player));
         if (shotsToFire <= 0) {
             plugin.debug("No ammo to fire multi shot");
             return;
@@ -390,7 +411,7 @@ public class ShootHandler {
                         return;
                     }
 
-                    if (pwd.getCurrentAmmo() <= 0) {
+                    if (!hasAmmo(player)) {
                         plugin.debug("No ammo left for shot " + (shotIndex + 1));
                         return;
                     }
@@ -422,14 +443,14 @@ public class ShootHandler {
             return;
         }
 
-        if (pwd.getCurrentAmmo() <= 0) {
+        if (!hasAmmo(player)) {
             plugin.debug("No ammo left for single shoot");
             return;
         }
 
         plugin.debug("Handling single shoot");
         pwd.setLastShotTick(currentTick);
-        pwd.setCurrentAmmo(pwd.getCurrentAmmo() - 1);
+        setCurrentAmmo(player, getCurrentAmmo(player) - 1);
         fireSingleShot(player, weapon, pwd, ammo);
     }
 
@@ -991,7 +1012,7 @@ public class ShootHandler {
         plugin.debug("Resetting player state");
 
         pwd.setCurrentWeaponId("");
-        pwd.setCurrentAmmo(0);
+        setCurrentAmmo(player, 0);
         pwd.setReloading(false);
         if (pwd.isZoomed()) {
             new ZoomHandler(plugin).forceCloseZoom(player);

@@ -6,6 +6,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.util.Vector;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -36,7 +39,8 @@ public class Weapon {
         this.reloadConfig = new ReloadConfig(section.getConfigurationSection("reload"));
         this.shootConfig = new ShootConfig(section.getConfigurationSection("shoot"));
         this.zoomConfig = new ZoomConfig(section.getConfigurationSection("zoom"));
-        this.rangeConfig = new RangeConfig(section.getConfigurationSection("range"));
+        // Используем правильный ключ "range-config"
+        this.rangeConfig = new RangeConfig(section.getConfigurationSection("range-config"));
         this.ammoConfig = new AmmoConfig(section.getConfigurationSection("ammo"));
 
         this.chargeEffects = new ArrayList<>();
@@ -89,11 +93,28 @@ public class Weapon {
     public List<ChargeEffect> getChargeEffects() { return chargeEffects; }
 
     public ItemStack toItemStack() {
+        return toItemStack(true);
+    }
+
+    public ItemStack toItemStack(boolean generateNewUuid) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.setDisplayName(name);
-            meta.setLore(lore);
+            // Оставляем лор как у конфигурации (без скрытых строк)
+            meta.setLore(lore != null ? new ArrayList<>(lore) : Collections.emptyList());
+
+            // Записываем gun_id в PersistentDataContainer (чтобы не плодить видимые строки)
+            NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
+            meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, id);
+            
+            // Добавляем уникальный UUID для каждого экземпляра оружия
+            NamespacedKey uuidKey = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_uuid");
+            if (generateNewUuid || !meta.getPersistentDataContainer().has(uuidKey, PersistentDataType.STRING)) {
+                String uniqueId = UUID.randomUUID().toString();
+                meta.getPersistentDataContainer().set(uuidKey, PersistentDataType.STRING, uniqueId);
+            }
+            
             meta.setCustomModelData(customModelData);
             meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
             meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_UNBREAKABLE);
@@ -132,6 +153,9 @@ public class Weapon {
         private final int multiShots;
         private final int chargeDelay;
         private final int chargeShootDelay;
+        private final int chargeSize;           // total charge points required
+        private final int chargePerTick;        // points added each tick while held
+        private final int chargeLowPerTick;     // points removed each tick when not held
         private final boolean hasChargeEffects;
         private final double recoil;
         private final double spread;
@@ -144,6 +168,9 @@ public class Weapon {
                 this.multiShots = 1;
                 this.chargeDelay = 0;
                 this.chargeShootDelay = 0;
+                this.chargeSize = 0;
+                this.chargePerTick = 1;
+                this.chargeLowPerTick = 0;
                 this.hasChargeEffects = false;
                 this.recoil = 0.1;
                 this.spread = 0.0;
@@ -156,6 +183,10 @@ public class Weapon {
             this.multiShots = section.getInt("multi-shots", 1);
             this.chargeDelay = section.getInt("charge-delay", 0);
             this.chargeShootDelay = section.getInt("charge-shoot-delay", 0);
+            // Новая конфигурация заряда
+            this.chargeSize = section.getInt("charge-size", 0); // если >0 — используем как цель заряда
+            this.chargePerTick = section.getInt("charge-per-tick", 1);
+            this.chargeLowPerTick = section.getInt("charge-low-per-tick", 0);
             this.hasChargeEffects = section.contains("charge-effect");
             this.recoil = section.getDouble("recoil", 0.1);
             this.spread = section.getDouble("spread", 0.0);
@@ -167,6 +198,9 @@ public class Weapon {
         public int getMultiShots() { return multiShots; }
         public int getChargeDelay() { return chargeDelay; }
         public int getChargeShootDelay() { return chargeShootDelay; }
+        public int getChargeSize() { return chargeSize; }
+        public int getChargePerTick() { return chargePerTick; }
+        public int getChargeLowPerTick() { return chargeLowPerTick; }
         public boolean hasChargeEffects() { return hasChargeEffects; }
         public double getRecoil() { return recoil; }
         public double getSpread() { return spread; }
@@ -196,45 +230,56 @@ public class Weapon {
     }
 
     public static class RangeConfig {
-        private final int maxRange;
+        private final double maxRange;
         private final List<DebuffRange> debuffRanges;
 
         public RangeConfig(ConfigurationSection section) {
             if (section == null) {
-                this.maxRange = 192;
+                this.maxRange = 192.0;
                 this.debuffRanges = Collections.emptyList();
                 return;
             }
 
-            this.maxRange = section.getInt("max-range", 192);
+            this.maxRange = section.getDouble("max-range", 192.0);
             this.debuffRanges = new ArrayList<>();
 
-            int i = 1;
-            while (true) {
-                String rangeKey = "debuff-range-" + i;
-                String multiplierKey = "debuff-range-multipier-" + i;
-                if (!section.contains(rangeKey) || !section.contains(multiplierKey)) break;
-
-                int range = section.getInt(rangeKey);
-                double multiplier = section.getDouble(multiplierKey);
-                debuffRanges.add(new DebuffRange(range, multiplier));
-                i++;
+            // Поддержка формата:
+            // debuff-ranges:
+            //  - range: 20.0
+            //    multiplier: 1.0
+            List<Map<?, ?>> list = section.getMapList("debuff-ranges");
+            if (list != null) {
+                for (Map<?, ?> entry : list) {
+                    try {
+                        double range = 0.0;
+                        double multiplier = 1.0;
+                        if (entry.containsKey("range")) {
+                            Object r = entry.get("range");
+                            range = r instanceof Number ? ((Number) r).doubleValue() : Double.parseDouble(String.valueOf(r));
+                        }
+                        if (entry.containsKey("multiplier")) {
+                            Object m = entry.get("multiplier");
+                            multiplier = m instanceof Number ? ((Number) m).doubleValue() : Double.parseDouble(String.valueOf(m));
+                        }
+                        debuffRanges.add(new DebuffRange(range, multiplier));
+                    } catch (Exception ignored) {}
+                }
             }
         }
 
-        public int getMaxRange() { return maxRange; }
+        public double getMaxRange() { return maxRange; }
         public List<DebuffRange> getDebuffRanges() { return debuffRanges; }
 
         public static class DebuffRange {
-            private final int range;
+            private final double range;
             private final double multiplier;
 
-            public DebuffRange(int range, double multiplier) {
+            public DebuffRange(double range, double multiplier) {
                 this.range = range;
                 this.multiplier = multiplier;
             }
 
-            public int getRange() { return range; }
+            public double getRange() { return range; }
             public double getMultiplier() { return multiplier; }
         }
     }
