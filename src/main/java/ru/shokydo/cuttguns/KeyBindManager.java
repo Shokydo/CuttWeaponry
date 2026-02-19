@@ -13,6 +13,10 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.lang.reflect.Method;
 
@@ -61,20 +65,41 @@ public class KeyBindManager implements Listener {
                     }
                 }
         );
+        // Отслеживаем отпускание use (RELEASE_USE_ITEM) для корректного завершения удержания
+        ProtocolLibrary.getProtocolManager().addPacketListener(
+                new PacketAdapter(plugin, ListenerPriority.NORMAL, PacketType.Play.Client.BLOCK_DIG) {
+                    @Override
+                    public void onPacketReceiving(PacketEvent event) {
+                        try {
+                            Object digType = event.getPacket().getEnumModifier(com.comphenix.protocol.wrappers.EnumWrappers.PlayerDigType.class, 0).read(0);
+                            if (digType != null && "RELEASE_USE_ITEM".equals(digType.toString())) {
+                                // отпустили кнопку использования — считаем isHeld = false
+                                handleShoot(event.getPlayer(), false);
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                }
+        );
     }
 
     private void handleLeftClick(Player player) {
         if (player.getGameMode() == GameMode.SPECTATOR) return;
+        // на начало клика: сначала обрабатываем одиночный клик (fire / +1 charge), затем через 1 тик старт удержания
+        if ("left".equals(shootKey)) {
+            plugin.getShootHandler().handleClick(player);
+        }
         if ("left".equals(zoomKey)) handleZoom(player);
-        if ("left".equals(shootKey)) handleShoot(player, false);
-        if ("sneak_left".equals(zoomKey) && player.isSneaking()) handleZoom(player);
         if ("sneak_left".equals(shootKey) && player.isSneaking()) handleShoot(player, true);
+        if ("sneak_left".equals(zoomKey) && player.isSneaking()) handleZoom(player);
     }
 
     @EventHandler
     public void onInteract(PlayerInteractEvent e) {
         if (e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK) {
-            if ("right".equals(shootKey)) handleShoot(e.getPlayer(), false);
+            // сначала обрабатываем одиночный клик (fire / +1 charge)
+            if ("right".equals(shootKey)) {
+                plugin.getShootHandler().handleClick(e.getPlayer());
+            }
             if ("right".equals(zoomKey)) handleZoom(e.getPlayer());
             if ("sneak_right".equals(shootKey) && e.getPlayer().isSneaking()) handleShoot(e.getPlayer(), true);
             if ("sneak_right".equals(zoomKey) && e.getPlayer().isSneaking()) handleZoom(e.getPlayer());
@@ -141,10 +166,10 @@ public class KeyBindManager implements Listener {
         }
 
         if (org.bukkit.Bukkit.isPrimaryThread()) {
-            new ShootHandler(plugin).handleShoot(player, isHeld);
+            plugin.getShootHandler().handleShoot(player, isHeld);
         } else {
             org.bukkit.Bukkit.getScheduler().runTask(plugin, () ->
-                    new ShootHandler(plugin).handleShoot(player, isHeld)
+                    plugin.getShootHandler().handleShoot(player, isHeld)
             );
         }
     }
@@ -178,36 +203,13 @@ public class KeyBindManager implements Listener {
     private boolean isHoldingValidWeapon(Player player, PlayerWeaponData pwd) {
         if (pwd.getCurrentWeaponId().isEmpty()) return false;
         ItemStack hand = player.getInventory().getItemInMainHand();
-        if (hand == null) return false;
-
-        try {
-            // Используем рефлексию для проверки наличия CustomModelData
-            Object itemMeta = hand.getItemMeta();
-            if (itemMeta == null) return false;
-
-            Class<?> metaClass = itemMeta.getClass();
-
-            // Получаем метод hasCustomModelData и устанавливаем доступ
-            Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
-            hasCustomModelData.setAccessible(true);
-
-            if (!(boolean) hasCustomModelData.invoke(itemMeta)) return false;
-
-            // Получаем метод getCustomModelData и устанавливаем доступ
-            Method getCustomModelData = metaClass.getMethod("getCustomModelData");
-            getCustomModelData.setAccessible(true);
-
-            int currentCMD = (int) getCustomModelData.invoke(itemMeta);
-
-            Weapon weapon = plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
-            if (weapon == null) return false;
-
-            return weapon.getCustomModelData() == currentCMD ||
-                    (weapon.getZoomCustomModelData() != null && weapon.getZoomCustomModelData() == currentCMD);
-        } catch (Exception e) {
-            plugin.getLogger().warning("Error checking weapon: " + e.getMessage());
-            return false;
-        }
+        if (hand == null || !hand.hasItemMeta()) return false;
+        ItemMeta meta = hand.getItemMeta();
+        if (meta == null) return false;
+        NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
+        if (!meta.getPersistentDataContainer().has(key, PersistentDataType.STRING)) return false;
+        String gid = meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        return pwd.getCurrentWeaponId().equals(gid);
     }
 
     private void resetPlayerState(PlayerWeaponData pwd, Player player) {
