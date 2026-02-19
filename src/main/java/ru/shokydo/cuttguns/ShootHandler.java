@@ -23,6 +23,8 @@ public class ShootHandler {
     private final Map<UUID, Long> lastClickRelease = new HashMap<>();
     private final Map<UUID, Integer> chargeProgress = new HashMap<>();
     private final Map<UUID, BukkitTask> chargeTask = new HashMap<>();
+    // Для отслеживания зажатия кнопки в SOLO/MULTI
+    private final Map<UUID, Long> lastClickTime = new HashMap<>();
 
     public ShootHandler(CuttGuns plugin) {
         this.plugin = plugin;
@@ -328,15 +330,23 @@ public class ShootHandler {
             chargeProgress.put(uid, cur);
             plugin.debug("Click added charge for " + player.getName() + " -> " + cur + "/" + required);
             spawnChargeEffects(player, weapon, cur);
+            lastClickTime.put(uid, System.currentTimeMillis());
             return;
         }
 
         // Для SOLO и MULTI - проверяем что кнопка не зажата (требует новых нажатий)
         if (type == ShootType.SOLO || type == ShootType.MULTI || type == ShootType.SOLO_CHARGE) {
-            if (player.isHandRaised() || player.isBlocking()) {
-                plugin.debug("Button held for " + player.getName() + ", ignoring click (SOLO/MULTI requires tapping)");
-                return;
+            long now = System.currentTimeMillis();
+            Long lastClick = lastClickTime.get(uid);
+            
+            // Если прошло меньше 200ms с последнего клика И кнопка всё ещё зажата - игнорируем
+            if (lastClick != null && now - lastClick < 200) {
+                if (player.isHandRaised() || player.isBlocking()) {
+                    plugin.debug("Button held for " + player.getName() + ", ignoring click (SOLO/MULTI requires tapping)");
+                    return;
+                }
             }
+            lastClickTime.put(uid, now);
         }
 
         long currentTick = plugin.getServer().getCurrentTick();
