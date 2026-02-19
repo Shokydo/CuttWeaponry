@@ -27,6 +27,11 @@ public class AmmoType {
     private final double amountFov;
     private final double zoomRecoil;
     private final double zoomSpread;
+    // Множители для движения и приседа
+    private final double walkRecoilMultiplier;
+    private final double walkSpreadMultiplier;
+    private final double sneakRecoilMultiplier;
+    private final double sneakSpreadMultiplier;
     private final String shootSound;
 
     // Трейсеры
@@ -50,6 +55,11 @@ public class AmmoType {
             this.amountFov = shootConfig.getDouble("amount-fov", 30.0);
             this.zoomRecoil = shootConfig.getDouble("zoom-recoil", 0.08);
             this.zoomSpread = shootConfig.getDouble("zoom-spread", 0.01);
+            // Загружаем множители (по умолчанию 1.0 — без изменения)
+            this.walkRecoilMultiplier = shootConfig.getDouble("walk-recoil", 1.0);
+            this.walkSpreadMultiplier = shootConfig.getDouble("walk-spread", 1.0);
+            this.sneakRecoilMultiplier = shootConfig.getDouble("sneak-recoil", 1.0);
+            this.sneakSpreadMultiplier = shootConfig.getDouble("sneak-spread", 1.0);
             this.shootSound = shootConfig.getString("shoot-sound", "");
         } else {
             this.damage = 10.0;
@@ -59,6 +69,10 @@ public class AmmoType {
             this.amountFov = 30.0;
             this.zoomRecoil = 0.08;
             this.zoomSpread = 0.01;
+            this.walkRecoilMultiplier = 1.0;
+            this.walkSpreadMultiplier = 1.0;
+            this.sneakRecoilMultiplier = 1.0;
+            this.sneakSpreadMultiplier = 1.0;
             this.shootSound = "";
         }
 
@@ -115,14 +129,13 @@ public class AmmoType {
         try {
             ItemMeta meta = item.getItemMeta();
             if (meta != null) {
-                // Поддержка цветов HEX в названии
-                meta.setDisplayName(name);
+                // Поддержка HEX в названии
+                meta.setDisplayName(parseColors(name));
 
-                // Поддержка цветов HEX и PlaceholderAPI в lore
+                // Поддержка HEX в lore
                 List<String> processedLore = new ArrayList<>();
                 for (String line : lore) {
-                    // Здесь можно добавить обработку PlaceholderAPI
-                    processedLore.add(line);
+                    processedLore.add(parseColors(line));
                 }
                 meta.setLore(processedLore);
 
@@ -173,6 +186,20 @@ public class AmmoType {
         return item;
     }
 
+    // Новая утилита для парсинга HEX-цветов как в Weapon.parseColors
+    private String parseColors(String input) {
+        if (input == null) return "";
+        java.util.regex.Pattern hexPattern = java.util.regex.Pattern.compile("<#([A-Fa-f0-9]{6})>");
+        java.util.regex.Matcher hexMatcher = hexPattern.matcher(input);
+        StringBuffer sb = new StringBuffer();
+        while (hexMatcher.find()) {
+            String hex = hexMatcher.group(1);
+            hexMatcher.appendReplacement(sb, "§x§" + hex.charAt(0) + "§" + hex.charAt(1) + "§" + hex.charAt(2) + "§" + hex.charAt(3) + "§" + hex.charAt(4) + "§" + hex.charAt(5));
+        }
+        hexMatcher.appendTail(sb);
+        return sb.toString().replace("&", "§");
+    }
+
     // Геттеры
     public String getId() { return id; }
     public String getName() { return name; }
@@ -189,6 +216,10 @@ public class AmmoType {
     public double getAmountFov() { return amountFov; }
     public double getZoomRecoil() { return zoomRecoil; }
     public double getZoomSpread() { return zoomSpread; }
+    public double getWalkRecoilMultiplier() { return walkRecoilMultiplier; }
+    public double getWalkSpreadMultiplier() { return walkSpreadMultiplier; }
+    public double getSneakRecoilMultiplier() { return sneakRecoilMultiplier; }
+    public double getSneakSpreadMultiplier() { return sneakSpreadMultiplier; }
     public String getShootSound() { return shootSound; }
 
     // Геттеры трейсеров

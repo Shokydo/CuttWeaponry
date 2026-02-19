@@ -437,7 +437,42 @@ public class ShootHandler {
         plugin.debug("Firing single shot with ammo: " + ammo.getId() + " (amount: " + ammo.getAmount() + ")");
 
         Vector direction = player.getEyeLocation().getDirection();
-        double spread = pwd.isZoomed() ? ammo.getZoomSpread() : ammo.getSpread();
+        
+        // Определяем состояние игрока
+        boolean isSneaking = player.isSneaking();
+        boolean isMoving = plugin.getMovementListener().isPlayerMoving(player.getUniqueId());
+        
+        // Выбираем базовые значения в зависимости от зума
+        double baseSpread;
+        double baseRecoil;
+        
+        if (pwd.isZoomed()) {
+            baseSpread = ammo.getZoomSpread();
+            baseRecoil = ammo.getZoomRecoil();
+        } else {
+            baseSpread = ammo.getSpread();
+            baseRecoil = ammo.getRecoil();
+        }
+        
+        // Применяем множители в зависимости от состояния
+        double spreadMultiplier = 1.0;
+        double recoilMultiplier = 1.0;
+        
+        if (isSneaking) {
+            spreadMultiplier = ammo.getSneakSpreadMultiplier();
+            recoilMultiplier = ammo.getSneakRecoilMultiplier();
+        } else if (isMoving) {
+            spreadMultiplier = ammo.getWalkSpreadMultiplier();
+            recoilMultiplier = ammo.getWalkRecoilMultiplier();
+        }
+        
+        double spread = baseSpread * spreadMultiplier;
+        double recoil = baseRecoil * recoilMultiplier;
+        
+        plugin.debug("Player state - Sneaking: " + isSneaking + ", Moving: " + isMoving + ", Zoomed: " + pwd.isZoomed());
+        plugin.debug("Using spread: " + spread + " (base: " + baseSpread + " * mult: " + spreadMultiplier + ")");
+        plugin.debug("Using recoil: " + recoil + " (base: " + baseRecoil + " * mult: " + recoilMultiplier + ")");
+        
         double maxRange = weapon.getRangeConfig().getMaxRange();
 
         if (ammo.getAmount() <= 1) {
@@ -474,7 +509,6 @@ public class ShootHandler {
             }
         }
 
-        double recoil = pwd.isZoomed() ? ammo.getZoomRecoil() : ammo.getRecoil();
         applyRecoil(player, recoil);
 
         if (!ammo.getShootSound().isEmpty()) {

@@ -14,6 +14,9 @@ public class CuttGuns extends JavaPlugin {
     private WeaponManager weaponManager;
     private ProtectionHandler protectionHandler;
     private LangManager langManager;
+    // single shared ShootHandler instance
+    private ShootHandler shootHandler;
+    private MovementListener movementListener;
     private String emptyPlaceholder;
     private boolean debugMode;
 
@@ -33,6 +36,9 @@ public class CuttGuns extends JavaPlugin {
         langManager = new LangManager(this);
         weaponManager = new WeaponManager(this);
         weaponManager.loadWeapons();
+        // создаём единственный экземпляр ShootHandler и используем его повсеместно
+        shootHandler = new ShootHandler(this);
+        movementListener = new MovementListener(this);
         playerDataManager = new PlayerDataManager(this);
         protectionHandler = new ProtectionHandler(this);
 
@@ -191,5 +197,13 @@ public class CuttGuns extends JavaPlugin {
 
         // Перерегистрируем плейсхолдеры
         registerPlaceholders();
+    }
+
+    public ShootHandler getShootHandler() {
+        return shootHandler;
+    }
+
+    public MovementListener getMovementListener() {
+        return movementListener;
     }
 }
