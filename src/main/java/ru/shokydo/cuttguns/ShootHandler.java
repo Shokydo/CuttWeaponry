@@ -359,7 +359,6 @@ public class ShootHandler {
         plugin.debug("Handling multi shoot (" + shotsToFire + " shots)");
 
         pwd.setLastShotTick(currentTick);
-        pwd.setCurrentAmmo(pwd.getCurrentAmmo() - shotsToFire);
         playShootSound(player, weapon);
 
         for (int i = 0; i < shotsToFire; i++) {
@@ -369,6 +368,11 @@ public class ShootHandler {
                 public void run() {
                     if (!player.isOnline() || !isHoldingValidWeapon(player, pwd)) {
                         plugin.debug("Cannot fire fraction shot " + (shotIndex + 1) + " (player offline or weapon invalid)");
+                        return;
+                    }
+
+                    if (pwd.getCurrentAmmo() <= 0) {
+                        plugin.debug("No ammo left for shot " + (shotIndex + 1));
                         return;
                     }
 
