@@ -92,7 +92,6 @@ public class ShootHandler {
             plugin.debug("Handling SOLO/SOLO_CHARGE shoot");
             handleSingleShoot(player, weapon, pwd);
         } else if (weapon.getShootConfig().getType() == ShootType.AUTO) {
-            // ИСПРАВЛЕНИЕ: Для режима AUTO выстрел происходит при клике (не удержании)
             if (isHeld) {
                 plugin.debug("AUTO shoot type, but button is held (should not happen for single shot)");
                 return;
@@ -325,8 +324,7 @@ public class ShootHandler {
             spawnChargeEffects(player, weapon, cur);
             return;
         }
-        
-        // Проверка на shoot-delay для SOLO и MULTI
+
         long currentTick = plugin.getServer().getCurrentTick();
         if (currentTick - pwd.getLastShotTick() < weapon.getShootConfig().getShootDelay()) {
             plugin.debug("Too soon to shoot again (shoot-delay)");
@@ -397,7 +395,6 @@ public class ShootHandler {
         }
 
         plugin.debug("Handling single shoot");
-        // Обновляем lastShotTick ПЕРЕД выстрелом
         pwd.setLastShotTick(currentTick);
         fireSingleShot(player, weapon, pwd, ammo);
     }
@@ -406,7 +403,6 @@ public class ShootHandler {
         plugin.debug("Firing single shot with ammo: " + ammo.getId());
 
         Vector direction = player.getEyeLocation().getDirection();
-        // ИСПРАВЛЕНИЕ: Используем параметры напрямую из AmmoType
         double spread = pwd.isZoomed() ? ammo.getZoomSpread() : ammo.getSpread();
 
         if (spread > 0) {
@@ -421,7 +417,6 @@ public class ShootHandler {
 
         plugin.debug("Weapon max-range: " + maxRange);
 
-        // Правильное определение точки удара с учетом максимальной дальности
         RayTraceResult blockHit = rayTraceBlocks(start, direction, maxRange);
         RayTraceResult entityHit = rayTraceEntities(start, direction, maxRange, player);
 
@@ -430,7 +425,6 @@ public class ShootHandler {
         boolean hitBlockFirst = false;
         double damageMultiplier = 1.0;
 
-        // ДОПОЛНИТЕЛЬНАЯ ПРОВЕРКА: убедимся, что результаты rayTrace находятся в пределах maxRange
         if (blockHit != null) {
             double blockDistance = blockHit.getHitPosition().distance(start.toVector());
             if (blockDistance > maxRange) {
@@ -447,7 +441,6 @@ public class ShootHandler {
             }
         }
 
-        // Определяем реальную точку удара
         if (blockHit != null && entityHit != null) {
             double distToBlock = blockHit.getHitPosition().distance(start.toVector());
             double distToEntity = entityHit.getHitPosition().distance(start.toVector());
@@ -459,7 +452,6 @@ public class ShootHandler {
                 distance = distToBlock;
                 hitBlockFirst = true;
 
-                // Проверяем, можно ли стрелять через блок
                 Block block = blockHit.getHitBlock();
                 if (block != null) {
                     String blockType = block.getType().name().toLowerCase();
@@ -480,7 +472,6 @@ public class ShootHandler {
 
             plugin.debug("Block hit at: " + distance);
 
-            // Проверяем, можно ли стрелять через блок
             Block block = blockHit.getHitBlock();
             if (block != null) {
                 String blockType = block.getType().name().toLowerCase();
@@ -495,25 +486,20 @@ public class ShootHandler {
             distance = entityHit.getHitPosition().distance(start.toVector());
             plugin.debug("Entity hit at: " + distance);
         } else {
-            // Если ничего не найдено, используем максимальную дальность
             impact = start.clone().add(direction.clone().multiply(maxRange));
             distance = maxRange;
             plugin.debug("No hit, using max range: " + distance);
         }
 
-        // КРИТИЧЕСКАЯ ПРОВЕРКА: если расстояние превышает максимальную дальность, не наносим урон
         if (distance > maxRange) {
             plugin.debug("Target is out of range (" + distance + " > " + maxRange + "), no damage");
-            // Создаем трейсер только до максимальной дальности
             spawnTraceParticles(player, ammo, direction, maxRange, start, impact);
             return;
         }
 
-        // Наносим урон только если цель в пределах дальности и не заблокирована блоком
         if (entityHit != null && entityHit.getHitEntity() instanceof LivingEntity && !hitBlockFirst) {
             LivingEntity target = (LivingEntity) entityHit.getHitEntity();
 
-            // ИСПРАВЛЕНИЕ: Используем урон из патронов, а не фиксированный
             double baseDamage = ammo.getDamage();
             double damage = calculateDamage(weapon, distance, baseDamage) * damageMultiplier;
 
@@ -523,14 +509,11 @@ public class ShootHandler {
             plugin.debug("No damage: entityHit=" + (entityHit != null) + ", hitBlockFirst=" + hitBlockFirst);
         }
 
-        // Создаем трейсер до реальной точки удара
         spawnTraceParticles(player, ammo, direction, distance, start, impact);
 
-        // ИСПРАВЛЕНИЕ: Используем отдачу из патронов
         double recoil = pwd.isZoomed() ? ammo.getZoomRecoil() : ammo.getRecoil();
         applyRecoil(player, recoil);
 
-        // Проигрываем звук выстрела из патронов
         if (!ammo.getShootSound().isEmpty()) {
             player.playSound(player.getLocation(), ammo.getShootSound(), SoundCategory.PLAYERS, 1.0f, 1.0f);
         }
@@ -554,7 +537,6 @@ public class ShootHandler {
 
             Location start = player.getEyeLocation().clone().add(shotDirection.clone().multiply(0.3));
 
-            // Правильное определение точки удара с учетом максимальной дальности
             RayTraceResult blockHit = rayTraceBlocks(start, shotDirection, maxRange);
             RayTraceResult entityHit = rayTraceEntities(start, shotDirection, maxRange, player);
 
@@ -563,7 +545,6 @@ public class ShootHandler {
             boolean hitBlockFirst = false;
             double damageMultiplier = 1.0;
 
-            // ДОПОЛНИТЕЛЬНАЯ ПРОВЕРКА: убедимся, что результаты rayTrace находятся в пределах maxRange
             if (blockHit != null) {
                 double blockDistance = blockHit.getHitPosition().distance(start.toVector());
                 if (blockDistance > maxRange) {
@@ -578,7 +559,6 @@ public class ShootHandler {
                 }
             }
 
-            // Определяем реальную точку удара
             if (blockHit != null && entityHit != null) {
                 double distToBlock = blockHit.getHitPosition().distance(start.toVector());
                 double distToEntity = entityHit.getHitPosition().distance(start.toVector());
@@ -588,7 +568,6 @@ public class ShootHandler {
                     distance = distToBlock;
                     hitBlockFirst = true;
 
-                    // Проверяем, можно ли стрелять через блок
                     Block block = blockHit.getHitBlock();
                     if (block != null) {
                         String blockType = block.getType().name().toLowerCase();
