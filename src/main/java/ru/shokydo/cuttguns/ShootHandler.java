@@ -310,17 +310,18 @@ public class ShootHandler {
     public void handleClick(Player player) {
         UUID uid = player.getUniqueId();
         PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(uid);
-        
+
         if (!isHoldingValidWeapon(player, pwd)) {
             resetPlayerState(pwd, player);
             return;
         }
-        
+
         Weapon weapon = plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
         if (weapon == null) return;
-        
+
         ShootType type = weapon.getShootConfig().getType();
-        
+
+        // Для AUTO_CHARGE - просто добавляем заряд
         if (type == ShootType.AUTO_CHARGE) {
             int required = Math.max(1, weapon.getShootConfig().getChargeSize());
             int cur = Math.min(required, chargeProgress.getOrDefault(uid, 0) + 1);
@@ -330,12 +331,20 @@ public class ShootHandler {
             return;
         }
 
+        // Для SOLO и MULTI - проверяем что кнопка не зажата (требует новых нажатий)
+        if (type == ShootType.SOLO || type == ShootType.MULTI || type == ShootType.SOLO_CHARGE) {
+            if (player.isHandRaised() || player.isBlocking()) {
+                plugin.debug("Button held for " + player.getName() + ", ignoring click (SOLO/MULTI requires tapping)");
+                return;
+            }
+        }
+
         long currentTick = plugin.getServer().getCurrentTick();
         if (currentTick - pwd.getLastShotTick() < weapon.getShootConfig().getShootDelay()) {
             plugin.debug("Too soon to shoot again (shoot-delay)");
             return;
         }
-        
+
         if (type == ShootType.MULTI) {
             handleMultiShoot(player, weapon, pwd);
         } else if (type == ShootType.AUTO || type == ShootType.SOLO || type == ShootType.SOLO_CHARGE) {
