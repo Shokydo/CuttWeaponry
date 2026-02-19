@@ -472,14 +472,29 @@ public class ShootHandler {
         double distance;
         boolean hitBlockFirst = false;
         double damageMultiplier = 1.0;
+        boolean throughBlock = false;
 
+        // Сначала проверяем блок
         if (blockHit != null) {
             double blockDistance = blockHit.getHitPosition().distance(start.toVector());
             if (blockDistance > maxRange) {
                 blockHit = null;
+            } else {
+                // Проверяем, простреливаемый ли блок
+                Block block = blockHit.getHitBlock();
+                if (block != null) {
+                    String blockType = block.getType().name().toLowerCase();
+                    if (throughBlocks.containsKey(blockType)) {
+                        damageMultiplier *= throughBlocks.get(blockType);
+                        throughBlock = true;
+                        // Ищем цель за блоком
+                        entityHit = rayTraceEntities(start, direction, maxRange, player);
+                    }
+                }
             }
         }
 
+        // Проверяем сущность
         if (entityHit != null) {
             double entityDistance = entityHit.getHitPosition().distance(start.toVector());
             if (entityDistance > maxRange) {
@@ -487,24 +502,26 @@ public class ShootHandler {
             }
         }
 
+        // Определяем точку удара
         if (blockHit != null && entityHit != null) {
             double distToBlock = blockHit.getHitPosition().distance(start.toVector());
             double distToEntity = entityHit.getHitPosition().distance(start.toVector());
 
             if (distToBlock < distToEntity) {
-                impact = blockHit.getHitPosition().toLocation(player.getWorld());
-                distance = distToBlock;
-                hitBlockFirst = true;
-
-                Block block = blockHit.getHitBlock();
-                if (block != null) {
-                    String blockType = block.getType().name().toLowerCase();
-                    if (throughBlocks.containsKey(blockType)) {
-                        damageMultiplier *= throughBlocks.get(blockType);
-                        hitBlockFirst = false;
-                    }
+                // Блок ближе
+                if (throughBlock) {
+                    // Если простреливаемый — цель сущность за блоком
+                    impact = entityHit.getHitPosition().toLocation(player.getWorld());
+                    distance = distToEntity;
+                    hitBlockFirst = false;
+                } else {
+                    // Иначе блок
+                    impact = blockHit.getHitPosition().toLocation(player.getWorld());
+                    distance = distToBlock;
+                    hitBlockFirst = true;
                 }
             } else {
+                // Сущность ближе
                 impact = entityHit.getHitPosition().toLocation(player.getWorld());
                 distance = distToEntity;
             }
@@ -512,14 +529,8 @@ public class ShootHandler {
             impact = blockHit.getHitPosition().toLocation(player.getWorld());
             distance = blockHit.getHitPosition().distance(start.toVector());
             hitBlockFirst = true;
-
-            Block block = blockHit.getHitBlock();
-            if (block != null) {
-                String blockType = block.getType().name().toLowerCase();
-                if (throughBlocks.containsKey(blockType)) {
-                    damageMultiplier *= throughBlocks.get(blockType);
-                    hitBlockFirst = false;
-                }
+            if (throughBlock) {
+                damageMultiplier *= throughBlocks.get(blockHit.getHitBlock().getType().name().toLowerCase());
             }
         } else if (entityHit != null) {
             impact = entityHit.getHitPosition().toLocation(player.getWorld());
@@ -534,16 +545,18 @@ public class ShootHandler {
             return;
         }
 
+        // Наносим урон только если попали в сущность и блок не блокирует
         if (entityHit != null && entityHit.getHitEntity() instanceof LivingEntity && !hitBlockFirst) {
             LivingEntity target = (LivingEntity) entityHit.getHitEntity();
 
             double baseDamage = ammo.getDamage();
             double damage = calculateDamage(weapon, distance, baseDamage) * damageMultiplier;
 
-            plugin.debug("Hit entity " + target.getName() + " for " + damage + " damage at distance " + distance);
+            plugin.debug("Hit entity " + target.getName() + " for " + damage + " damage at distance " + distance + " (throughBlock: " + throughBlock + ")");
             target.damage(damage, player);
         }
 
+        // Рисуем трейсер до реальной точки удара
         spawnTraceParticles(player, ammo, direction, distance, start, impact);
     }
     private void fireMultiShot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
