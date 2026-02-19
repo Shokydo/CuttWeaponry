@@ -299,6 +299,7 @@ public class ShootHandler {
             plugin.debug("No ammo selected for fraction shot");
             return;
         }
+        pwd.setCurrentAmmo(pwd.getCurrentAmmo() - 1);
         fireSingleShot(player, weapon, pwd, ammo);
     }
 
@@ -396,6 +397,7 @@ public class ShootHandler {
 
         plugin.debug("Handling single shoot");
         pwd.setLastShotTick(currentTick);
+        pwd.setCurrentAmmo(pwd.getCurrentAmmo() - 1);
         fireSingleShot(player, weapon, pwd, ammo);
     }
 
