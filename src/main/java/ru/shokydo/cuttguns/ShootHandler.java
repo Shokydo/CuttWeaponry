@@ -411,23 +411,56 @@ public class ShootHandler {
     }
 
     private void fireSingleShot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
-        plugin.debug("Firing single shot with ammo: " + ammo.getId());
+        plugin.debug("Firing single shot with ammo: " + ammo.getId() + " (amount: " + ammo.getAmount() + ")");
 
         Vector direction = player.getEyeLocation().getDirection();
         double spread = pwd.isZoomed() ? ammo.getZoomSpread() : ammo.getSpread();
-
-        if (spread > 0) {
-            double angle = Math.random() * spread * Math.PI * 2;
-            double radius = Math.random() * spread;
-            direction.add(new Vector(Math.cos(angle) * radius, (Math.random() - 0.5) * radius * 2, Math.sin(angle) * radius));
-            direction.normalize();
-        }
-
-        Location start = player.getEyeLocation().clone().add(direction.clone().multiply(0.3));
         double maxRange = weapon.getRangeConfig().getMaxRange();
 
-        plugin.debug("Weapon max-range: " + maxRange);
+        if (ammo.getAmount() <= 1) {
+            // Одиночная пуля с обычным spread
+            if (spread > 0) {
+                double angle = Math.random() * spread * Math.PI * 2;
+                double radius = Math.random() * spread;
+                direction.add(new Vector(Math.cos(angle) * radius, (Math.random() - 0.5) * radius * 2, Math.sin(angle) * radius));
+                direction.normalize();
+            }
 
+            Location start = player.getEyeLocation().clone().add(direction.clone().multiply(0.3));
+            fireSingleProjectile(player, weapon, pwd, ammo, direction, start, maxRange);
+        } else {
+            // Несколько пуль (дробь) с amount-fov разбросом
+            double spreadAngle = Math.toRadians(ammo.getAmountFov());
+
+            for (int i = 0; i < ammo.getAmount(); i++) {
+                Vector shotDirection = direction.clone();
+
+                if (i > 0) {
+                    // Первая пуля летит прямо, остальные с разбросом
+                    double angle = Math.random() * Math.PI * 2;
+                    double pitchOffset = (Math.random() - 0.5) * spreadAngle;
+                    double yawOffset = (Math.random() - 0.5) * spreadAngle * 2;
+                    shotDirection.rotateAroundY(yawOffset);
+                    Vector cross = shotDirection.clone().crossProduct(new Vector(0, 1, 0)).normalize();
+                    shotDirection.rotateAroundAxis(cross, pitchOffset);
+                    shotDirection.normalize();
+                }
+
+                Location start = player.getEyeLocation().clone().add(shotDirection.clone().multiply(0.3));
+                fireSingleProjectile(player, weapon, pwd, ammo, shotDirection, start, maxRange);
+            }
+        }
+
+        double recoil = pwd.isZoomed() ? ammo.getZoomRecoil() : ammo.getRecoil();
+        applyRecoil(player, recoil);
+
+        if (!ammo.getShootSound().isEmpty()) {
+            player.playSound(player.getLocation(), ammo.getShootSound(), SoundCategory.PLAYERS, 1.0f, 1.0f);
+        }
+    }
+
+    private void fireSingleProjectile(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo, 
+                                       Vector direction, Location start, double maxRange) {
         RayTraceResult blockHit = rayTraceBlocks(start, direction, maxRange);
         RayTraceResult entityHit = rayTraceEntities(start, direction, maxRange, player);
 
@@ -439,7 +472,6 @@ public class ShootHandler {
         if (blockHit != null) {
             double blockDistance = blockHit.getHitPosition().distance(start.toVector());
             if (blockDistance > maxRange) {
-                plugin.debug("Block hit is out of range (" + blockDistance + " > " + maxRange + "), ignoring");
                 blockHit = null;
             }
         }
@@ -447,7 +479,6 @@ public class ShootHandler {
         if (entityHit != null) {
             double entityDistance = entityHit.getHitPosition().distance(start.toVector());
             if (entityDistance > maxRange) {
-                plugin.debug("Entity hit is out of range (" + entityDistance + " > " + maxRange + "), ignoring");
                 entityHit = null;
             }
         }
@@ -455,8 +486,6 @@ public class ShootHandler {
         if (blockHit != null && entityHit != null) {
             double distToBlock = blockHit.getHitPosition().distance(start.toVector());
             double distToEntity = entityHit.getHitPosition().distance(start.toVector());
-
-            plugin.debug("Block hit at: " + distToBlock + ", Entity hit at: " + distToEntity);
 
             if (distToBlock < distToEntity) {
                 impact = blockHit.getHitPosition().toLocation(player.getWorld());
@@ -469,7 +498,6 @@ public class ShootHandler {
                     if (throughBlocks.containsKey(blockType)) {
                         damageMultiplier *= throughBlocks.get(blockType);
                         hitBlockFirst = false;
-                        plugin.debug("Shooting through block: " + blockType + " with multiplier: " + damageMultiplier);
                     }
                 }
             } else {
@@ -481,29 +509,23 @@ public class ShootHandler {
             distance = blockHit.getHitPosition().distance(start.toVector());
             hitBlockFirst = true;
 
-            plugin.debug("Block hit at: " + distance);
-
             Block block = blockHit.getHitBlock();
             if (block != null) {
                 String blockType = block.getType().name().toLowerCase();
                 if (throughBlocks.containsKey(blockType)) {
                     damageMultiplier *= throughBlocks.get(blockType);
                     hitBlockFirst = false;
-                    plugin.debug("Shooting through block: " + blockType + " with multiplier: " + damageMultiplier);
                 }
             }
         } else if (entityHit != null) {
             impact = entityHit.getHitPosition().toLocation(player.getWorld());
             distance = entityHit.getHitPosition().distance(start.toVector());
-            plugin.debug("Entity hit at: " + distance);
         } else {
             impact = start.clone().add(direction.clone().multiply(maxRange));
             distance = maxRange;
-            plugin.debug("No hit, using max range: " + distance);
         }
 
         if (distance > maxRange) {
-            plugin.debug("Target is out of range (" + distance + " > " + maxRange + "), no damage");
             spawnTraceParticles(player, ammo, direction, maxRange, start, impact);
             return;
         }
@@ -516,18 +538,9 @@ public class ShootHandler {
 
             plugin.debug("Hit entity " + target.getName() + " for " + damage + " damage at distance " + distance);
             target.damage(damage, player);
-        } else {
-            plugin.debug("No damage: entityHit=" + (entityHit != null) + ", hitBlockFirst=" + hitBlockFirst);
         }
 
         spawnTraceParticles(player, ammo, direction, distance, start, impact);
-
-        double recoil = pwd.isZoomed() ? ammo.getZoomRecoil() : ammo.getRecoil();
-        applyRecoil(player, recoil);
-
-        if (!ammo.getShootSound().isEmpty()) {
-            player.playSound(player.getLocation(), ammo.getShootSound(), SoundCategory.PLAYERS, 1.0f, 1.0f);
-        }
     }
     private void fireMultiShot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
         plugin.debug("Firing multi shot with ammo: " + ammo.getId() + " (amount: " + ammo.getAmount() + ")");
