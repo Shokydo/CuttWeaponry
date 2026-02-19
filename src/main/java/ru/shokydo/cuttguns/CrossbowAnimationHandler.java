@@ -3,7 +3,7 @@ package ru.shokydo.cuttguns;
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
-import com.comphenix.protocol.wrappers.EnumWrappers;
+import com.comphenix.protocol.wrappers.WrappedDataWatcher;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -11,40 +11,42 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Управляет анимацией заряженного арбалета (от третьего лица)
+ * Управляет позой зарядки арбалета (от третьего лица)
  * когда игрок держит оружие в руке
+ * Использует метаданные сущности для установки позы
  */
 public class CrossbowAnimationHandler {
     private final CuttGuns plugin;
-    private final Map<UUID, BukkitTask> animationTasks = new HashMap<>();
+    private final Map<UUID, BukkitTask> poseTasks = new HashMap<>();
     
     public CrossbowAnimationHandler(CuttGuns plugin) {
         this.plugin = plugin;
     }
     
     /**
-     * Запускает анимацию заряженного арбалета для игрока
+     * Запускает позу зарядки арбалета для игрока
      */
-    public void startCrossbowAnimation(Player player) {
+    public void startCrossbowPose(Player player) {
         if (player == null) return;
         
         UUID uuid = player.getUniqueId();
         
         // Отменяем предыдущую задачу если есть
-        stopCrossbowAnimation(player);
+        stopCrossbowPose(player);
         
-        // Отправляем пакет начала зарядки (START)
-        sendCrossbowPacket(player, 0);
+        // Устанавливаем позу зарядки
+        setChargingPose(player, true);
         
-        // Запускаем задачу для постоянного обновления (чтобы арбалет оставался заряженным)
+        // Запускаем задачу для постоянного обновления позы
         BukkitTask task = new BukkitRunnable() {
             @Override
             public void run() {
                 if (!player.isOnline()) {
-                    stopCrossbowAnimation(player);
+                    stopCrossbowPose(player);
                     return;
                 }
                 
@@ -52,73 +54,93 @@ public class CrossbowAnimationHandler {
                 ItemStack hand = player.getInventory().getItemInMainHand();
                 String weaponId = plugin.getPlayerDataManager().getItemWeaponId(hand);
                 if (weaponId == null) {
-                    stopCrossbowAnimation(player);
+                    stopCrossbowPose(player);
                     return;
                 }
                 
-                // Периодически отправляем START чтобы арбалет оставался заряженным
-                sendCrossbowPacket(player, 0);
+                // Обновляем позу
+                setChargingPose(player, true);
             }
         }.runTaskTimer(plugin, 20L, 20L); // Обновляем раз в секунду
         
-        animationTasks.put(uuid, task);
-        plugin.debug("Started crossbow animation for " + player.getName());
+        poseTasks.put(uuid, task);
+        plugin.debug("Started crossbow pose for " + player.getName());
     }
     
     /**
-     * Останавливает анимацию арбалета (выстрел/отмена)
+     * Останавливает позу зарядки
      */
-    public void stopCrossbowAnimation(Player player) {
+    public void stopCrossbowPose(Player player) {
         if (player == null) return;
         
         UUID uuid = player.getUniqueId();
-        BukkitTask task = animationTasks.remove(uuid);
+        BukkitTask task = poseTasks.remove(uuid);
         if (task != null) {
             task.cancel();
         }
         
-        // Отправляем пакет выстрела (END)
-        sendCrossbowPacket(player, 1);
-        plugin.debug("Stopped crossbow animation for " + player.getName());
+        // Сбрасываем позу
+        setChargingPose(player, false);
+        plugin.debug("Stopped crossbow pose for " + player.getName());
     }
     
     /**
-     * Отправляет пакет состояния арбалета
+     * Устанавливает позу зарядки арбалета
      * @param player игрок
-     * @param state 0 = START (зарядка), 1 = END (выстрел/отмена)
+     * @param charging true = поза зарядки, false = обычная поза
      */
-    private void sendCrossbowPacket(Player player, int state) {
+    private void setChargingPose(Player player, boolean charging) {
         try {
+            // Используем пакет ENTITY_METADATA для обновления метаданных
             PacketContainer packet = ProtocolLibrary.getProtocolManager()
-                    .createPacket(PacketType.Play.Server.NAMED_ENTITY_SPAWN);
+                    .createPacket(PacketType.Play.Server.ENTITY_METADATA);
             
-            // Альтернативный подход: используем ENTITY_EQUIPMENT для отображения арбалета
-            // и ANIMATION для зарядки
-            PacketContainer animPacket = ProtocolLibrary.getProtocolManager()
-                    .createPacket(PacketType.Play.Server.ANIMATION);
+            packet.getIntegers().write(0, player.getEntityId());
             
-            animPacket.getIntegers().write(0, player.getEntityId());
-            animPacket.getIntegers().write(1, state); // 0 = START, 1 = END
+            // Создаём DataWatcher для обновления
+            WrappedDataWatcher watcher = new WrappedDataWatcher();
             
-            ProtocolLibrary.getProtocolManager().sendServerPacket(player, animPacket);
+            // Byte 0 - Flags (битовое поле)
+            // Бит 0x10 (16) - это флаг "charging crossbow"
+            byte flags = charging ? (byte) 0x10 : (byte) 0x00;
+            
+            // Для совместимости с разными версиями используем Optional
+            watcher.setObject(
+                new WrappedDataWatcher.WrappedDataWatcherObject(
+                    0, // Index 0 - Flags
+                    WrappedDataWatcher.Registry.get(Byte.class)
+                ),
+                Optional.of(flags)
+            );
+            
+            packet.getWatchableCollectionModifier().write(0, watcher.getWatchableObjects());
+            
+            // Отправляем пакет всем игрокам кроме самого себя
+            for (Player p : player.getWorld().getPlayers()) {
+                if (!p.equals(player)) {
+                    ProtocolLibrary.getProtocolManager().sendServerPacket(p, packet);
+                }
+            }
+            
+            plugin.debug("Set charging pose for " + player.getName() + ": " + charging);
         } catch (Exception e) {
-            plugin.debug("Error sending crossbow packet: " + e.getMessage());
+            plugin.debug("Error setting charging pose: " + e.getMessage());
         }
     }
     
     /**
-     * Обновляет состояние анимации при стрельбе
+     * Обновляет состояние при выстреле
      */
     public void onShoot(Player player) {
-        // Кратковременно останавливаем и перезапускаем анимацию
-        stopCrossbowAnimation(player);
+        // Кратковременно сбрасываем и перезапускаем позу
+        stopCrossbowPose(player);
         
         // Перезапускаем через небольшую задержку
         new BukkitRunnable() {
             @Override
             public void run() {
                 if (player.isOnline()) {
-                    startCrossbowAnimation(player);
+                    startCrossbowPose(player);
                 }
             }
         }.runTaskLater(plugin, 5L);
@@ -128,18 +150,18 @@ public class CrossbowAnimationHandler {
      * Очищает все задачи при выходе игрока
      */
     public void onPlayerQuit(Player player) {
-        stopCrossbowAnimation(player);
+        stopCrossbowPose(player);
     }
     
     /**
      * Очищает все задачи при отключении плагина
      */
     public void cleanup() {
-        for (BukkitTask task : animationTasks.values()) {
+        for (BukkitTask task : poseTasks.values()) {
             if (task != null) {
                 task.cancel();
             }
         }
-        animationTasks.clear();
+        poseTasks.clear();
     }
 }
