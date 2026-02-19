@@ -585,7 +585,6 @@ public class ShootHandler {
                 distance = blockHit.getHitPosition().distance(start.toVector());
                 hitBlockFirst = true;
 
-                // Проверяем, можно ли стрелять через блок
                 Block block = blockHit.getHitBlock();
                 if (block != null) {
                     String blockType = block.getType().name().toLowerCase();
@@ -598,25 +597,20 @@ public class ShootHandler {
                 impact = entityHit.getHitPosition().toLocation(player.getWorld());
                 distance = entityHit.getHitPosition().distance(start.toVector());
             } else {
-                // Если ничего не найдено, используем максимальную дальность
                 impact = start.clone().add(shotDirection.clone().multiply(maxRange));
                 distance = maxRange;
             }
 
-            // КРИТИЧЕСКАЯ ПРОВЕРКА: если расстояние превышает максимальную дальность, не наносим урон
             if (distance > maxRange) {
                 plugin.debug("Target is out of range (" + distance + " > " + maxRange + "), no damage");
 
-                // Создаем трейсер только до максимальной дальности
                 spawnTraceParticles(player, ammo, shotDirection, maxRange, start, impact);
                 continue;
             }
 
-            // Наносим урон только если цель в пределах дальности
             if (entityHit != null && entityHit.getHitEntity() instanceof LivingEntity && !hitBlockFirst) {
                 LivingEntity target = (LivingEntity) entityHit.getHitEntity();
 
-                // ИСПРАВЛЕНИЕ: Используем урон из патронов
                 double baseDamage = ammo.getDamage();
                 double damage = calculateDamage(weapon, distance, baseDamage) * damageMultiplier;
 
@@ -624,7 +618,6 @@ public class ShootHandler {
                 target.damage(damage, player);
             }
 
-            // Создаем трейсер до реальной точки удара
             spawnTraceParticles(player, ammo, shotDirection, distance, start, impact);
         }
     }
@@ -634,7 +627,6 @@ public class ShootHandler {
 
         for (AmmoType.TraceParticle particleConfig : ammo.getTraceParticles()) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                // ИСПРАВЛЕНИЕ: Используем переданную длину траектории, а не пересчитываем
                 double maxDistance = trajectoryLength;
 
                 double step = maxDistance / particleConfig.getAmount();
@@ -693,14 +685,11 @@ public class ShootHandler {
     }
 
     private Particle getValidParticle(String particleName) {
-        // Нормализуем имя частицы
         String normalized = particleName.trim().toUpperCase();
 
         try {
-            // Пытаемся получить частицу по имени
             return Particle.valueOf(normalized);
         } catch (IllegalArgumentException e) {
-            // Специальные случаи для совместимости со старыми версиями
             switch (normalized) {
                 case "DUST":
                 case "REDSTONE":
@@ -724,17 +713,14 @@ public class ShootHandler {
     }
 
     private boolean isColorParticle(Particle particle) {
-        // В новых версиях только DUST является цветной частицей
         return particle == Particle.valueOf("DUST");
     }
 
     private void createBulletTrailEffect(Player player, Vector direction, double maxDistance,
                                          Location start, Location impact, AmmoType.TraceParticle particleConfig,
                                          double trajectoryLength) {
-        // ИСПРАВЛЕНИЕ: Используем переданную длину траектории
         double actualDistance = Math.min(trajectoryLength, maxDistance);
 
-        // Вычисляем время полета пули (в тиках)
         int flightTicks = (int) (actualDistance / particleConfig.getSpeed());
 
         new BukkitRunnable() {
@@ -747,11 +733,9 @@ public class ShootHandler {
                     return;
                 }
 
-                // Позиция пули вдоль траектории
                 double distance = (actualDistance * currentTick) / flightTicks;
                 Location bulletLocation = start.clone().add(direction.clone().multiply(distance + 0.3));
 
-                // Применяем offset
                 bulletLocation.add(particleConfig.getOffset());
 
                 try {
@@ -932,15 +916,12 @@ public class ShootHandler {
     private double calculateDamage(Weapon weapon, double distance, double baseDamage) {
         plugin.debug("Calculating damage (distance: " + distance + ", base: " + baseDamage + ")");
 
-        // Получаем дебаффы из конфигурации оружия
         List<Weapon.RangeConfig.DebuffRange> debuffRanges = weapon.getRangeConfig().getDebuffRanges();
 
-        // Сортируем дебаффы по дальности по возрастанию
         debuffRanges.sort(Comparator.comparingDouble(Weapon.RangeConfig.DebuffRange::getRange));
 
         double damageMultiplier = 1.0;
 
-        // Находим первый дебафф, который превышает текущую дистанцию
         boolean found = false;
         for (Weapon.RangeConfig.DebuffRange debuff : debuffRanges) {
             if (distance <= debuff.getRange()) {
@@ -951,7 +932,6 @@ public class ShootHandler {
             }
         }
 
-        // Если не нашли подходящий дебафф, используем последний
         if (!found && !debuffRanges.isEmpty()) {
             damageMultiplier = debuffRanges.get(debuffRanges.size() - 1).getMultiplier();
             plugin.debug("Using last damage debuff: " + damageMultiplier);
@@ -985,22 +965,18 @@ public class ShootHandler {
 
     private RayTraceResult rayTraceBlocks(Location start, Vector direction, double maxDistance) {
         try {
-            // ИСПРАВЛЕНИЕ: Используем правильные параметры для rayTraceBlocks
             return start.getWorld().rayTraceBlocks(start, direction, maxDistance,
                     FluidCollisionMode.NEVER, true);
         } catch (NoSuchMethodError | NoSuchFieldError e) {
-            // Совместимость со старыми версиями
             return start.getWorld().rayTraceBlocks(start, direction, maxDistance);
         }
     }
 
     private RayTraceResult rayTraceEntities(Location start, Vector direction, double maxDistance, Player exclude) {
         try {
-            // ИСПРАВЛЕНИЕ: Убран компаратор и добавлен параметр raySize
             return start.getWorld().rayTraceEntities(start, direction, maxDistance, 0.0,
                     entity -> entity != exclude && entity instanceof LivingEntity);
         } catch (NoSuchMethodError | NoSuchFieldError e) {
-            // Совместимость со старыми версиями
             return start.getWorld().rayTraceEntities(start, direction, maxDistance,
                     entity -> entity != exclude && entity instanceof LivingEntity);
         }
