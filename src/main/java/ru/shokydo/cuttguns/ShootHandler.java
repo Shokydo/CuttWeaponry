@@ -474,20 +474,19 @@ public class ShootHandler {
         double damageMultiplier = 1.0;
         boolean throughBlock = false;
 
-        // Сначала проверяем блок
+        // Сначала проверяем блок на простреливаемость
         if (blockHit != null) {
             double blockDistance = blockHit.getHitPosition().distance(start.toVector());
             if (blockDistance > maxRange) {
                 blockHit = null;
             } else {
-                // Проверяем, простреливаемый ли блок
                 Block block = blockHit.getHitBlock();
                 if (block != null) {
                     String blockType = block.getType().name().toLowerCase();
                     if (throughBlocks.containsKey(blockType)) {
                         damageMultiplier *= throughBlocks.get(blockType);
                         throughBlock = true;
-                        // Ищем цель за блоком
+                        // Для простреливаемого блока ищем цель за ним
                         entityHit = rayTraceEntities(start, direction, maxRange, player);
                     }
                 }
@@ -503,39 +502,43 @@ public class ShootHandler {
         }
 
         // Определяем точку удара
-        if (blockHit != null && entityHit != null) {
+        if (throughBlock) {
+            // Блок простреливаемый
+            if (entityHit != null) {
+                // Есть цель за блоком - попадаем в неё
+                impact = entityHit.getHitPosition().toLocation(player.getWorld());
+                distance = entityHit.getHitPosition().distance(start.toVector());
+                hitBlockFirst = false;
+            } else {
+                // Нет цели - трейсер идёт на полную дальность сквозь блок
+                impact = start.clone().add(direction.clone().multiply(maxRange));
+                distance = maxRange;
+                hitBlockFirst = false;
+            }
+        } else if (blockHit != null && entityHit != null) {
+            // Блок не простреливаемый, выбираем ближайший
             double distToBlock = blockHit.getHitPosition().distance(start.toVector());
             double distToEntity = entityHit.getHitPosition().distance(start.toVector());
 
             if (distToBlock < distToEntity) {
-                // Блок ближе
-                if (throughBlock) {
-                    // Если простреливаемый — цель сущность за блоком
-                    impact = entityHit.getHitPosition().toLocation(player.getWorld());
-                    distance = distToEntity;
-                    hitBlockFirst = false;
-                } else {
-                    // Иначе блок
-                    impact = blockHit.getHitPosition().toLocation(player.getWorld());
-                    distance = distToBlock;
-                    hitBlockFirst = true;
-                }
+                impact = blockHit.getHitPosition().toLocation(player.getWorld());
+                distance = distToBlock;
+                hitBlockFirst = true;
             } else {
-                // Сущность ближе
                 impact = entityHit.getHitPosition().toLocation(player.getWorld());
                 distance = distToEntity;
             }
         } else if (blockHit != null) {
+            // Только блок
             impact = blockHit.getHitPosition().toLocation(player.getWorld());
             distance = blockHit.getHitPosition().distance(start.toVector());
             hitBlockFirst = true;
-            if (throughBlock) {
-                damageMultiplier *= throughBlocks.get(blockHit.getHitBlock().getType().name().toLowerCase());
-            }
         } else if (entityHit != null) {
+            // Только сущность
             impact = entityHit.getHitPosition().toLocation(player.getWorld());
             distance = entityHit.getHitPosition().distance(start.toVector());
         } else {
+            // Ничего нет - максимальная дальность
             impact = start.clone().add(direction.clone().multiply(maxRange));
             distance = maxRange;
         }
