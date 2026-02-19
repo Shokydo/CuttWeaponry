@@ -133,6 +133,9 @@ public class WeaponUpdateHandler implements Listener {
                     if (pwd.isZoomed()) {
                         new ZoomHandler(plugin).forceCloseZoom(player);
                     }
+                    
+                    // Запускаем анимацию арбалета
+                    plugin.getCrossbowAnimationHandler().startCrossbowAnimation(player);
                 }
             } else {
                 // Нет оружия в руке
@@ -142,6 +145,8 @@ public class WeaponUpdateHandler implements Listener {
                 if (pwd.isZoomed()) {
                     new ZoomHandler(plugin).forceCloseZoom(player);
                 }
+                // Останавливаем анимацию арбалета
+                plugin.getCrossbowAnimationHandler().stopCrossbowAnimation(player);
             }
         }
     }

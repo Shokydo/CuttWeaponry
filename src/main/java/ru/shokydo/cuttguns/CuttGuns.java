@@ -21,6 +21,7 @@ public class CuttGuns extends JavaPlugin {
     // single shared ShootHandler instance
     private ShootHandler shootHandler;
     private MovementListener movementListener;
+    private CrossbowAnimationHandler crossbowAnimationHandler;
     private String emptyPlaceholder;
     private boolean debugMode;
 
@@ -43,6 +44,7 @@ public class CuttGuns extends JavaPlugin {
         // создаём единственный экземпляр ShootHandler и используем его повсеместно
         shootHandler = new ShootHandler(this);
         movementListener = new MovementListener(this);
+        crossbowAnimationHandler = new CrossbowAnimationHandler(this);
         playerDataManager = new PlayerDataManager(this);
         protectionHandler = new ProtectionHandler(this);
 
@@ -158,6 +160,9 @@ public class CuttGuns extends JavaPlugin {
         if (playerDataManager != null) {
             playerDataManager.saveAll();
         }
+        if (crossbowAnimationHandler != null) {
+            crossbowAnimationHandler.cleanup();
+        }
     }
 
     private void reloadConfigValues() {
@@ -209,5 +214,9 @@ public class CuttGuns extends JavaPlugin {
 
     public MovementListener getMovementListener() {
         return movementListener;
+    }
+
+    public CrossbowAnimationHandler getCrossbowAnimationHandler() {
+        return crossbowAnimationHandler;
     }
 }

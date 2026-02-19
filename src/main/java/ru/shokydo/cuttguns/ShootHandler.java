@@ -535,6 +535,9 @@ public class ShootHandler {
         if (!ammo.getShootSound().isEmpty()) {
             player.playSound(player.getLocation(), ammo.getShootSound(), SoundCategory.PLAYERS, 1.0f, 1.0f);
         }
+        
+        // Обновляем анимацию арбалета при выстреле
+        plugin.getCrossbowAnimationHandler().onShoot(player);
     }
 
     private void fireSingleProjectile(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo, 

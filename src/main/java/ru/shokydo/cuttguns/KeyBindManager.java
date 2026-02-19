@@ -154,6 +154,8 @@ public class KeyBindManager implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
         pwd.setZoomed(false);
+        // Останавливаем анимацию арбалета
+        plugin.getCrossbowAnimationHandler().onPlayerQuit(e.getPlayer());
     }
 
     private void handleShoot(Player player, boolean isHeld) {
