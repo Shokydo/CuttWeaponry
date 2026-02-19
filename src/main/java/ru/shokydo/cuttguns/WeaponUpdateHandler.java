@@ -95,7 +95,7 @@ public class WeaponUpdateHandler implements Listener {
      * Основной метод обновления информации о текущем оружии
      */
     private void updateWeaponForPlayer(org.bukkit.entity.Player player) {
-        plugin.debug("Updating weapon for " + player.getName());
+        plugin.debug("=== updateWeaponForPlayer: " + player.getName() + " ===");
 
         PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
 
@@ -107,6 +107,8 @@ public class WeaponUpdateHandler implements Listener {
         String newWeaponUuid = plugin.getPlayerDataManager().getItemUuid(mainHand);
 
         plugin.debug("Detected weapon ID: " + newWeaponId + ", UUID: " + newWeaponUuid);
+        plugin.debug("Current weapon ID: " + pwd.getCurrentWeaponId());
+        plugin.debug("Current weapon UUID: " + plugin.getPlayerDataManager().getCurrentWeaponUuid(player));
 
         // Если оружие изменилось (по ID или UUID)
         if (!newWeaponId.equals(pwd.getCurrentWeaponId()) || 

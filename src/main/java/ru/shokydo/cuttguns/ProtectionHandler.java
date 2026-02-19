@@ -1,5 +1,6 @@
 package ru.shokydo.cuttguns;
 
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -9,6 +10,8 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public class ProtectionHandler implements Listener {
     private final CuttGuns plugin;
@@ -111,13 +114,10 @@ public class ProtectionHandler implements Listener {
     private boolean isWeapon(ItemStack item) {
         if (item == null || !item.hasItemMeta()) return false;
         ItemMeta meta = item.getItemMeta();
-        if (!meta.hasCustomModelData()) return false;
-        int cmd = meta.getCustomModelData();
-        for (Weapon weapon : plugin.getWeaponManager().getWeapons().values()) {
-            if (weapon.getCustomModelData() == cmd || (weapon.getZoomCustomModelData() != null && weapon.getZoomCustomModelData() == cmd)) {
-                return true;
-            }
-        }
-        return false;
+        if (meta == null) return false;
+        NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
+        if (!meta.getPersistentDataContainer().has(key, PersistentDataType.STRING)) return false;
+        String gid = meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        return plugin.getWeaponManager().getWeapon(gid) != null;
     }
 }

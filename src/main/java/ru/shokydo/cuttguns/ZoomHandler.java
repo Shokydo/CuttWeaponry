@@ -81,7 +81,8 @@ public class ZoomHandler {
                         }
                     }
                 } catch (Exception e) {
-                    plugin.getLogger().warning("Error activating zoom: " + e.getMessage());
+                    // Меняем на debug, чтобы не спамить консоль при несовместимости методов для некоторых мета-классов.
+                    plugin.debug("Error activating zoom: " + e.getMessage());
                 }
             }
         }
@@ -93,7 +94,7 @@ public class ZoomHandler {
         }
 
         if (weapon.getZoomConfig().getZoomEffect() > 0) {
-            final int amplifier = weapon.getZoomConfig().getZoomEffect() - 1;
+            final int amplifier = Math.max(0, weapon.getZoomConfig().getZoomEffect() - 1);
             BukkitTask task = new BukkitRunnable() {
                 @Override
                 public void run() {
@@ -101,9 +102,10 @@ public class ZoomHandler {
                         this.cancel();
                         return;
                     }
-                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 20, amplifier, false, false, false));
+                    // Даем эффект немного дольше, чем период, чтобы не рипплиться
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 25, amplifier, false, false, false));
                 }
-            }.runTaskTimer(plugin, 0L, 18L);
+            }.runTaskTimer(plugin, 0L, 20L); // период 20 тиков
             pwd.setZoomEffectTask(task);
         }
     }
@@ -143,7 +145,8 @@ public class ZoomHandler {
                         }
                     }
                 } catch (Exception e) {
-                    plugin.getLogger().warning("Error deactivating zoom: " + e.getMessage());
+                    // Меняем на debug, чтобы не спамить консоль при несовместимости методов для некоторых мета-классов.
+                    plugin.debug("Error deactivating zoom: " + e.getMessage());
                 }
             }
         }

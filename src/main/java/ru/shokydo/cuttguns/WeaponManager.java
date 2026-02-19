@@ -25,9 +25,10 @@ public class WeaponManager {
 
         loadReloadAnimations();
         loadGuns();
-        plugin.getLogger().info("Loaded weapon: " + weaponId + " with max-range: " + weapon.getRangeConfig().getMaxRange() +
-                " and " + weapon.getRangeConfig().getDebuffRanges().size() + " debuff ranges");
         loadAmmo();
+
+        // Логируем краткую сводку по загруженным элементам
+        plugin.getLogger().info("Loaded " + weapons.size() + " weapons, " + ammoTypes.size() + " ammo types and " + reloadAnimations.size() + " reload animations");
     }
 
     private void loadReloadAnimations() {
@@ -92,14 +93,19 @@ public class WeaponManager {
         }
 
         for (File file : files) {
-            String ammoId = file.getName().replace(".yml", "");
             YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
 
-            // Создаем AmmoType с конфигурацией из файла
-            AmmoType ammo = new AmmoType(cfg);
-            ammoTypes.put(ammoId, ammo);
+            // Если в файле несколько секций (например 762mm: ...), регистрируем каждую секцию как отдельный AmmoType
+            for (String key : cfg.getKeys(false)) {
+                ConfigurationSection sec = cfg.getConfigurationSection(key);
+                if (sec == null) continue;
 
-            plugin.getLogger().info("Loaded ammo type: " + ammoId);
+                AmmoType ammo = new AmmoType(sec);
+                // Регистрируем по id секции (например "762mm"), а не по имени файла
+                ammoTypes.put(key, ammo);
+
+                plugin.getLogger().info("Loaded ammo type: " + key);
+            }
         }
     }
 
@@ -113,7 +119,10 @@ public class WeaponManager {
             plugin.getLogger().info(plugin.getLangManager().getMessage("loading.no_guns"));
         } else {
             for (String id : weapons.keySet()) {
-                plugin.getLogger().info("  - " + id);
+                Weapon w = weapons.get(id);
+                // Доп.информация: CMD и zoom-CMD
+                String zoom = (w.getZoomCustomModelData() != null) ? String.valueOf(w.getZoomCustomModelData()) : "null";
+                plugin.getLogger().info("  - " + id + " (cmd: " + w.getCustomModelData() + ", zoom-cmd: " + zoom + ")");
             }
         }
 
