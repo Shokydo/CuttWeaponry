@@ -182,21 +182,19 @@ public class ShootHandler {
             return;
         }
 
-        AmmoType.ShootConfig ammoConfig = ammo.getShootConfig();
-
         if (shootConfig.getType() == ShootType.AUTO_CHARGE) {
             plugin.debug("Firing AUTO_CHARGE shot");
-            fireAutoChargeShot(player, weapon, pwd, ammo, ammoConfig);
+            fireAutoChargeShot(player, weapon, pwd, ammo);
         } else if (shootConfig.getType() == ShootType.MULTI_CHARGE) {
             plugin.debug("Firing MULTI_CHARGE shot");
-            fireMultiChargeShot(player, weapon, pwd, ammo, ammoConfig);
+            fireMultiChargeShot(player, weapon, pwd, ammo);
         } else {
             plugin.debug("Firing single charged shot");
-            fireSingleShoot(player, weapon, pwd, ammo, ammoConfig);
+            fireSingleShoot(player, weapon, pwd, ammo);
         }
     }
 
-    private void fireAutoChargeShot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo, AmmoType.ShootConfig ammoConfig) {
+    private void fireAutoChargeShot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
         if (pwd.getCurrentAmmo() <= 0) {
             plugin.debug("No ammo left, cannot fire auto charge shot");
             return;
@@ -208,12 +206,10 @@ public class ShootHandler {
         pwd.setCurrentAmmo(pwd.getCurrentAmmo() - 1);
         playShootSound(player, weapon);
 
-        // ИСПРАВЛЕНИЕ: Добавляем определение direction, start и impact
         Vector direction = player.getEyeLocation().getDirection();
         Location start = player.getEyeLocation().clone().add(direction.clone().multiply(0.3));
         Location impact = start.clone().add(direction.clone().multiply(weapon.getRangeConfig().getMaxRange()));
 
-        // ИСПРАВЛЕНИЕ: Передаем все необходимые параметры
         spawnTraceParticles(player, ammo, direction, weapon.getRangeConfig().getMaxRange(), start, impact);
 
         fireSingleShot(player, weapon, pwd, ammo);
@@ -232,12 +228,10 @@ public class ShootHandler {
                 pwd.setCurrentAmmo(pwd.getCurrentAmmo() - 1);
                 playShootSound(player, weapon);
 
-                // ИСПРАВЛЕНИЕ: Добавляем определение direction, start и impact
                 Vector direction = player.getEyeLocation().getDirection();
                 Location start = player.getEyeLocation().clone().add(direction.clone().multiply(0.3));
                 Location impact = start.clone().add(direction.clone().multiply(weapon.getRangeConfig().getMaxRange()));
 
-                // ИСПРАВЛЕНИЕ: Передаем все необходимые параметры
                 spawnTraceParticles(player, ammo, direction, weapon.getRangeConfig().getMaxRange(), start, impact);
 
                 fireSingleShot(player, weapon, pwd, ammo);
@@ -245,7 +239,7 @@ public class ShootHandler {
         }.runTaskTimer(plugin, weapon.getShootConfig().getShootDelay(), weapon.getShootConfig().getChargeShootDelay());
     }
 
-    private void fireMultiChargeShot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo, AmmoType.ShootConfig ammoConfig) {
+    private void fireMultiChargeShot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
         int shotsToFire = Math.min(weapon.getShootConfig().getMultiShots(), pwd.getCurrentAmmo());
         if (shotsToFire <= 0) {
             plugin.debug("No ammo to fire multi charge shot");
@@ -270,25 +264,23 @@ public class ShootHandler {
 
                     plugin.debug("Firing shot " + (shotIndex + 1) + "/" + shotsToFire);
 
-                    // ИСПРАВЛЕНИЕ: Добавляем определение direction, start и impact
                     Vector direction = player.getEyeLocation().getDirection();
                     Location start = player.getEyeLocation().clone().add(direction.clone().multiply(0.3));
                     Location impact = start.clone().add(direction.clone().multiply(weapon.getRangeConfig().getMaxRange()));
 
-                    // ИСПРАВЛЕНИЕ: Передаем все необходимые параметры
                     spawnTraceParticles(player, ammo, direction, weapon.getRangeConfig().getMaxRange(), start, impact);
 
                     fireSingleShot(player, weapon, pwd, ammo);
 
                     if (shotIndex == shotsToFire - 1) {
-                        applyRecoil(player, ammoConfig.getRecoil());
+                        applyRecoil(player, ammo.getRecoil());
                     }
                 }
             }.runTaskLater(plugin, i * weapon.getShootConfig().getMultiDelay());
         }
     }
 
-    private void fireSingleShoot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo, AmmoType.ShootConfig ammoConfig) {
+    private void fireSingleShoot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
         if (pwd.getCurrentAmmo() <= 0) {
             plugin.debug("No ammo left, cannot fire single shot");
             return;
@@ -302,7 +294,59 @@ public class ShootHandler {
         fireSingleShot(player, weapon, pwd, ammo);
     }
 
+    private void fireFractionShot(Player player, Weapon weapon, PlayerWeaponData pwd) {
+        AmmoType ammo = getSelectedAmmo(pwd, weapon);
+        if (ammo == null) {
+            plugin.debug("No ammo selected for fraction shot");
+            return;
+        }
+        fireSingleShot(player, weapon, pwd, ammo);
+    }
+
+    public void handleClick(Player player) {
+        UUID uid = player.getUniqueId();
+        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(uid);
+        
+        if (!isHoldingValidWeapon(player, pwd)) {
+            resetPlayerState(pwd, player);
+            return;
+        }
+        
+        Weapon weapon = plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
+        if (weapon == null) return;
+        
+        ShootType type = weapon.getShootConfig().getType();
+        
+        if (type == ShootType.AUTO_CHARGE) {
+            int required = Math.max(1, weapon.getShootConfig().getChargeSize());
+            int cur = Math.min(required, chargeProgress.getOrDefault(uid, 0) + 1);
+            chargeProgress.put(uid, cur);
+            plugin.debug("Click added charge for " + player.getName() + " -> " + cur + "/" + required);
+            spawnChargeEffects(player, weapon, cur);
+            return;
+        }
+        
+        // Проверка на shoot-delay для SOLO и MULTI
+        long currentTick = plugin.getServer().getCurrentTick();
+        if (currentTick - pwd.getLastShotTick() < weapon.getShootConfig().getShootDelay()) {
+            plugin.debug("Too soon to shoot again (shoot-delay)");
+            return;
+        }
+        
+        if (type == ShootType.MULTI) {
+            handleMultiShoot(player, weapon, pwd);
+        } else if (type == ShootType.AUTO || type == ShootType.SOLO || type == ShootType.SOLO_CHARGE) {
+            handleSingleShoot(player, weapon, pwd);
+        }
+    }
+
     private void handleMultiShoot(Player player, Weapon weapon, PlayerWeaponData pwd) {
+        long currentTick = plugin.getServer().getCurrentTick();
+        if (currentTick - pwd.getLastShotTick() < weapon.getShootConfig().getShootDelay()) {
+            plugin.debug("MULTI: Too soon to shoot again (shoot-delay)");
+            return;
+        }
+        
         int shotsToFire = Math.min(weapon.getShootConfig().getMultiShots(), pwd.getCurrentAmmo());
         if (shotsToFire <= 0) {
             plugin.debug("No ammo to fire multi shot");
@@ -311,7 +355,7 @@ public class ShootHandler {
 
         plugin.debug("Handling multi shoot (" + shotsToFire + " shots)");
 
-        pwd.setLastShotTick(plugin.getServer().getCurrentTick());
+        pwd.setLastShotTick(currentTick);
         pwd.setCurrentAmmo(pwd.getCurrentAmmo() - shotsToFire);
         playShootSound(player, weapon);
 
@@ -337,13 +381,8 @@ public class ShootHandler {
     }
 
     private void handleSingleShoot(Player player, Weapon weapon, PlayerWeaponData pwd) {
-        long currentTick = plugin.getServer().getCurrentTick();
-        if (currentTick - pwd.getLastShotTick() < weapon.getShootConfig().getShootDelay()) {
-            plugin.debug("Too soon to shoot again (cooldown)");
-            return;
-        }
-
         UUID uuid = player.getUniqueId();
+        long currentTick = plugin.getServer().getCurrentTick();
         long lastRelease = lastClickRelease.getOrDefault(uuid, 0L);
         if (currentTick - lastRelease < 2) {
             plugin.debug("Too soon to shoot after release");
@@ -358,7 +397,8 @@ public class ShootHandler {
         }
 
         plugin.debug("Handling single shoot");
-        // ИСПРАВЛЕНИЕ: Убран параметр ammoConfig
+        // Обновляем lastShotTick ПЕРЕД выстрелом
+        pwd.setLastShotTick(currentTick);
         fireSingleShot(player, weapon, pwd, ammo);
     }
 
