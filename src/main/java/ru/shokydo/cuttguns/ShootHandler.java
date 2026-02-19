@@ -477,19 +477,21 @@ public class ShootHandler {
         // Сначала проверяем блок на простреливаемость
         if (blockHit != null) {
             double blockDistance = blockHit.getHitPosition().distance(start.toVector());
-            if (blockDistance > maxRange) {
-                blockHit = null;
-            } else {
+            if (blockDistance <= maxRange) {
                 Block block = blockHit.getHitBlock();
                 if (block != null) {
                     String blockType = block.getType().name().toLowerCase();
                     if (throughBlocks.containsKey(blockType)) {
+                        // Блок простреливаемый
                         damageMultiplier *= throughBlocks.get(blockType);
                         throughBlock = true;
-                        // Для простреливаемого блока ищем цель за ним
+                        // Ищем цель за простреливаемым блоком
                         entityHit = rayTraceEntities(start, direction, maxRange, player);
                     }
+                    // Если блока нет в through-blocks — он не простреливаемый, оставляем как есть
                 }
+            } else {
+                blockHit = null;
             }
         }
 
@@ -516,7 +518,7 @@ public class ShootHandler {
                 hitBlockFirst = false;
             }
         } else if (blockHit != null && entityHit != null) {
-            // Блок не простреливаемый, выбираем ближайший
+            // Блок не простреливаемый (или нет throughBlock), выбираем ближайший
             double distToBlock = blockHit.getHitPosition().distance(start.toVector());
             double distToEntity = entityHit.getHitPosition().distance(start.toVector());
 
@@ -529,7 +531,7 @@ public class ShootHandler {
                 distance = distToEntity;
             }
         } else if (blockHit != null) {
-            // Только блок
+            // Только блок (не простреливаемый) - останавливаемся на блоке
             impact = blockHit.getHitPosition().toLocation(player.getWorld());
             distance = blockHit.getHitPosition().distance(start.toVector());
             hitBlockFirst = true;
