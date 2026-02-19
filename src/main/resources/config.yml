@@ -21,6 +21,13 @@ unswapable: true
 #slot1-9_name/slot1-9_gun_id/slot1-9_ammo_name
 empty-placeholder: "---"
 
+#PLACEHOLDER UPDATE TICKS | ОБНОВЛЕНИЕ ПЛЕЙСХОЛДЕРОВ
+# Note: PlaceholderAPI controls update frequency automatically
+# This value is reserved for future use
+# Примечание: PlaceholderAPI контролирует частоту обновления автоматически
+# Это значение зарезервировано для будущего использования
+placeholder-update-ticks: 1
+
 #TRHOUGH BLOCKS AND MULTIPLIER DAMAGE | ПРОСТРЕЛИВАЕМЫЕ БЛОКИ И ИХ МНОЖИТЕЛЬ ЧЕРЕЗ НИХ
 through-blocks:
   - "glass:0.8"
