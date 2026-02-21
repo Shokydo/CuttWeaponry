@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Level;
+import java.io.InputStream;
 
 public class CuttGuns extends JavaPlugin {
     final Map<UUID, PlayerWeaponData> playerData = new HashMap<>();
@@ -22,6 +23,8 @@ public class CuttGuns extends JavaPlugin {
     private ShootHandler shootHandler;
     private MovementListener movementListener;
     private CrossbowAnimationHandler crossbowAnimationHandler;
+    private HitboxConfig hitboxConfig;
+    private DamageConfig damageConfig;
     private String emptyPlaceholder;
     private boolean debugMode;
 
@@ -32,6 +35,9 @@ public class CuttGuns extends JavaPlugin {
 
         // Копируем примеры конфигураций, если их нет
         copyExampleConfigs();
+        
+        // Копируем config.yml если его нет
+        copyDefaultConfig();
 
         // Загружаем конфиги
         reloadConfig();
@@ -102,7 +108,11 @@ public class CuttGuns extends JavaPlugin {
         // Создаем основные папки
         new File(dataFolder, "guns").mkdirs();
         new File(dataFolder, "ammo").mkdirs();
-        new File(dataFolder, "reload_anims").mkdirs();
+        new File(dataFolder, "animations/reload").mkdirs();
+        new File(dataFolder, "animations/shoot").mkdirs();
+        new File(dataFolder, "animations/walk").mkdirs();
+        new File(dataFolder, "animations/jump").mkdirs();
+        new File(dataFolder, "animations/zoom").mkdirs();
         new File(dataFolder, "lang").mkdirs();
     }
 
@@ -112,31 +122,83 @@ public class CuttGuns extends JavaPlugin {
         // Проверяем и копируем примеры оружия
         File gunsFolder = new File(dataFolder, "guns");
         if (gunsFolder.exists() && gunsFolder.list().length == 0) {
-            copyResource("./guns/ak47.yml", new File(gunsFolder, "ak47.yml"));
-            copyResource("./guns/m16.yml", new File(gunsFolder, "m16.yml"));
-            copyResource("./guns/shotgun.yml", new File(gunsFolder, "shotgun.yml"));
-            copyResource("./guns/sniper.yml", new File(gunsFolder, "sniper.yml"));
-            copyResource("./guns/charge_rifle.yml", new File(gunsFolder, "charge_rifle.yml"));
+            copyResource("guns/ak47.yml", new File(gunsFolder, "ak47.yml"));
+            copyResource("guns/m16.yml", new File(gunsFolder, "m16.yml"));
+            copyResource("guns/shotgun.yml", new File(gunsFolder, "shotgun.yml"));
+            copyResource("guns/sniper.yml", new File(gunsFolder, "sniper.yml"));
+            copyResource("guns/charge_rifle.yml", new File(gunsFolder, "charge_rifle.yml"));
         }
 
         // Проверяем и копируем примеры патронов
         File ammoFolder = new File(dataFolder, "ammo");
         if (ammoFolder.exists() && ammoFolder.list().length == 0) {
-            copyResource("./ammo/ammo_762.yml", new File(ammoFolder, "ammo_762.yml"));
-            copyResource("./ammo/ammo_556.yml", new File(ammoFolder, "ammo_556.yml"));
-            copyResource("./ammo/ammo_shotgun.yml", new File(ammoFolder, "ammo_shotgun.yml"));
-            copyResource("./ammo/ammo_sniper.yml", new File(ammoFolder, "ammo_sniper.yml"));
-            copyResource("./ammo/ammo_charge.yml", new File(ammoFolder, "ammo_charge.yml"));
+            copyResource("ammo/ammo_762.yml", new File(ammoFolder, "ammo_762.yml"));
+            copyResource("ammo/ammo_556.yml", new File(ammoFolder, "ammo_556.yml"));
+            copyResource("ammo/ammo_shotgun.yml", new File(ammoFolder, "ammo_shotgun.yml"));
+            copyResource("ammo/ammo_sniper.yml", new File(ammoFolder, "ammo_sniper.yml"));
+            copyResource("ammo/ammo_charge.yml", new File(ammoFolder, "ammo_charge.yml"));
         }
 
         // Проверяем и копируем примеры анимаций
-        File reloadFolder = new File(dataFolder, "reload_anims");
+        File reloadFolder = new File(dataFolder, "animations/reload");
         if (reloadFolder.exists() && reloadFolder.list().length == 0) {
-            copyResource("./reload_anims/ak47_reload.yml", new File(reloadFolder, "ak47_reload.yml"));
-            copyResource("./reload_anims/m16_reload.yml", new File(reloadFolder, "m16_reload.yml"));
-            copyResource("./reload_anims/shotgun_reload.yml", new File(reloadFolder, "shotgun_reload.yml"));
-            copyResource("./reload_anims/sniper_reload.yml", new File(reloadFolder, "sniper_reload.yml"));
-            copyResource("./reload_anims/charge_reload.yml", new File(reloadFolder, "charge_reload.yml"));
+            copyResource("animations/reload/ak47_reload.yml", new File(reloadFolder, "ak47_reload.yml"));
+            copyResource("animations/reload/m16_reload.yml", new File(reloadFolder, "m16_reload.yml"));
+            copyResource("animations/reload/shotgun_reload.yml", new File(reloadFolder, "shotgun_reload.yml"));
+            copyResource("animations/reload/sniper_reload.yml", new File(reloadFolder, "sniper_reload.yml"));
+            copyResource("animations/reload/charge_reload.yml", new File(reloadFolder, "charge_reload.yml"));
+        }
+
+        File shootFolder = new File(dataFolder, "animations/shoot");
+        if (shootFolder.exists() && shootFolder.list().length == 0) {
+            copyResource("animations/shoot/ak47_shoot.yml", new File(shootFolder, "ak47_shoot.yml"));
+            copyResource("animations/shoot/m16_shoot.yml", new File(shootFolder, "m16_shoot.yml"));
+            copyResource("animations/shoot/shotgun_shoot.yml", new File(shootFolder, "shotgun_shoot.yml"));
+            copyResource("animations/shoot/sniper_shoot.yml", new File(shootFolder, "sniper_shoot.yml"));
+            copyResource("animations/shoot/charge_shoot.yml", new File(shootFolder, "charge_shoot.yml"));
+        }
+
+        File walkFolder = new File(dataFolder, "animations/walk");
+        if (walkFolder.exists() && walkFolder.list().length == 0) {
+            copyResource("animations/walk/ak47_walk.yml", new File(walkFolder, "ak47_walk.yml"));
+            copyResource("animations/walk/m16_walk.yml", new File(walkFolder, "m16_walk.yml"));
+            copyResource("animations/walk/shotgun_walk.yml", new File(walkFolder, "shotgun_walk.yml"));
+            copyResource("animations/walk/sniper_walk.yml", new File(walkFolder, "sniper_walk.yml"));
+            copyResource("animations/walk/charge_walk.yml", new File(walkFolder, "charge_walk.yml"));
+        }
+
+        File jumpFolder = new File(dataFolder, "animations/jump");
+        if (jumpFolder.exists() && jumpFolder.list().length == 0) {
+            copyResource("animations/jump/ak47_jump.yml", new File(jumpFolder, "ak47_jump.yml"));
+            copyResource("animations/jump/m16_jump.yml", new File(jumpFolder, "m16_jump.yml"));
+            copyResource("animations/jump/shotgun_jump.yml", new File(jumpFolder, "shotgun_jump.yml"));
+            copyResource("animations/jump/sniper_jump.yml", new File(jumpFolder, "sniper_jump.yml"));
+            copyResource("animations/jump/charge_jump.yml", new File(jumpFolder, "charge_jump.yml"));
+        }
+
+        File zoomFolder = new File(dataFolder, "animations/zoom");
+        if (zoomFolder.exists() && zoomFolder.list().length == 0) {
+            copyResource("animations/zoom/ak47_zoom.yml", new File(zoomFolder, "ak47_zoom.yml"));
+            copyResource("animations/zoom/m16_zoom.yml", new File(zoomFolder, "m16_zoom.yml"));
+            copyResource("animations/zoom/shotgun_zoom.yml", new File(zoomFolder, "shotgun_zoom.yml"));
+            copyResource("animations/zoom/sniper_zoom.yml", new File(zoomFolder, "sniper_zoom.yml"));
+            copyResource("animations/zoom/charge_zoom.yml", new File(zoomFolder, "charge_zoom.yml"));
+        }
+    }
+
+    private void copyDefaultConfig() {
+        File configFile = new File(getDataFolder(), "config.yml");
+        if (!configFile.exists()) {
+            try {
+                // Копируем config.yml из ресурсов
+                InputStream in = getClass().getClassLoader().getResourceAsStream("config.yml");
+                if (in != null) {
+                    Files.copy(in, configFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    getLogger().info("Copied default config.yml with all comments");
+                }
+            } catch (IOException e) {
+                getLogger().log(Level.WARNING, "Failed to copy config.yml", e);
+            }
         }
     }
 
@@ -169,6 +231,12 @@ public class CuttGuns extends JavaPlugin {
         // Загрузка значений конфига
         this.emptyPlaceholder = getConfig().getString("empty-placeholder", "---");
         this.debugMode = getConfig().getBoolean("debug", false);
+        
+        // Загрузка конфигурации хитбоксов
+        this.hitboxConfig = new HitboxConfig(getConfig().getConfigurationSection("hitbox"));
+        
+        // Загрузка конфигурации урона
+        this.damageConfig = new DamageConfig(getConfig().getConfigurationSection("damage"));
     }
 
     public PlayerDataManager getPlayerDataManager() {
@@ -189,6 +257,14 @@ public class CuttGuns extends JavaPlugin {
 
     public boolean isDebugMode() {
         return debugMode;
+    }
+
+    public HitboxConfig getHitboxConfig() {
+        return hitboxConfig;
+    }
+
+    public DamageConfig getDamageConfig() {
+        return damageConfig;
     }
 
     public void debug(String message) {

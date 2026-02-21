@@ -1,0 +1,45 @@
+shotgun:
+  name: "<#FFFF55>Shotgun"
+  lore:
+    - "<#AAAAAA>Боевой дробовик"
+    - "<#FFFF55>Урон: <#FFFFFF>8 (x8 дробинок)"
+    - "<#FFFF55>Эффективен в ближнем бою"
+  material: "WOODEN_SWORD"
+  custom_model_data: 1201
+  zoom_custom_model_data: 1202
+
+  animations:
+    shoot: shotgun_shoot
+    reload: shotgun_reload
+    zoom: shotgun_zoom
+    walk: shotgun_walk
+    jump: shotgun_jump
+
+  reload:
+    reload-sound: "minecraft:item.crossbow.loading_start"
+    reload-duration: 60
+
+  shoot:
+    type: multi
+    shoot-delay: 20
+    multi-delay: 0
+    multi-shots: 1
+
+  zoom:
+    zoom-effect: 1
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+
+  range-config:
+    max-range: 40.0
+    debuff-ranges:
+      - range: 10.0
+        multiplier: 1.0
+      - range: 25.0
+        multiplier: 0.6
+      - range: 40.0
+        multiplier: 0.3
+
+  ammo:
+    max-ammo: 8
+    ammo-type: ammo_shotgun

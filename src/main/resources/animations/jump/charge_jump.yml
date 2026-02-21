@@ -1,0 +1,19 @@
+charge_jump:
+  type: custom_model_data
+  duration: 15
+  frames:
+    frame_1:
+      custom_model_data: 140300
+      duration: 3
+    frame_2:
+      custom_model_data: 140301
+      duration: 3
+    frame_3:
+      custom_model_data: 140302
+      duration: 3
+    frame_4:
+      custom_model_data: 140303
+      duration: 3
+    frame_5:
+      custom_model_data: 140304
+      duration: 3

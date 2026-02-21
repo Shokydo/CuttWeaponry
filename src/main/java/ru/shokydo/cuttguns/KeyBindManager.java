@@ -74,6 +74,8 @@ public class KeyBindManager implements Listener {
                             Object digType = event.getPacket().getEnumModifier(com.comphenix.protocol.wrappers.EnumWrappers.PlayerDigType.class, 0).read(0);
                             if (digType != null && "RELEASE_USE_ITEM".equals(digType.toString())) {
                                 // отпустили кнопку использования — считаем isHeld = false
+                                PlayerWeaponData pwd = ((CuttGuns) plugin).getPlayerDataManager().getPlayerData(event.getPlayer().getUniqueId());
+                                if (pwd.isReloading()) return;
                                 handleShoot(event.getPlayer(), false);
                             }
                         } catch (Exception ignored) {}
@@ -84,6 +86,10 @@ public class KeyBindManager implements Listener {
 
     private void handleLeftClick(Player player) {
         if (player.getGameMode() == GameMode.SPECTATOR) return;
+        
+        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+        if (pwd.isReloading()) return;
+        
         // на начало клика: сначала обрабатываем одиночный клик (fire / +1 charge), затем через 1 тик старт удержания
         if ("left".equals(shootKey)) {
             plugin.getShootHandler().handleClick(player);
@@ -96,6 +102,9 @@ public class KeyBindManager implements Listener {
     @EventHandler
     public void onInteract(PlayerInteractEvent e) {
         if (e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK) {
+            PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
+            if (pwd.isReloading()) return;
+            
             // сначала обрабатываем одиночный клик (fire / +1 charge)
             if ("right".equals(shootKey)) {
                 plugin.getShootHandler().handleClick(e.getPlayer());

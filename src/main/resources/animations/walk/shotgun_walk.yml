@@ -1,0 +1,16 @@
+shotgun_walk:
+  type: custom_model_data
+  duration: 20
+  frames:
+    frame_1:
+      custom_model_data: 120200
+      duration: 5
+    frame_2:
+      custom_model_data: 120201
+      duration: 5
+    frame_3:
+      custom_model_data: 120202
+      duration: 5
+    frame_4:
+      custom_model_data: 120203
+      duration: 5

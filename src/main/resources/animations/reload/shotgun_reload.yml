@@ -1,0 +1,64 @@
+shotgun_reload:
+  type: custom_model_data
+  duration: 60
+  frames:
+    frame_1:
+      custom_model_data: 120000
+      duration: 3
+    frame_2:
+      custom_model_data: 120001
+      duration: 3
+    frame_3:
+      custom_model_data: 120002
+      duration: 3
+    frame_4:
+      custom_model_data: 120003
+      duration: 3
+    frame_5:
+      custom_model_data: 120004
+      duration: 3
+    frame_6:
+      custom_model_data: 120005
+      duration: 3
+    frame_7:
+      custom_model_data: 120006
+      duration: 3
+    frame_8:
+      custom_model_data: 120007
+      duration: 3
+    frame_9:
+      custom_model_data: 120008
+      duration: 3
+    frame_10:
+      custom_model_data: 120009
+      duration: 3
+    frame_11:
+      custom_model_data: 120010
+      duration: 3
+    frame_12:
+      custom_model_data: 120011
+      duration: 3
+    frame_13:
+      custom_model_data: 120012
+      duration: 3
+    frame_14:
+      custom_model_data: 120013
+      duration: 3
+    frame_15:
+      custom_model_data: 120014
+      duration: 3
+    frame_16:
+      custom_model_data: 120015
+      duration: 3
+    frame_17:
+      custom_model_data: 120016
+      duration: 3
+    frame_18:
+      custom_model_data: 120017
+      duration: 3
+    frame_19:
+      custom_model_data: 120018
+      duration: 3
+    frame_20:
+      custom_model_data: 120019
+      duration: 3

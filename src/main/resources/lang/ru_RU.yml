@@ -31,11 +31,14 @@ commands:
     invalid_args: "&cНеверные аргументы. Используйте /cgun help"
     unknown: "&cНеизвестная подкоманда. Используйте /cgun help"
 
+startup:
+  default_config_loaded: "&aСтандартная конфигурация загружена"
+
 loading:
   header: "CuttGuns включен версия %version%"
   guns: "[ ----- ОРУЖИЕ ----- ]"
   ammo: "[ ----- ПАТРОНЫ ----- ]"
-  reload_anims: "[ ----- АНИМАЦИИ ПЕРЕЗАРЯДКИ ----- ]"
+  reload: "[ ----- АНИМАЦИИ ПЕРЕЗАРЯДКИ ----- ]"
   no_guns: "  Нет загруженного оружия. Проверьте папку plugins/CuttGuns/guns"
   no_ammo: "  Нет загруженных патронов. Проверьте папку plugins/CuttGuns/ammo"
-  no_anims: "  Нет загруженных анимаций. Проверьте папку plugins/CuttGuns/reload_anims"
+  no_reload: "  Нет загруженных анимаций. Проверьте папку plugins/CuttGuns/animations/reload"

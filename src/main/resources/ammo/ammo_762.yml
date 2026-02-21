@@ -1,9 +1,9 @@
-762mm:
-  name: "<#FFFFFF>7.62mm Bullet"
+ammo_762:
+  name: "<#FFFFFF>Патрон 7.62мм"
   lore:
-    - "<#AAAAAA>Standard rifle ammunition"
-    - "<#FF5555>Damage: <#FFFFFF>10"
-    - "<#55FF55>Max Range: <#FFFFFF>100 blocks"
+    - "<#AAAAAA>Стандартный винтовочный патрон"
+    - "<#FF5555>Урон: <#FFFFFF>10"
+    - "<#55FF55>Дальность: <#FFFFFF>100 блоков"
   material: "ARROW"
   custom_model_data: 2001
   max-stack: 30
@@ -16,10 +16,14 @@
     amount-fov: 6.0
     zoom-recoil: 0.09
     zoom-spread: 0.01
+    walk-recoil: 1.4
+    walk-spread: 1.6
+    sneak-recoil: 0.6
+    sneak-spread: 0.5
     shoot-sound: "minecraft:entity.generic.explode"
 
   trace-particle:
-    smoke_trail:
+    effect_1:
       particle: "smoke"
       color: "8B8B8B"
       size: 0.3
@@ -29,7 +33,7 @@
       offset: "0,0,0"
       delay: 0
 
-    hot_dust:
+    effect_2:
       particle: "dust"
       color: "CC6600"
       size: 0.8
@@ -39,7 +43,7 @@
       offset: "0,0.05,0"
       delay: 0
 
-    muzzle_flame:
+    effect_3:
       particle: "flame"
       color: "FFA500"
       size: 0.4

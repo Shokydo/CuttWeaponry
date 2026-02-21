@@ -1,0 +1,64 @@
+ak47_reload:
+  type: custom_model_data
+  duration: 40
+  frames:
+    frame_1:
+      custom_model_data: 100000
+      duration: 2
+    frame_2:
+      custom_model_data: 100001
+      duration: 2
+    frame_3:
+      custom_model_data: 100002
+      duration: 2
+    frame_4:
+      custom_model_data: 100003
+      duration: 2
+    frame_5:
+      custom_model_data: 100004
+      duration: 2
+    frame_6:
+      custom_model_data: 100005
+      duration: 2
+    frame_7:
+      custom_model_data: 100006
+      duration: 2
+    frame_8:
+      custom_model_data: 100007
+      duration: 2
+    frame_9:
+      custom_model_data: 100008
+      duration: 2
+    frame_10:
+      custom_model_data: 100009
+      duration: 2
+    frame_11:
+      custom_model_data: 100010
+      duration: 2
+    frame_12:
+      custom_model_data: 100011
+      duration: 2
+    frame_13:
+      custom_model_data: 100012
+      duration: 2
+    frame_14:
+      custom_model_data: 100013
+      duration: 2
+    frame_15:
+      custom_model_data: 100014
+      duration: 2
+    frame_16:
+      custom_model_data: 100015
+      duration: 2
+    frame_17:
+      custom_model_data: 100016
+      duration: 2
+    frame_18:
+      custom_model_data: 100017
+      duration: 2
+    frame_19:
+      custom_model_data: 100018
+      duration: 2
+    frame_20:
+      custom_model_data: 100019
+      duration: 2

@@ -22,12 +22,12 @@ public class Weapon {
     private final Material material;
     private final int customModelData;
     private final Integer zoomCustomModelData;
+    private final AnimationConfig animationConfig;
     private final ReloadConfig reloadConfig;
     private final ShootConfig shootConfig;
     private final ZoomConfig zoomConfig;
     private final RangeConfig rangeConfig;
     private final AmmoConfig ammoConfig;
-    private final List<ChargeEffect> chargeEffects;
 
     public Weapon(String id, ConfigurationSection section) {
         this.id = id;
@@ -36,23 +36,12 @@ public class Weapon {
         this.material = Material.getMaterial(section.getString("material", "STICK").toUpperCase());
         this.customModelData = section.getInt("custom_model_data", 0);
         this.zoomCustomModelData = section.contains("zoom_custom_model_data") ? section.getInt("zoom_custom_model_data") : null;
+        this.animationConfig = new AnimationConfig(section.getConfigurationSection("animations"));
         this.reloadConfig = new ReloadConfig(section.getConfigurationSection("reload"));
         this.shootConfig = new ShootConfig(section.getConfigurationSection("shoot"));
         this.zoomConfig = new ZoomConfig(section.getConfigurationSection("zoom"));
-        // Используем правильный ключ "range-config"
         this.rangeConfig = new RangeConfig(section.getConfigurationSection("range-config"));
         this.ammoConfig = new AmmoConfig(section.getConfigurationSection("ammo"));
-
-        this.chargeEffects = new ArrayList<>();
-        if (section.contains("shoot.charge-effect")) {
-            ConfigurationSection effectsSection = section.getConfigurationSection("shoot.charge-effect");
-            for (String key : effectsSection.getKeys(false)) {
-                ConfigurationSection effectSection = effectsSection.getConfigurationSection(key);
-                if (effectSection != null) {
-                    chargeEffects.add(new ChargeEffect(effectSection));
-                }
-            }
-        }
     }
 
     private List<String> parseLore(List<String> lore) {
@@ -85,12 +74,12 @@ public class Weapon {
     public Material getMaterial() { return material; }
     public int getCustomModelData() { return customModelData; }
     public Integer getZoomCustomModelData() { return zoomCustomModelData; }
+    public AnimationConfig getAnimationConfig() { return animationConfig; }
     public ReloadConfig getReloadConfig() { return reloadConfig; }
     public ShootConfig getShootConfig() { return shootConfig; }
     public ZoomConfig getZoomConfig() { return zoomConfig; }
     public RangeConfig getRangeConfig() { return rangeConfig; }
     public AmmoConfig getAmmoConfig() { return ammoConfig; }
-    public List<ChargeEffect> getChargeEffects() { return chargeEffects; }
 
     public ItemStack toItemStack() {
         return toItemStack(true);
@@ -124,26 +113,53 @@ public class Weapon {
     }
 
     public static class ReloadConfig {
-        private final String anim;
-        private final int reloadDelay;
         private final String reloadSound;
+        private final int reloadDuration;
 
         public ReloadConfig(ConfigurationSection section) {
             if (section == null) {
-                this.anim = "";
-                this.reloadDelay = 40;
                 this.reloadSound = "";
+                this.reloadDuration = 40;
                 return;
             }
 
-            this.anim = section.getString("anim", "");
-            this.reloadDelay = section.getInt("reload-delay", 40);
             this.reloadSound = section.getString("reload-sound", "");
+            this.reloadDuration = section.getInt("reload-duration", 40);
         }
 
-        public String getAnim() { return anim; }
-        public int getReloadDelay() { return reloadDelay; }
         public String getReloadSound() { return reloadSound; }
+        public int getReloadDuration() { return reloadDuration; }
+    }
+
+    public static class AnimationConfig {
+        private final String shoot;
+        private final String reload;
+        private final String zoom;
+        private final String walk;
+        private final String jump;
+
+        public AnimationConfig(ConfigurationSection section) {
+            if (section == null) {
+                this.shoot = "";
+                this.reload = "";
+                this.zoom = "";
+                this.walk = "";
+                this.jump = "";
+                return;
+            }
+
+            this.shoot = section.getString("shoot", "");
+            this.reload = section.getString("reload", "");
+            this.zoom = section.getString("zoom", "");
+            this.walk = section.getString("walk", "");
+            this.jump = section.getString("jump", "");
+        }
+
+        public String getShoot() { return shoot; }
+        public String getReload() { return reload; }
+        public String getZoom() { return zoom; }
+        public String getWalk() { return walk; }
+        public String getJump() { return jump; }
     }
 
     public static class ShootConfig {
@@ -153,43 +169,60 @@ public class Weapon {
         private final int multiShots;
         private final int chargeDelay;
         private final int chargeShootDelay;
-        private final int chargeSize;           // total charge points required
-        private final int chargePerTick;        // points added each tick while held
-        private final int chargeLowPerTick;     // points removed each tick when not held
-        private final boolean hasChargeEffects;
-        private final double recoil;
-        private final double spread;
+        private final List<ChargeEffect> chargeEffects;
 
         public ShootConfig(ConfigurationSection section) {
+            ShootType initType;
+            int initShootDelay;
+            int initMultiDelay;
+            int initMultiShots;
+            int initChargeDelay;
+            int initChargeShootDelay;
+            List<ChargeEffect> initChargeEffects;
+
             if (section == null) {
-                this.type = ShootType.SOLO;
-                this.shootDelay = 10;
-                this.multiDelay = 0;
-                this.multiShots = 1;
-                this.chargeDelay = 0;
-                this.chargeShootDelay = 0;
-                this.chargeSize = 0;
-                this.chargePerTick = 1;
-                this.chargeLowPerTick = 0;
-                this.hasChargeEffects = false;
-                this.recoil = 0.1;
-                this.spread = 0.0;
-                return;
+                initType = ShootType.SOLO;
+                initShootDelay = 10;
+                initMultiDelay = 0;
+                initMultiShots = 1;
+                initChargeDelay = 40;
+                initChargeShootDelay = 1;
+                initChargeEffects = new ArrayList<>();
+            } else {
+                String typeStr = section.getString("type", "solo").toUpperCase().replace("-", "_");
+                try {
+                    initType = ShootType.valueOf(typeStr);
+                } catch (IllegalArgumentException e) {
+                    initType = ShootType.SOLO;
+                }
+                initShootDelay = section.getInt("shoot-delay", 10);
+                initMultiDelay = section.getInt("multi-delay", 0);
+                initMultiShots = section.getInt("multi-shots", 1);
+                initChargeDelay = section.getInt("charge-delay", 40);
+                initChargeShootDelay = section.getInt("charge-shoot-delay", 1);
+
+                // Загрузка charge-effect
+                initChargeEffects = new ArrayList<>();
+                if (section.contains("charge-effect")) {
+                    ConfigurationSection effectsSection = section.getConfigurationSection("charge-effect");
+                    if (effectsSection != null) {
+                        for (String key : effectsSection.getKeys(false)) {
+                            ConfigurationSection effectSection = effectsSection.getConfigurationSection(key);
+                            if (effectSection != null) {
+                                initChargeEffects.add(new ChargeEffect(effectSection));
+                            }
+                        }
+                    }
+                }
             }
 
-            this.type = ShootType.valueOf(section.getString("type", "solo").toUpperCase().replace("-", "_"));
-            this.shootDelay = section.getInt("shoot-delay", 10);
-            this.multiDelay = section.getInt("multi-delay", 0);
-            this.multiShots = section.getInt("multi-shots", 1);
-            this.chargeDelay = section.getInt("charge-delay", 0);
-            this.chargeShootDelay = section.getInt("charge-shoot-delay", 0);
-            // Новая конфигурация заряда
-            this.chargeSize = section.getInt("charge-size", 0); // если >0 — используем как цель заряда
-            this.chargePerTick = section.getInt("charge-per-tick", 1);
-            this.chargeLowPerTick = section.getInt("charge-low-per-tick", 0);
-            this.hasChargeEffects = section.contains("charge-effect");
-            this.recoil = section.getDouble("recoil", 0.1);
-            this.spread = section.getDouble("spread", 0.0);
+            this.type = initType;
+            this.shootDelay = initShootDelay;
+            this.multiDelay = initMultiDelay;
+            this.multiShots = initMultiShots;
+            this.chargeDelay = initChargeDelay;
+            this.chargeShootDelay = initChargeShootDelay;
+            this.chargeEffects = initChargeEffects;
         }
 
         public ShootType getType() { return type; }
@@ -198,12 +231,7 @@ public class Weapon {
         public int getMultiShots() { return multiShots; }
         public int getChargeDelay() { return chargeDelay; }
         public int getChargeShootDelay() { return chargeShootDelay; }
-        public int getChargeSize() { return chargeSize; }
-        public int getChargePerTick() { return chargePerTick; }
-        public int getChargeLowPerTick() { return chargeLowPerTick; }
-        public boolean hasChargeEffects() { return hasChargeEffects; }
-        public double getRecoil() { return recoil; }
-        public double getSpread() { return spread; }
+        public List<ChargeEffect> getChargeEffects() { return chargeEffects; }
     }
 
     public static class ZoomConfig {

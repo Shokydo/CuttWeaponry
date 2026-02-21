@@ -1,0 +1,19 @@
+ak47_shoot:
+  type: custom_model_data
+  duration: 10
+  frames:
+    frame_1:
+      custom_model_data: 100100
+      duration: 2
+    frame_2:
+      custom_model_data: 100101
+      duration: 2
+    frame_3:
+      custom_model_data: 100102
+      duration: 2
+    frame_4:
+      custom_model_data: 100103
+      duration: 2
+    frame_5:
+      custom_model_data: 100104
+      duration: 2

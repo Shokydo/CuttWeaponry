@@ -1,0 +1,19 @@
+m16_zoom:
+  type: custom_model_data
+  duration: 10
+  frames:
+    frame_1:
+      custom_model_data: 110400
+      duration: 2
+    frame_2:
+      custom_model_data: 110401
+      duration: 2
+    frame_3:
+      custom_model_data: 110402
+      duration: 2
+    frame_4:
+      custom_model_data: 110403
+      duration: 2
+    frame_5:
+      custom_model_data: 110404
+      duration: 2

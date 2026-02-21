@@ -1,0 +1,64 @@
+m16_reload:
+  type: custom_model_data
+  duration: 40
+  frames:
+    frame_1:
+      custom_model_data: 110000
+      duration: 2
+    frame_2:
+      custom_model_data: 110001
+      duration: 2
+    frame_3:
+      custom_model_data: 110002
+      duration: 2
+    frame_4:
+      custom_model_data: 110003
+      duration: 2
+    frame_5:
+      custom_model_data: 110004
+      duration: 2
+    frame_6:
+      custom_model_data: 110005
+      duration: 2
+    frame_7:
+      custom_model_data: 110006
+      duration: 2
+    frame_8:
+      custom_model_data: 110007
+      duration: 2
+    frame_9:
+      custom_model_data: 110008
+      duration: 2
+    frame_10:
+      custom_model_data: 110009
+      duration: 2
+    frame_11:
+      custom_model_data: 110010
+      duration: 2
+    frame_12:
+      custom_model_data: 110011
+      duration: 2
+    frame_13:
+      custom_model_data: 110012
+      duration: 2
+    frame_14:
+      custom_model_data: 110013
+      duration: 2
+    frame_15:
+      custom_model_data: 110014
+      duration: 2
+    frame_16:
+      custom_model_data: 110015
+      duration: 2
+    frame_17:
+      custom_model_data: 110016
+      duration: 2
+    frame_18:
+      custom_model_data: 110017
+      duration: 2
+    frame_19:
+      custom_model_data: 110018
+      duration: 2
+    frame_20:
+      custom_model_data: 110019
+      duration: 2

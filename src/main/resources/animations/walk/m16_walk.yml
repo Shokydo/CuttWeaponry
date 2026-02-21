@@ -1,0 +1,16 @@
+m16_walk:
+  type: custom_model_data
+  duration: 20
+  frames:
+    frame_1:
+      custom_model_data: 110200
+      duration: 5
+    frame_2:
+      custom_model_data: 110201
+      duration: 5
+    frame_3:
+      custom_model_data: 110202
+      duration: 5
+    frame_4:
+      custom_model_data: 110203
+      duration: 5

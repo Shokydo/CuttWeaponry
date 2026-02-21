@@ -127,14 +127,17 @@ public class LangManager {
                 writer.write("    invalid_args: \"&cInvalid arguments. Use /cgun help\"\n");
                 writer.write("    unknown: \"&cUnknown subcommand. Use /cgun help\"\n");
                 writer.write("\n");
+                writer.write("startup:\n");
+                writer.write("  default_config_loaded: \"Default config loaded\"\n");
+                writer.write("\n");
                 writer.write("loading:\n");
                 writer.write("  header: \"CuttGuns Enabled version %version%\"\n");
                 writer.write("  guns: \"[ ----- GUNS ----- ]\"\n");
                 writer.write("  ammo: \"[ ----- AMMO ----- ]\"\n");
-                writer.write("  reload_anims: \"[ ----- RELOAD-ANIMS ----- ]\"\n");
+                writer.write("  reload: \"[ ----- RELOAD ANIMATIONS ----- ]\"\n");
                 writer.write("  no_guns: \"  No weapons loaded. Check plugins/CuttGuns/guns folder\"\n");
                 writer.write("  no_ammo: \"  No ammo loaded. Check plugins/CuttGuns/ammo folder\"\n");
-                writer.write("  no_anims: \"  No animations loaded. Check plugins/CuttGuns/reload_anims folder\"\n");
+                writer.write("  no_reload: \"  No reload animations loaded. Check plugins/CuttGuns/animations/reload folder\"\n");
             }
         } catch (IOException e) {
             plugin.getLogger().log(Level.SEVERE, "Failed to create default English language file", e);
@@ -183,14 +186,17 @@ public class LangManager {
                 writer.write("    invalid_args: \"&cНеверные аргументы. Используйте /cgun help\"\n");
                 writer.write("    unknown: \"&cНеизвестная подкоманда. Используйте /cgun help\"\n");
                 writer.write("\n");
+                writer.write("startup:\n");
+                writer.write("  default_config_loaded: \"&aСтандартная конфигурация загружена\"\n");
+                writer.write("\n");
                 writer.write("loading:\n");
                 writer.write("  header: \"CuttGuns включен версия %version%\"\n");
                 writer.write("  guns: \"[ ----- ОРУЖИЕ ----- ]\"\n");
                 writer.write("  ammo: \"[ ----- ПАТРОНЫ ----- ]\"\n");
-                writer.write("  reload_anims: \"[ ----- АНИМАЦИИ ПЕРЕЗАРЯДКИ ----- ]\"\n");
+                writer.write("  reload: \"[ ----- АНИМАЦИИ ПЕРЕЗАРЯДКИ ----- ]\"\n");
                 writer.write("  no_guns: \"  Нет загруженного оружия. Проверьте папку plugins/CuttGuns/guns\"\n");
                 writer.write("  no_ammo: \"  Нет загруженных патронов. Проверьте папку plugins/CuttGuns/ammo\"\n");
-                writer.write("  no_anims: \"  Нет загруженных анимаций. Проверьте папку plugins/CuttGuns/reload_anims\"\n");
+                writer.write("  no_reload: \"  Нет загруженных анимаций. Проверьте папку plugins/CuttGuns/animations/reload\"\n");
             }
         } catch (IOException e) {
             plugin.getLogger().log(Level.SEVERE, "Failed to create default Russian language file", e);
@@ -230,13 +236,15 @@ public class LangManager {
         enConfig.set("commands.errors.invalid_args", "&cInvalid arguments. Use /cgun help");
         enConfig.set("commands.errors.unknown", "&cUnknown subcommand. Use /cgun help");
 
+        enConfig.set("startup.default_config_loaded", "Default config loaded");
+
         enConfig.set("loading.header", "CuttGuns Enabled version %version%");
         enConfig.set("loading.guns", "[ ----- GUNS ----- ]");
         enConfig.set("loading.ammo", "[ ----- AMMO ----- ]");
-        enConfig.set("loading.reload_anims", "[ ----- RELOAD-ANIMS ----- ]");
+        enConfig.set("loading.reload", "[ ----- RELOAD ANIMATIONS ----- ]");
         enConfig.set("loading.no_guns", "  No weapons loaded. Check plugins/CuttGuns/guns folder");
         enConfig.set("loading.no_ammo", "  No ammo loaded. Check plugins/CuttGuns/ammo folder");
-        enConfig.set("loading.no_anims", "  No animations loaded. Check plugins/CuttGuns/reload_anims folder");
+        enConfig.set("loading.no_reload", "  No reload animations loaded. Check plugins/CuttGuns/animations/reload folder");
     }
 
     private void setupDefaultRussian() {
@@ -272,13 +280,15 @@ public class LangManager {
         ruConfig.set("commands.errors.invalid_args", "&cНеверные аргументы. Используйте /cgun help");
         ruConfig.set("commands.errors.unknown", "&cНеизвестная подкоманда. Используйте /cgun help");
 
+        ruConfig.set("startup.default_config_loaded", "&aСтандартная конфигурация загружена");
+
         ruConfig.set("loading.header", "CuttGuns включен версия %version%");
         ruConfig.set("loading.guns", "[ ----- ОРУЖИЕ ----- ]");
         ruConfig.set("loading.ammo", "[ ----- ПАТРОНЫ ----- ]");
-        ruConfig.set("loading.reload_anims", "[ ----- АНИМАЦИИ ПЕРЕЗАРЯДКИ ----- ]");
+        ruConfig.set("loading.reload", "[ ----- АНИМАЦИИ ПЕРЕЗАРЯДКИ ----- ]");
         ruConfig.set("loading.no_guns", "  Нет загруженного оружия. Проверьте папку plugins/CuttGuns/guns");
         ruConfig.set("loading.no_ammo", "  Нет загруженных патронов. Проверьте папку plugins/CuttGuns/ammo");
-        ruConfig.set("loading.no_anims", "  Нет загруженных анимаций. Проверьте папку plugins/CuttGuns/reload_anims");
+        ruConfig.set("loading.no_reload", "  Нет загруженных анимаций. Проверьте папку plugins/CuttGuns/animations/reload");
     }
 
     public String getMessage(String path) {

@@ -1,0 +1,44 @@
+ammo_shotgun:
+  name: "<#FFFF55>Дробовой патрон 12к"
+  lore:
+    - "<#AAAAAA>Патрон для дробовика"
+    - "<#FF5555>Урон: <#FFFFFF>8 (x8 дробинок)"
+    - "<#55FF55>Эффективен вблизи"
+  material: "ARROW"
+  custom_model_data: 2201
+  max-stack: 20
+
+  shoot:
+    damage: 8.0
+    recoil: 0.5
+    spread: 0.15
+    amount: 8
+    amount-fov: 30.0
+    zoom-recoil: 0.2
+    zoom-spread: 0.05
+    walk-recoil: 1.5
+    walk-spread: 1.8
+    sneak-recoil: 0.7
+    sneak-spread: 0.6
+    shoot-sound: "minecraft:entity.generic.explode"
+
+  trace-particle:
+    effect_1:
+      particle: "smoke"
+      color: "666666"
+      size: 0.5
+      duration: 0
+      amount: 20
+      speed: 0.6
+      offset: "0,0,0"
+      delay: 0
+
+    effect_2:
+      particle: "flame"
+      color: "FF6600"
+      size: 0.6
+      duration: 0
+      amount: 10
+      speed: 1.5
+      offset: "0,0.1,0"
+      delay: 0

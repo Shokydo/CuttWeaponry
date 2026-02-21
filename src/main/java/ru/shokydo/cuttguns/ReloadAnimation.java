@@ -2,27 +2,21 @@ package ru.shokydo.cuttguns;
 
 import org.bukkit.configuration.ConfigurationSection;
 
-import java.util.ArrayList;
-import java.util.List;
+public class ReloadAnimation extends BaseAnimation {
 
-public class ReloadAnimation {
-    private final int reloadTicks;
-    private final List<Integer> frames = new ArrayList<>();
-
-    public ReloadAnimation(ConfigurationSection section) {
-        this.reloadTicks = section.getInt("reload-ticks", 2);
-        if (section.contains("reload-anim")) {
-            for (Object obj : section.getList("reload-anim", new ArrayList<>())) {
-                if (obj instanceof ConfigurationSection) {
-                    ConfigurationSection frameSec = (ConfigurationSection) obj;
-                    if (frameSec.contains("custom_model_data")) {
-                        frames.add(frameSec.getInt("custom_model_data"));
-                    }
-                }
-            }
-        }
+    public ReloadAnimation(String id, ConfigurationSection section) {
+        super(id, section);
     }
 
-    public int getReloadTicks() { return reloadTicks; }
-    public List<Integer> getFrames() { return frames; }
+    /**
+     * Возвращает среднюю длительность кадра в тиках
+     * Используется для анимации перезарядки
+     */
+    public int getReloadTicks() {
+        if (frames.isEmpty()) {
+            return 1;
+        }
+        // Возвращаем длительность первого кадра как базовую
+        return frames.get(0).getDuration();
+    }
 }

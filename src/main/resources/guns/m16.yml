@@ -1,0 +1,45 @@
+m16:
+  name: "<#55FF55>M16"
+  lore:
+    - "<#AAAAAA>Американская штурмовая винтовка"
+    - "<#55FF55>Урон: <#FFFFFF>9"
+    - "<#55FF55>Скорострельность: <#FFFFFF>800 выстр/мин"
+  material: "WOODEN_SWORD"
+  custom_model_data: 1101
+  zoom_custom_model_data: 1102
+
+  animations:
+    shoot: m16_shoot
+    reload: m16_reload
+    zoom: m16_zoom
+    walk: m16_walk
+    jump: m16_jump
+
+  reload:
+    reload-sound: "minecraft:item.crossbow.loading_start"
+    reload-duration: 35
+
+  shoot:
+    type: multi
+    shoot-delay: 15
+    multi-delay: 4
+    multi-shots: 3
+
+  zoom:
+    zoom-effect: 2
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+
+  range-config:
+    max-range: 120.0
+    debuff-ranges:
+      - range: 25.0
+        multiplier: 1.0
+      - range: 60.0
+        multiplier: 0.85
+      - range: 120.0
+        multiplier: 0.6
+
+  ammo:
+    max-ammo: 30
+    ammo-type: ammo_556

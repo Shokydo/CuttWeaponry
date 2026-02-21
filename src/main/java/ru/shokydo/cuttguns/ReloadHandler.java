@@ -11,8 +11,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.lang.reflect.Method;
-
 public class ReloadHandler {
     private final CuttGuns plugin;
 
@@ -64,58 +62,41 @@ public class ReloadHandler {
             player.playSound(player.getLocation(), reloadSound, SoundCategory.PLAYERS, 1.0f, 1.0f);
         }
 
-        if (!weapon.getReloadConfig().getAnim().isEmpty()) {
-            ReloadAnimation anim = plugin.getWeaponManager().getReloadAnimation(weapon.getReloadConfig().getAnim());
+        String reloadAnimId = weapon.getAnimationConfig().getReload();
+        if (reloadAnimId != null && !reloadAnimId.isEmpty()) {
+            ReloadAnimation anim = plugin.getWeaponManager().getReloadAnimation(reloadAnimId);
             if (anim != null && !anim.getFrames().isEmpty()) {
                 ItemStack hand = player.getInventory().getItemInMainHand();
                 if (hand != null && hand.hasItemMeta()) {
-                    try {
-                        Object itemMeta = hand.getItemMeta();
-                        if (itemMeta != null) {
-                            Class<?> metaClass = itemMeta.getClass();
+                    ItemMeta meta = hand.getItemMeta();
+                    if (meta != null) {
+                        final ItemStack finalHand = hand;
+                        final ItemMeta finalMeta = meta;
+                        new BukkitRunnable() {
+                            int frameIndex = 0;
+                            final int totalFrames = anim.getFrames().size();
 
-                            // Получаем метод hasCustomModelData и устанавливаем доступ
-                            Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
-                            hasCustomModelData.setAccessible(true);
-
-                            if ((boolean) hasCustomModelData.invoke(itemMeta)) {
-                                Method getCustomModelData = metaClass.getMethod("getCustomModelData");
-                                getCustomModelData.setAccessible(true);
-
-                                Method setCustomModelData = metaClass.getMethod("setCustomModelData", int.class);
-                                setCustomModelData.setAccessible(true);
-
-                                final ItemStack finalHand = hand;
-                                new BukkitRunnable() {
-                                    int frameIndex = 0;
-                                    final int totalFrames = anim.getFrames().size();
-
-                                    @Override
-                                    public void run() {
-                                        if (!pwd.isReloading() || !player.getInventory().getItemInMainHand().equals(finalHand)) {
-                                            plugin.debug("Reload animation canceled (not reloading or weapon changed)");
-                                            this.cancel();
-                                            return;
-                                        }
-                                        if (frameIndex < totalFrames) {
-                                            try {
-                                                setCustomModelData.invoke(itemMeta, anim.getFrames().get(frameIndex));
-                                                finalHand.setItemMeta((ItemMeta) itemMeta);
-                                                frameIndex++;
-                                            } catch (Exception e) {
-                                                plugin.debug("Error updating reload animation: " + e.getMessage());
-                                                this.cancel();
-                                            }
-                                        } else {
-                                            this.cancel();
-                                        }
+                            @Override
+                            public void run() {
+                                if (!pwd.isReloading() || !player.getInventory().getItemInMainHand().equals(finalHand)) {
+                                    plugin.debug("Reload animation canceled (not reloading or weapon changed)");
+                                    this.cancel();
+                                    return;
+                                }
+                                if (frameIndex < totalFrames) {
+                                    try {
+                                        finalMeta.setCustomModelData(anim.getFrames().get(frameIndex).getCustomModelData());
+                                        finalHand.setItemMeta(finalMeta);
+                                        frameIndex++;
+                                    } catch (Exception e) {
+                                        plugin.debug("Error updating reload animation: " + e.getMessage());
+                                        this.cancel();
                                     }
-                                }.runTaskTimer(plugin, 0L, anim.getReloadTicks());
+                                } else {
+                                    this.cancel();
+                                }
                             }
-                        }
-                    } catch (Exception e) {
-                        plugin.debug("Error during reload animation: " + e.getMessage());
-                        plugin.getLogger().warning("Error during reload animation: " + e.getMessage());
+                        }.runTaskTimer(plugin, 0L, anim.getReloadTicks());
                     }
                 }
             }
@@ -157,35 +138,16 @@ public class ReloadHandler {
             pwd.setReloading(false);
             ItemStack hand = player.getInventory().getItemInMainHand();
             if (hand != null && hand.hasItemMeta()) {
-                try {
-                    Object itemMeta = hand.getItemMeta();
-                    if (itemMeta != null) {
-                        Class<?> metaClass = itemMeta.getClass();
-
-                        // Получаем метод hasCustomModelData и устанавливаем доступ
-                        Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
-                        hasCustomModelData.setAccessible(true);
-
-                        if ((boolean) hasCustomModelData.invoke(itemMeta)) {
-                            Method getCustomModelData = metaClass.getMethod("getCustomModelData");
-                            getCustomModelData.setAccessible(true);
-
-                            Method setCustomModelData = metaClass.getMethod("setCustomModelData", int.class);
-                            setCustomModelData.setAccessible(true);
-
-                            int currentCMD = (int) getCustomModelData.invoke(itemMeta);
-                            if (currentCMD != weapon.getCustomModelData()) {
-                                setCustomModelData.invoke(itemMeta, weapon.getCustomModelData());
-                                hand.setItemMeta((ItemMeta) itemMeta);
-                            }
-                        }
+                ItemMeta meta = hand.getItemMeta();
+                if (meta != null) {
+                    int currentCMD = meta.hasCustomModelData() ? meta.getCustomModelData() : 0;
+                    if (currentCMD != weapon.getCustomModelData()) {
+                        meta.setCustomModelData(weapon.getCustomModelData());
+                        hand.setItemMeta(meta);
                     }
-                } catch (Exception e) {
-                    plugin.debug("Error resetting weapon model: " + e.getMessage());
-                    plugin.getLogger().warning("Error resetting weapon model: " + e.getMessage());
                 }
             }
-        }, weapon.getReloadConfig().getReloadDelay());
+        }, weapon.getReloadConfig().getReloadDuration());
     }
 
     private boolean isHoldingValidWeapon(Player player, PlayerWeaponData pwd) {

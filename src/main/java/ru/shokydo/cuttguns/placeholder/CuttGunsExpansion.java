@@ -119,22 +119,20 @@ public class CuttGunsExpansion extends PlaceholderExpansion {
             return emptyPlaceholder;
         }
 
-        // Получаем данные о текущем состоянии оружия в этом слоте
-        PlayerWeaponData slotPwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
-        if (!slotPwd.getCurrentWeaponId().equals(weaponId)) {
-            // Если оружие в слоте не активно, нужно получить информацию из хранилища
-            slotPwd = new PlayerWeaponData(player.getUniqueId());
-            slotPwd.setCurrentWeaponId(weaponId);
-            slotPwd.setCurrentAmmo(weapon.getAmmoConfig().getMaxAmmo());
-        }
-
+        // Получаем UUID оружия в слоте для получения актуального количества патронов
+        String weaponUuid = plugin.getPlayerDataManager().getItemUuid(item);
+        
         switch (identifier) {
             case "name":
                 return weapon.getName();
             case "gun_id":
                 return weapon.getId();
             case "ammo":
-                return String.valueOf(slotPwd.getCurrentAmmo());
+                // Используем патроны из PlayerDataManager по UUID оружия
+                if (weaponUuid != null) {
+                    return String.valueOf(plugin.getPlayerDataManager().getAmmoForWeapon(weaponUuid));
+                }
+                return String.valueOf(weapon.getAmmoConfig().getMaxAmmo());
             case "max_ammo":
                 return String.valueOf(weapon.getAmmoConfig().getMaxAmmo());
             case "have_ammo":

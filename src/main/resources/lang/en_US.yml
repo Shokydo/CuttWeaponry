@@ -31,11 +31,14 @@ commands:
     invalid_args: "&cInvalid arguments. Use /cgun help"
     unknown: "&cUnknown subcommand. Use /cgun help"
 
+startup:
+  default_config_loaded: "Default config loaded"
+
 loading:
   header: "CuttGuns Enabled version %version%"
   guns: "[ ----- GUNS ----- ]"
   ammo: "[ ----- AMMO ----- ]"
-  reload_anims: "[ ----- RELOAD-ANIMS ----- ]"
+  reload: "[ ----- RELOAD ANIMATIONS ----- ]"
   no_guns: "  No weapons loaded. Check plugins/CuttGuns/guns folder"
   no_ammo: "  No ammo loaded. Check plugins/CuttGuns/ammo folder"
-  no_anims: "  No animations loaded. Check plugins/CuttGuns/reload_anims folder"
+  no_reload: "  No reload animations loaded. Check plugins/CuttGuns/animations/reload folder"

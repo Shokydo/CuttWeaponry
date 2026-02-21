@@ -1,0 +1,19 @@
+ak47_jump:
+  type: custom_model_data
+  duration: 15
+  frames:
+    frame_1:
+      custom_model_data: 100300
+      duration: 3
+    frame_2:
+      custom_model_data: 100301
+      duration: 3
+    frame_3:
+      custom_model_data: 100302
+      duration: 3
+    frame_4:
+      custom_model_data: 100303
+      duration: 3
+    frame_5:
+      custom_model_data: 100304
+      duration: 3

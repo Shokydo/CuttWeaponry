@@ -1,0 +1,43 @@
+sniper:
+  name: "<#5555FF>AWP"
+  lore:
+    - "<#AAAAAA>Снайперская винтовка"
+    - "<#5555FF>Урон: <#FFFFFF>100"
+    - "<#5555FF>Один выстрел - один труп"
+  material: "WOODEN_SWORD"
+  custom_model_data: 1301
+  zoom_custom_model_data: 1302
+
+  animations:
+    shoot: sniper_shoot
+    reload: sniper_reload
+    zoom: sniper_zoom
+    walk: sniper_walk
+    jump: sniper_jump
+
+  reload:
+    reload-sound: "minecraft:item.crossbow.loading_start"
+    reload-duration: 50
+
+  shoot:
+    type: solo
+    shoot-delay: 60
+
+  zoom:
+    zoom-effect: 4
+    zoom-reload: true
+    zoom-sound: "minecraft:item.spyglass.use"
+
+  range-config:
+    max-range: 300.0
+    debuff-ranges:
+      - range: 50.0
+        multiplier: 1.0
+      - range: 150.0
+        multiplier: 0.95
+      - range: 300.0
+        multiplier: 0.85
+
+  ammo:
+    max-ammo: 5
+    ammo-type: ammo_sniper

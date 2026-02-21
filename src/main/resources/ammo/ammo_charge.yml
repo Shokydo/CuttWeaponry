@@ -1,0 +1,44 @@
+ammo_charge:
+  name: "<#FF55FF>Энергоячейка"
+  lore:
+    - "<#AAAAAA>Энергетический накопитель"
+    - "<#FF5555>Урон: <#FFFFFF>50 (заряженный)"
+    - "<#55FF55>Ёмкость: <#FFFFFF>10 зарядов"
+  material: "ARROW"
+  custom_model_data: 2401
+  max-stack: 10
+
+  shoot:
+    damage: 50.0
+    recoil: 0.3
+    spread: 0.02
+    amount: 1
+    amount-fov: 4.0
+    zoom-recoil: 0.1
+    zoom-spread: 0.01
+    walk-recoil: 1.2
+    walk-spread: 1.4
+    sneak-recoil: 0.5
+    sneak-spread: 0.4
+    shoot-sound: "minecraft:block.respawn_anchor.charge"
+
+  trace-particle:
+    effect_1:
+      particle: "end_rod"
+      color: "FF00FF"
+      size: 0.5
+      duration: 0
+      amount: 50
+      speed: 1.0
+      offset: "0,0,0"
+      delay: 0
+
+    effect_2:
+      particle: "portal"
+      color: "AA00AA"
+      size: 0.8
+      duration: 0
+      amount: 30
+      speed: 1.2
+      offset: "0,0,0"
+      delay: 0

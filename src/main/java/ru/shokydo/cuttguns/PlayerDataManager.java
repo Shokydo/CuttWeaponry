@@ -38,13 +38,11 @@ public class PlayerDataManager {
      */
     public String getItemUuid(ItemStack item) {
         if (item == null || !item.hasItemMeta()) {
-            plugin.debug("getItemUuid - No item or no meta");
             return null;
         }
-        
+
         NamespacedKey uuidKey = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_uuid");
         String uuid = item.getItemMeta().getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
-        plugin.debug("getItemUuid - UUID: " + uuid);
         return uuid;
     }
 
@@ -117,7 +115,6 @@ public class PlayerDataManager {
      */
     public String getCurrentWeaponUuid(Player player) {
         String uuid = playerCurrentWeaponUuid.get(player.getUniqueId());
-        plugin.debug("getCurrentWeaponUuid for " + player.getName() + ": " + uuid);
         return uuid;
     }
 

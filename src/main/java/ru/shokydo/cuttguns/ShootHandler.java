@@ -13,18 +13,23 @@ import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
-import java.lang.reflect.Method;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class ShootHandler {
     private final CuttGuns plugin;
+    // Храним активные задачи анимаций для каждого игрока
+    private final Map<UUID, BukkitRunnable> activeShootAnimations = new HashMap<>();
     private final Map<String, Double> throughBlocks = new HashMap<>();
     private final Map<UUID, Long> lastClickRelease = new HashMap<>();
     private final Map<UUID, Integer> chargeProgress = new HashMap<>();
     private final Map<UUID, BukkitTask> chargeTask = new HashMap<>();
-    // Для отслеживания зажатия кнопки в SOLO/MULTI
     private final Map<UUID, Long> lastClickTime = new HashMap<>();
+    private final Map<UUID, Long> lastShotTime = new HashMap<>();
 
     public ShootHandler(CuttGuns plugin) {
         this.plugin = plugin;
@@ -105,6 +110,7 @@ public class ShootHandler {
                 return;
             }
             plugin.debug("Handling MULTI shoot");
+            playShootAnimation(player, weapon);
             handleMultiShoot(player, weapon, pwd);
         } else if (weapon.getShootConfig().getType() == ShootType.SOLO ||
                 weapon.getShootConfig().getType() == ShootType.SOLO_CHARGE) {
@@ -113,6 +119,7 @@ public class ShootHandler {
                 return;
             }
             plugin.debug("Handling SOLO/SOLO_CHARGE shoot");
+            playShootAnimation(player, weapon);
             handleSingleShoot(player, weapon, pwd);
         } else if (weapon.getShootConfig().getType() == ShootType.AUTO) {
             if (isHeld) {
@@ -239,8 +246,8 @@ public class ShootHandler {
         new BukkitRunnable() {
             @Override
             public void run() {
-                if (!player.isOnline() || !isHoldingValidWeapon(player, pwd) || !hasAmmo(player)) {
-                    plugin.debug("Stopping auto fire (player offline, weapon invalid, or no ammo)");
+                if (!player.isOnline() || !isHoldingValidWeapon(player, pwd) || !hasAmmo(player) || pwd.isReloading()) {
+                    plugin.debug("Stopping auto fire (player offline, weapon invalid, no ammo, or reloading)");
                     this.cancel();
                     return;
                 }
@@ -262,6 +269,11 @@ public class ShootHandler {
     }
 
     private void fireMultiChargeShot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
+        if (pwd.isReloading()) {
+            plugin.debug("Cannot fire multi charge shot while reloading");
+            return;
+        }
+
         int shotsToFire = Math.min(weapon.getShootConfig().getMultiShots(), getCurrentAmmo(player));
         if (shotsToFire <= 0) {
             plugin.debug("No ammo to fire multi charge shot");
@@ -279,8 +291,8 @@ public class ShootHandler {
             new BukkitRunnable() {
                 @Override
                 public void run() {
-                    if (!player.isOnline() || !isHoldingValidWeapon(player, pwd)) {
-                        plugin.debug("Cannot fire shot " + (shotIndex + 1) + " (player offline or weapon invalid)");
+                    if (!player.isOnline() || !isHoldingValidWeapon(player, pwd) || pwd.isReloading()) {
+                        plugin.debug("Cannot fire shot " + (shotIndex + 1) + " (player offline, weapon invalid, or reloading)");
                         return;
                     }
 
@@ -303,6 +315,11 @@ public class ShootHandler {
     }
 
     private void fireSingleShoot(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo) {
+        if (pwd.isReloading()) {
+            plugin.debug("Cannot fire single shot while reloading");
+            return;
+        }
+
         if (!hasAmmo(player)) {
             plugin.debug("No ammo left, cannot fire single shot");
             return;
@@ -317,6 +334,11 @@ public class ShootHandler {
     }
 
     private void fireFractionShot(Player player, Weapon weapon, PlayerWeaponData pwd) {
+        if (pwd.isReloading()) {
+            plugin.debug("Cannot fire fraction shot while reloading");
+            return;
+        }
+
         AmmoType ammo = getSelectedAmmo(pwd, weapon);
         if (ammo == null) {
             plugin.debug("No ammo selected for fraction shot");
@@ -334,19 +356,37 @@ public class ShootHandler {
         UUID uid = player.getUniqueId();
         PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(uid);
 
+        plugin.debug("=== HANDLE CLICK ===");
+        plugin.debug("Player: " + player.getName());
+        plugin.debug("Is reloading: " + pwd.isReloading());
+        plugin.debug("Current weapon ID: " + pwd.getCurrentWeaponId());
+
         if (!isHoldingValidWeapon(player, pwd)) {
+            plugin.debug("Invalid weapon, resetting state");
             resetPlayerState(pwd, player);
             return;
         }
 
+        // Запрет стрельбы во время перезарядки
+        if (pwd.isReloading()) {
+            plugin.debug("Cannot shoot while reloading");
+            return;
+        }
+
         Weapon weapon = plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
-        if (weapon == null) return;
+        if (weapon == null) {
+            plugin.debug("Weapon is null");
+            return;
+        }
+        
+        plugin.debug("Weapon: " + weapon.getId());
+        plugin.debug("Weapon type: " + weapon.getShootConfig().getType());
 
         ShootType type = weapon.getShootConfig().getType();
 
         // Для AUTO_CHARGE - просто добавляем заряд
         if (type == ShootType.AUTO_CHARGE) {
-            int required = Math.max(1, weapon.getShootConfig().getChargeSize());
+            int required = weapon.getAmmoConfig().getMaxAmmo();
             int cur = Math.min(required, chargeProgress.getOrDefault(uid, 0) + 1);
             chargeProgress.put(uid, cur);
             plugin.debug("Click added charge for " + player.getName() + " -> " + cur + "/" + required);
@@ -377,13 +417,20 @@ public class ShootHandler {
         }
 
         if (type == ShootType.MULTI) {
+            playShootAnimation(player, weapon);
             handleMultiShoot(player, weapon, pwd);
         } else if (type == ShootType.AUTO || type == ShootType.SOLO || type == ShootType.SOLO_CHARGE) {
+            playShootAnimation(player, weapon);
             handleSingleShoot(player, weapon, pwd);
         }
     }
 
     private void handleMultiShoot(Player player, Weapon weapon, PlayerWeaponData pwd) {
+        if (pwd.isReloading()) {
+            plugin.debug("Cannot multi shoot while reloading");
+            return;
+        }
+
         long currentTick = plugin.getServer().getCurrentTick();
         if (currentTick - pwd.getLastShotTick() < weapon.getShootConfig().getShootDelay()) {
             plugin.debug("MULTI: Too soon to shoot again (shoot-delay)");
@@ -397,6 +444,12 @@ public class ShootHandler {
         }
 
         plugin.debug("Handling multi shoot (" + shotsToFire + " shots)");
+
+        AmmoType ammo = getSelectedAmmo(pwd, weapon);
+        if (ammo == null) {
+            plugin.debug("No ammo selected for multi shoot");
+            return;
+        }
 
         pwd.setLastShotTick(currentTick);
         playShootSound(player, weapon);
@@ -420,7 +473,7 @@ public class ShootHandler {
                     fireFractionShot(player, weapon, pwd);
 
                     if (shotIndex == shotsToFire - 1) {
-                        applyRecoil(player, weapon.getShootConfig().getRecoil());
+                        applyRecoil(player, ammo.getRecoil());
                     }
                 }
             }.runTaskLater(plugin, i * weapon.getShootConfig().getMultiDelay());
@@ -428,6 +481,11 @@ public class ShootHandler {
     }
 
     private void handleSingleShoot(Player player, Weapon weapon, PlayerWeaponData pwd) {
+        if (pwd.isReloading()) {
+            plugin.debug("Cannot single shoot while reloading");
+            return;
+        }
+
         UUID uuid = player.getUniqueId();
         long currentTick = plugin.getServer().getCurrentTick();
         long lastRelease = lastClickRelease.getOrDefault(uuid, 0L);
@@ -540,9 +598,20 @@ public class ShootHandler {
         plugin.getCrossbowAnimationHandler().onShoot(player);
     }
 
-    private void fireSingleProjectile(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo, 
+    private void fireSingleProjectile(Player player, Weapon weapon, PlayerWeaponData pwd, AmmoType ammo,
                                        Vector direction, Location start, double maxRange) {
+        plugin.debug("=== FIRE PROJECTILE ===");
+        plugin.debug("Start: " + start.getX() + ", " + start.getY() + ", " + start.getZ());
+        plugin.debug("Direction: " + direction.getX() + ", " + direction.getY() + ", " + direction.getZ());
+        plugin.debug("Max range: " + maxRange);
+
         RayTraceResult entityHit = rayTraceEntities(start, direction, maxRange, player);
+        
+        plugin.debug("Entity raytrace result: " + (entityHit != null ? "HIT" : "MISS"));
+        if (entityHit != null) {
+            plugin.debug("Hit entity: " + entityHit.getHitEntity().getType().getName());
+            plugin.debug("Hit position: " + entityHit.getHitPosition());
+        }
 
         Location impact = null;
         double distance = 0;
@@ -569,17 +638,33 @@ public class ShootHandler {
                 if (throughBlocks.containsKey(blockType)) {
                     // Блок простреливаемый - применяем множитель и идём дальше
                     damageMultiplier *= throughBlocks.get(blockType);
-                    
+                    plugin.debug("Hit shoot-through block: " + blockType + " (multiplier: " + throughBlocks.get(blockType) + ")");
+
                     // Проверяем следующий блок за этим
                     currentStart = blockHit.getHitPosition().toLocation(player.getWorld()).add(direction.clone().multiply(0.1));
                     remainingRange -= blockDistance;
                     blockHit = rayTraceBlocks(currentStart, direction, remainingRange);
                 } else {
-                    // Блок не простреливаемый - останавливаемся
+                    // Блок не простреливаемый - проверяем не сущность ли это
                     stoppedByBlock = true;
                     impact = blockHit.getHitPosition().toLocation(player.getWorld());
                     distance = totalDistance;
                     hitBlockFirst = true;
+                    plugin.debug("Hit solid block: " + blockType + " at distance " + totalDistance);
+                    
+                    // Проверяем, не попали ли в сущность раньше чем в блок
+                    RayTraceResult earlyEntityHit = rayTraceEntities(start, direction, totalDistance, player);
+                    if (earlyEntityHit != null && earlyEntityHit.getHitEntity() instanceof LivingEntity) {
+                        double entityDistance = earlyEntityHit.getHitPosition().distance(start.toVector());
+                        if (entityDistance < totalDistance) {
+                            // Сущность ближе - приоритет сущности
+                            impact = earlyEntityHit.getHitPosition().toLocation(player.getWorld());
+                            distance = entityDistance;
+                            hitBlockFirst = false;
+                            stoppedByBlock = false;
+                            plugin.debug("Entity is closer than block (" + entityDistance + " < " + totalDistance + "), dealing damage");
+                        }
+                    }
                     break;
                 }
             } else {
@@ -589,39 +674,83 @@ public class ShootHandler {
         
         // Если не остановились на блоке, проверяем сущности
         if (!stoppedByBlock) {
+            plugin.debug("Checking entity hit...");
             // Перепроверяем сущности с оригинальной точки (сквозь все стёкла)
             entityHit = rayTraceEntities(start, direction, maxRange, player);
-            
+
+            plugin.debug("Entity hit result: " + (entityHit != null ? "HIT" : "MISS"));
+
             if (entityHit != null && entityHit.getHitEntity() instanceof LivingEntity) {
                 double entityDistance = entityHit.getHitPosition().distance(start.toVector());
+                plugin.debug("Entity distance: " + entityDistance + " / Max range: " + maxRange);
+
                 if (entityDistance <= maxRange) {
                     impact = entityHit.getHitPosition().toLocation(player.getWorld());
                     distance = entityDistance;
-                    hitBlockFirst = false;
+                    hitBlockFirst = false; // Приоритет сущности
+                    plugin.debug("Entity hit confirmed at distance " + distance);
                 }
             }
-            
+
             // Если нет сущности - трейсер на максимальную дальность
             if (impact == null) {
+                plugin.debug("No entity hit, using max range impact");
                 impact = start.clone().add(direction.clone().multiply(maxRange));
                 distance = maxRange;
             }
         }
 
         if (distance > maxRange) {
+            plugin.debug("Distance > maxRange, no damage");
             spawnTraceParticles(player, ammo, direction, maxRange, start, impact);
             return;
         }
 
+        plugin.debug("=== CHECK DAMAGE CONDITIONS ===");
+        plugin.debug("entityHit != null: " + (entityHit != null));
+        plugin.debug("entityHit.getHitEntity() instanceof LivingEntity: " + (entityHit != null && entityHit.getHitEntity() instanceof LivingEntity));
+        plugin.debug("!hitBlockFirst: " + !hitBlockFirst);
+
         // Наносим урон только если попали в сущность и блок не блокирует
         if (entityHit != null && entityHit.getHitEntity() instanceof LivingEntity && !hitBlockFirst) {
             LivingEntity target = (LivingEntity) entityHit.getHitEntity();
+            
+            plugin.debug("=== HIT ENTITY ===");
+            plugin.debug("Entity: " + target.getType().getName() + " | Name: " + target.getCustomName());
+            plugin.debug("Hit position: " + entityHit.getHitPosition());
+            plugin.debug("Distance: " + distance + " / MaxRange: " + maxRange);
+            plugin.debug("HitBlockFirst: " + hitBlockFirst);
+            plugin.debug("DamageMultiplier: " + damageMultiplier);
 
             double baseDamage = ammo.getDamage();
             double damage = calculateDamage(weapon, distance, baseDamage) * damageMultiplier;
+            
+            plugin.debug("Base ammo damage: " + baseDamage);
+            plugin.debug("Calculated damage (with range): " + damage);
 
-            plugin.debug("Hit entity " + target.getName() + " for " + damage + " damage at distance " + distance + " (multiplier: " + damageMultiplier + ")");
-            target.damage(damage, player);
+            // Применяем множитель хитбокса
+            String bodyPart = detectBodyPart(target, entityHit.getHitPosition());
+            double hitboxMultiplier = getHitboxMultiplier(bodyPart);
+            damage *= hitboxMultiplier;
+            
+            plugin.debug("Body part: " + bodyPart + " | Hitbox multiplier: " + hitboxMultiplier);
+            plugin.debug("Damage after hitbox: " + damage);
+            
+            // Лог попадания в хитбокс
+            plugin.debug("[HITBOX] Hit " + bodyPart.toUpperCase() + " for " + damage + " damage");
+
+            // Применяем настройки урона
+            damage = applyDamageSettings(damage);
+            
+            plugin.debug("Damage after settings: " + damage);
+
+            // Наносим урон с учётом настроек
+            applyDamage(target, player, damage, entityHit.getHitPosition());
+
+            // Показываем эффекты попадания
+            spawnHitParticles(target, bodyPart, entityHit.getHitPosition());
+            
+            plugin.debug("==================");
         }
 
         // Рисуем трейсер до реальной точки удара
@@ -892,7 +1021,7 @@ public class ShootHandler {
         plugin.debug("Spawning charge effects (progress: " + progress + ")");
 
         double progressRatio = (double) progress / weapon.getShootConfig().getChargeDelay();
-        for (Weapon.ChargeEffect effect : weapon.getChargeEffects()) {
+        for (Weapon.ChargeEffect effect : weapon.getShootConfig().getChargeEffects()) {
             if (progress < effect.getDelay()) continue;
 
             Location start = player.getEyeLocation();
@@ -959,63 +1088,31 @@ public class ShootHandler {
         }
 
         ItemStack hand = player.getInventory().getItemInMainHand();
-        if (hand == null) {
-            plugin.debug("No item in hand");
+        if (hand == null || !hand.hasItemMeta()) {
+            plugin.debug("No item in hand or no meta");
             return false;
         }
 
-        try {
-            Object itemMeta = hand.getItemMeta();
-            if (itemMeta == null) {
-                plugin.debug("No item meta");
-                return false;
-            }
-
-            Class<?> metaClass = itemMeta.getClass();
-
-            Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
-            hasCustomModelData.setAccessible(true);
-
-            if (!(boolean) hasCustomModelData.invoke(itemMeta)) {
-                plugin.debug("No custom model data");
-                return false;
-            }
-
-            Method getCustomModelData = metaClass.getMethod("getCustomModelData");
-            getCustomModelData.setAccessible(true);
-
-            int currentCMD = (int) getCustomModelData.invoke(itemMeta);
-
-            Weapon weapon = plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
-            if (weapon == null) {
-                plugin.debug("Weapon object is null");
-                return false;
-            }
-
-            plugin.debug("Current CMD: " + currentCMD);
-            plugin.debug("Weapon CMD: " + weapon.getCustomModelData());
-            plugin.debug("Zoom CMD: " + (weapon.getZoomCustomModelData() != null ? weapon.getZoomCustomModelData() : "null"));
-
-            boolean isValid = weapon.getCustomModelData() == currentCMD ||
-                    (weapon.getZoomCustomModelData() != null && weapon.getZoomCustomModelData() == currentCMD);
-
-            if (!isValid) {
-                plugin.debug("Weapon in hand is not valid");
-            }
-
-            return isValid;
-        } catch (Exception e) {
-            plugin.debug("Error checking weapon: " + e.getMessage());
-            plugin.getLogger().warning("Error checking weapon: " + e.getMessage());
+        // Проверяем gun_id через PersistentDataContainer — это надёжнее чем CMD
+        NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
+        String itemId = hand.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        
+        if (itemId == null) {
+            plugin.debug("No gun_id in item");
             return false;
         }
+
+        boolean isValid = itemId.equals(pwd.getCurrentWeaponId());
+        plugin.debug("Item gun_id: " + itemId + ", Current weapon: " + pwd.getCurrentWeaponId() + ", Valid: " + isValid);
+        
+        return isValid;
     }
 
     private void resetPlayerState(PlayerWeaponData pwd, Player player) {
         plugin.debug("Resetting player state");
 
         pwd.setCurrentWeaponId("");
-        setCurrentAmmo(player, 0);
+        // Не сбрасываем патроны — они сохраняются за UUID оружия
         pwd.setReloading(false);
         if (pwd.isZoomed()) {
             new ZoomHandler(plugin).forceCloseZoom(player);
@@ -1058,7 +1155,7 @@ public class ShootHandler {
         float currentPitch = loc.getPitch();
         float currentYaw = loc.getYaw();
 
-        double vertical = recoil * 8.0;
+        double vertical = -recoil * 8.0;
         double horizontal = (Math.random() - 0.5) * recoil * 4.0;
 
         float newPitch = currentPitch + (float) vertical;
@@ -1082,12 +1179,331 @@ public class ShootHandler {
     }
 
     private RayTraceResult rayTraceEntities(Location start, Vector direction, double maxDistance, Player exclude) {
+        plugin.debug("RayTraceEntities: start=" + start.getX() + "," + start.getY() + "," + start.getZ());
+        plugin.debug("RayTraceEntities: direction=" + direction.getX() + "," + direction.getY() + "," + direction.getZ());
+        plugin.debug("RayTraceEntities: maxDistance=" + maxDistance);
+        plugin.debug("RayTraceEntities: exclude=" + exclude.getName());
+        
         try {
-            return start.getWorld().rayTraceEntities(start, direction, maxDistance, 0.0,
+            RayTraceResult result = start.getWorld().rayTraceEntities(start, direction, maxDistance, 0.0,
                     entity -> entity != exclude && entity instanceof LivingEntity);
+            plugin.debug("RayTraceEntities result: " + (result != null ? "HIT" : "MISS"));
+            return result;
         } catch (NoSuchMethodError | NoSuchFieldError e) {
-            return start.getWorld().rayTraceEntities(start, direction, maxDistance,
+            RayTraceResult result = start.getWorld().rayTraceEntities(start, direction, maxDistance,
                     entity -> entity != exclude && entity instanceof LivingEntity);
+            plugin.debug("RayTraceEntities result (fallback): " + (result != null ? "HIT" : "MISS"));
+            return result;
+        }
+    }
+
+    private void playShootAnimation(Player player, Weapon weapon) {
+        String shootAnimId = weapon.getAnimationConfig().getShoot();
+        if (shootAnimId == null || shootAnimId.isEmpty()) return;
+
+        ShootAnimation anim = plugin.getWeaponManager().getShootAnimation(shootAnimId);
+        if (anim == null || anim.getFrames().isEmpty()) return;
+
+        int baseCMD = weapon.getCustomModelData();
+        Integer zoomCMD = weapon.getZoomCustomModelData();
+        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+        boolean isZoomed = pwd != null && pwd.isZoomed();
+
+        // Сохраняем исходный CMD для возврата после анимации
+        int originalCMD = isZoomed && zoomCMD != null ? zoomCMD : baseCMD;
+
+        // Отменяем предыдущую анимацию если она есть
+        BukkitRunnable prevAnim = activeShootAnimations.get(player.getUniqueId());
+        if (prevAnim != null) {
+            prevAnim.cancel();
+            activeShootAnimations.remove(player.getUniqueId());
+        }
+
+        // Запускаем анимацию
+        BukkitRunnable animTask = new BukkitRunnable() {
+            int frameIndex = 0;
+            int tickCounter = 0;
+            final int totalFrames = anim.getFrames().size();
+
+            @Override
+            public void run() {
+                if (!player.isOnline()) {
+                    resetModel();
+                    this.cancel();
+                    activeShootAnimations.remove(player.getUniqueId());
+                    return;
+                }
+                if (frameIndex >= totalFrames) {
+                    resetModel();
+                    this.cancel();
+                    activeShootAnimations.remove(player.getUniqueId());
+                    return;
+                }
+
+                try {
+                    // Получаем актуальный предмет каждый кадр
+                    ItemStack currentHand = player.getInventory().getItemInMainHand();
+                    if (currentHand == null || !currentHand.hasItemMeta()) {
+                        this.cancel();
+                        activeShootAnimations.remove(player.getUniqueId());
+                        return;
+                    }
+                    ItemMeta currentMeta = currentHand.getItemMeta();
+                    if (currentMeta == null) {
+                        this.cancel();
+                        activeShootAnimations.remove(player.getUniqueId());
+                        return;
+                    }
+
+                    AnimationFrame frame = anim.getFrames().get(frameIndex);
+                    currentMeta.setCustomModelData(frame.getCustomModelData());
+                    currentHand.setItemMeta(currentMeta);
+
+                    tickCounter++;
+                    if (tickCounter >= frame.getDuration()) {
+                        frameIndex++;
+                        tickCounter = 0;
+                    }
+                } catch (Exception e) {
+                    plugin.debug("Error updating shoot animation: " + e.getMessage());
+                    resetModel();
+                    this.cancel();
+                    activeShootAnimations.remove(player.getUniqueId());
+                }
+            }
+
+            private void resetModel() {
+                if (!player.isOnline()) return;
+                ItemStack currentHand = player.getInventory().getItemInMainHand();
+                if (currentHand == null || !currentHand.hasItemMeta()) return;
+                ItemMeta currentMeta = currentHand.getItemMeta();
+                if (currentMeta == null) return;
+                currentMeta.setCustomModelData(originalCMD);
+                currentHand.setItemMeta(currentMeta);
+            }
+        };
+
+        activeShootAnimations.put(player.getUniqueId(), animTask);
+        animTask.runTaskTimer(plugin, 0L, 1L);
+    }
+
+    /**
+     * Применяет настройки урона (мин/макс и т.д.)
+     */
+    private double applyDamageSettings(double damage) {
+        DamageConfig dmgConfig = plugin.getDamageConfig();
+        
+        if (!dmgConfig.isEnabled()) {
+            return damage;
+        }
+
+        // Ограничиваем урон мин/макс значениями
+        if (damage < dmgConfig.getMinDamage()) {
+            damage = dmgConfig.getMinDamage();
+        }
+        if (damage > dmgConfig.getMaxDamage()) {
+            damage = dmgConfig.getMaxDamage();
+        }
+
+        return damage;
+    }
+
+    /**
+     * Наносит урон с учётом всех настроек и обходом защит
+     */
+    private void applyDamage(LivingEntity target, Player attacker, double damage, org.bukkit.util.Vector hitPosition) {
+        DamageConfig dmgConfig = plugin.getDamageConfig();
+        
+        plugin.debug("=== APPLY DAMAGE ===");
+        plugin.debug("Target: " + target.getType().getName() + " (" + target.getCustomName() + ")");
+        plugin.debug("Target UUID: " + target.getUniqueId());
+        plugin.debug("Attacker: " + attacker.getName());
+        plugin.debug("Base damage: " + damage);
+        plugin.debug("Target health before: " + target.getHealth() + " / " + target.getMaxHealth());
+        plugin.debug("Target isDead: " + target.isDead());
+        plugin.debug("NoDamageTicks: " + target.getNoDamageTicks() + " / " + target.getMaximumNoDamageTicks());
+        plugin.debug("Invulnerable: " + target.isInvulnerable());
+        
+        // Сбрасываем неуязвимость для гарантированного урона
+        target.setNoDamageTicks(0);
+        
+        // Наносим урон через damage() — правильно вызывает события
+        plugin.debug("Calling target.damage(" + damage + ", " + attacker.getName() + ")");
+        target.damage(damage, attacker);
+        
+        plugin.debug("Target health after: " + target.getHealth());
+        plugin.debug("==================");
+    }
+
+    /**
+     * Определяет часть тела по точке попадания
+     */
+    private String detectBodyPart(LivingEntity entity, org.bukkit.util.Vector hitPosition) {
+        if (!plugin.getHitboxConfig().isEnabled()) {
+            plugin.debug("Hitbox system disabled, returning torso");
+            return "torso"; // По умолчанию тело
+        }
+
+        Location entityLoc = entity.getLocation();
+        double relativeY = hitPosition.getY() - entityLoc.getY();
+        double relativeX = hitPosition.getX() - entityLoc.getX();
+        double relativeZ = hitPosition.getZ() - entityLoc.getZ();
+        
+        plugin.debug("=== DETECT BODY PART ===");
+        plugin.debug("Hit position: " + hitPosition.getX() + ", " + hitPosition.getY() + ", " + hitPosition.getZ());
+        plugin.debug("Entity location: " + entityLoc.getX() + ", " + entityLoc.getY() + ", " + entityLoc.getZ());
+        plugin.debug("Relative position: X=" + relativeX + ", Y=" + relativeY + ", Z=" + relativeZ);
+
+        // Проверяем хитбоксы от выше к ниже
+        Map<String, HitboxConfig.Hitbox> boxes = plugin.getHitboxConfig().getBoxes();
+
+        // Голова
+        HitboxConfig.Hitbox headBox = boxes.get("head");
+        if (headBox != null && isInBox(relativeX, relativeY, relativeZ, headBox)) {
+            plugin.debug("Hit HEAD");
+            return "head";
+        }
+
+        // Шея
+        HitboxConfig.Hitbox neckBox = boxes.get("neck");
+        if (neckBox != null && isInBox(relativeX, relativeY, relativeZ, neckBox)) {
+            plugin.debug("Hit NECK");
+            return "neck";
+        }
+
+        // Тело
+        HitboxConfig.Hitbox torsoBox = boxes.get("torso");
+        if (torsoBox != null && isInBox(relativeX, relativeY, relativeZ, torsoBox)) {
+            plugin.debug("Hit TORSO");
+            return "torso";
+        }
+
+        // Руки
+        HitboxConfig.Hitbox leftArmBox = boxes.get("left_arm");
+        if (leftArmBox != null && isInBox(relativeX, relativeY, relativeZ, leftArmBox)) {
+            plugin.debug("Hit LEFT ARM");
+            return "left_arm";
+        }
+
+        HitboxConfig.Hitbox rightArmBox = boxes.get("right_arm");
+        if (rightArmBox != null && isInBox(relativeX, relativeY, relativeZ, rightArmBox)) {
+            plugin.debug("Hit RIGHT ARM");
+            return "right_arm";
+        }
+
+        // Ноги
+        HitboxConfig.Hitbox leftLegBox = boxes.get("left_leg");
+        if (leftLegBox != null && isInBox(relativeX, relativeY, relativeZ, leftLegBox)) {
+            plugin.debug("Hit LEFT LEG");
+            return "left_leg";
+        }
+
+        HitboxConfig.Hitbox rightLegBox = boxes.get("right_leg");
+        if (rightLegBox != null && isInBox(relativeX, relativeY, relativeZ, rightLegBox)) {
+            plugin.debug("Hit RIGHT LEG");
+            return "right_leg";
+        }
+
+        plugin.debug("No body part matched, returning TORSO");
+        return "torso"; // По умолчанию
+    }
+
+    /**
+     * Проверяет, находится ли точка внутри хитбокса
+     */
+    private boolean isInBox(double relativeX, double relativeY, double relativeZ, HitboxConfig.Hitbox box) {
+        double halfWidth = box.getWidth() / 2.0;
+        double halfDepth = box.getDepth() / 2.0;
+
+        return relativeX >= box.getOffsetX() - halfWidth &&
+               relativeX <= box.getOffsetX() + halfWidth &&
+               relativeY >= box.getOffsetY() &&
+               relativeY <= box.getOffsetY() + box.getHeight() &&
+               relativeZ >= box.getOffsetZ() - halfDepth &&
+               relativeZ <= box.getOffsetZ() + halfDepth;
+    }
+
+    /**
+     * Получает множитель урона для части тела
+     */
+    private double getHitboxMultiplier(String bodyPart) {
+        return plugin.getHitboxConfig().getMultiplier(bodyPart);
+    }
+
+    /**
+     * Показывает эффекты при попадании
+     */
+    private void spawnHitParticles(LivingEntity target, String bodyPart, org.bukkit.util.Vector hitPosition) {
+        HitboxConfig.HitParticle hitParticle = plugin.getHitboxConfig().getHitParticle(bodyPart);
+        if (hitParticle == null || !hitParticle.isEnabled()) {
+            // Если для части тела нет эффектов, пробуем показать дебаг партиклы
+            if (plugin.getHitboxConfig().isDebug()) {
+                spawnHitboxDebugParticles(target, bodyPart);
+            }
+            return;
+        }
+
+        // Применяем смещение из конфига
+        Location hitLoc = hitPosition.toLocation(target.getWorld());
+        hitLoc.add(hitParticle.getOffsetX(), hitParticle.getOffsetY(), hitParticle.getOffsetZ());
+        
+        org.bukkit.Particle particle;
+        try {
+            particle = org.bukkit.Particle.valueOf(hitParticle.getParticleType());
+        } catch (IllegalArgumentException e) {
+            particle = org.bukkit.Particle.DUST;
+        }
+        
+        if (particle == org.bukkit.Particle.DUST) {
+            // Для REDSTONE/DUST используем DustOptions с цветом
+            target.getWorld().spawnParticle(
+                org.bukkit.Particle.DUST,
+                hitLoc,
+                hitParticle.getAmount(),
+                0.3, 0.3, 0.3, // spread
+                hitParticle.getSpeed(),
+                new org.bukkit.Particle.DustOptions(hitParticle.getColor(), (float) hitParticle.getSize())
+            );
+        } else {
+            // Для остальных партиклов
+            target.getWorld().spawnParticle(
+                particle,
+                hitLoc,
+                hitParticle.getAmount(),
+                0.3, 0.3, 0.3, // spread
+                hitParticle.getSpeed()
+            );
+        }
+    }
+
+    /**
+     * Показывает партиклы при попадании в отладочном режиме
+     */
+    private void spawnHitboxDebugParticles(LivingEntity target, String bodyPart) {
+        Location loc = target.getLocation().clone();
+        
+        // Цвет партикла в зависимости от части тела
+        org.bukkit.Color color;
+        switch (bodyPart) {
+            case "head": color = org.bukkit.Color.RED; break;
+            case "neck": color = org.bukkit.Color.ORANGE; break;
+            case "torso": color = org.bukkit.Color.YELLOW; break;
+            case "left_arm":
+            case "right_arm": color = org.bukkit.Color.GREEN; break;
+            case "left_leg":
+            case "right_leg": color = org.bukkit.Color.BLUE; break;
+            default: color = org.bukkit.Color.WHITE;
+        }
+
+        // Спавним партиклы
+        for (int i = 0; i < 10; i++) {
+            double offsetX = (Math.random() - 0.5) * 0.5;
+            double offsetY = (Math.random() - 0.5) * 0.5;
+            double offsetZ = (Math.random() - 0.5) * 0.5;
+            
+            Location particleLoc = loc.clone().add(offsetX, offsetY, offsetZ);
+            particleLoc.getWorld().spawnParticle(org.bukkit.Particle.DUST, particleLoc, 1, 
+                new org.bukkit.Particle.DustOptions(color, 1.0f));
         }
     }
 }

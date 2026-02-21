@@ -8,30 +8,35 @@ ak47:
   custom_model_data: 1001
   zoom_custom_model_data: 1002
 
+  animations:
+    shoot: ak47_shoot
+    reload: ak47_reload
+    zoom: ak47_zoom
+    walk: ak47_walk
+    jump: ak47_jump
+
   reload:
-    anim: ak47_reload
-    reload-delay: 40
     reload-sound: "minecraft:item.crossbow.loading_start"
+    reload-duration: 40
 
   shoot:
     type: auto
     shoot-delay: 4
-    recoil: 0.25
-    spread: 0.05
 
   zoom:
     zoom-effect: 2
     zoom-reload: false
     zoom-sound: "minecraft:item.spyglass.use"
 
-  range:
-    max-range: 200
-    debuff-range-1: 100
-    debuff-range-multipier-1: 0.8
-    debuff-range-2: 150
-    debuff-range-multipier-2: 0.6
-    debuff-range-3: 180
-    debuff-range-multipier-3: 0.4
+  range-config:
+    max-range: 100.0
+    debuff-ranges:
+      - range: 20.0
+        multiplier: 1.0
+      - range: 50.0
+        multiplier: 0.8
+      - range: 100.0
+        multiplier: 0.5
 
   ammo:
     max-ammo: 30

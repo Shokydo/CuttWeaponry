@@ -106,12 +106,8 @@ public class WeaponUpdateHandler implements Listener {
         String newWeaponId = detectWeaponId(mainHand);
         String newWeaponUuid = plugin.getPlayerDataManager().getItemUuid(mainHand);
 
-        plugin.debug("Detected weapon ID: " + newWeaponId + ", UUID: " + newWeaponUuid);
-        plugin.debug("Current weapon ID: " + pwd.getCurrentWeaponId());
-        plugin.debug("Current weapon UUID: " + plugin.getPlayerDataManager().getCurrentWeaponUuid(player));
-
         // Если оружие изменилось (по ID или UUID)
-        if (!newWeaponId.equals(pwd.getCurrentWeaponId()) || 
+        if (!newWeaponId.equals(pwd.getCurrentWeaponId()) ||
             (newWeaponUuid != null && !newWeaponUuid.equals(plugin.getPlayerDataManager().getCurrentWeaponUuid(player)))) {
             plugin.debug("Weapon changed from " + pwd.getCurrentWeaponId() + " to " + newWeaponId);
 

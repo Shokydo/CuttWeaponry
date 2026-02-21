@@ -1,0 +1,44 @@
+ammo_sniper:
+  name: "<#5555FF>Патрон .338 Lapua"
+  lore:
+    - "<#AAAAAA>Снайперский патрон повышенной мощности"
+    - "<#FF5555>Урон: <#FFFFFF>100"
+    - "<#55FF55>Дальность: <#FFFFFF>300 блоков"
+  material: "ARROW"
+  custom_model_data: 2301
+  max-stack: 10
+
+  shoot:
+    damage: 100.0
+    recoil: 1.0
+    spread: 0.001
+    amount: 1
+    amount-fov: 3.0
+    zoom-recoil: 0.3
+    zoom-spread: 0.0005
+    walk-recoil: 2.0
+    walk-spread: 2.5
+    sneak-recoil: 0.8
+    sneak-spread: 0.3
+    shoot-sound: "minecraft:entity.generic.explode"
+
+  trace-particle:
+    effect_1:
+      particle: "smoke"
+      color: "444444"
+      size: 0.2
+      duration: 0
+      amount: 40
+      speed: 1.5
+      offset: "0,0,0"
+      delay: 0
+
+    effect_2:
+      particle: "dust"
+      color: "5555FF"
+      size: 1.0
+      duration: 0
+      amount: 20
+      speed: 2.0
+      offset: "0,0,0"
+      delay: 0

@@ -1,0 +1,19 @@
+m16_shoot:
+  type: custom_model_data
+  duration: 10
+  frames:
+    frame_1:
+      custom_model_data: 110100
+      duration: 2
+    frame_2:
+      custom_model_data: 110101
+      duration: 2
+    frame_3:
+      custom_model_data: 110102
+      duration: 2
+    frame_4:
+      custom_model_data: 110103
+      duration: 2
+    frame_5:
+      custom_model_data: 110104
+      duration: 2

@@ -1,0 +1,19 @@
+shotgun_jump:
+  type: custom_model_data
+  duration: 15
+  frames:
+    frame_1:
+      custom_model_data: 120300
+      duration: 3
+    frame_2:
+      custom_model_data: 120301
+      duration: 3
+    frame_3:
+      custom_model_data: 120302
+      duration: 3
+    frame_4:
+      custom_model_data: 120303
+      duration: 3
+    frame_5:
+      custom_model_data: 120304
+      duration: 3
