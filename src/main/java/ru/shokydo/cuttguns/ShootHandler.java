@@ -91,8 +91,8 @@ public class ShootHandler {
             return;
         }
 
-        if (weapon.getShootConfig().getType() == ShootType.AUTO_CHARGE && !isHeld) {
-            plugin.debug("Cannot handle AUTO_CHARGE without holding the button");
+        if (weapon.getShootConfig().getType() == ShootType.CHARGE_AUTO && !isHeld) {
+            plugin.debug("Cannot handle CHARGE_AUTO without holding the button");
             return;
         }
 
@@ -113,12 +113,12 @@ public class ShootHandler {
             playShootAnimation(player, weapon);
             handleMultiShoot(player, weapon, pwd);
         } else if (weapon.getShootConfig().getType() == ShootType.SOLO ||
-                weapon.getShootConfig().getType() == ShootType.SOLO_CHARGE) {
+                weapon.getShootConfig().getType() == ShootType.CHARGE_SOLO) {
             if (isHeld) {
-                plugin.debug("SOLO/SOLO_CHARGE shoot type, but button is held (should not happen)");
+                plugin.debug("SOLO/CHARGE_SOLO shoot type, but button is held (should not happen)");
                 return;
             }
-            plugin.debug("Handling SOLO/SOLO_CHARGE shoot");
+            plugin.debug("Handling SOLO/CHARGE_SOLO shoot");
             playShootAnimation(player, weapon);
             handleSingleShoot(player, weapon, pwd);
         } else if (weapon.getShootConfig().getType() == ShootType.AUTO) {
@@ -140,64 +140,170 @@ public class ShootHandler {
 
             plugin.debug("Handling AUTO shoot");
             handleSingleShoot(player, weapon, pwd);
-        } else if (weapon.getShootConfig().getType() == ShootType.AUTO_CHARGE) {
-            plugin.debug("Handling AUTO_CHARGE shoot");
+        } else if (weapon.getShootConfig().getType() == ShootType.CHARGE_AUTO) {
+            plugin.debug("Handling CHARGE_AUTO shoot");
             handleChargeWeapon(player, weapon, pwd, isHeld);
         }
     }
 
     private void handleChargeWeapon(Player player, Weapon weapon, PlayerWeaponData pwd, boolean isHeld) {
-        plugin.debug("Handling charge weapon for " + player.getName());
+        Weapon.ShootConfig shootConfig = weapon.getShootConfig();
+        int chargeSize = shootConfig.getChargeSize();
+        int chargePerTick = shootConfig.getChargePerTick();
+        int chargeDelayToDecay = shootConfig.getChargeDelayToDecay();
+        int chargeDecayPerTick = shootConfig.getChargeDecayPerTick();
+        boolean autoShoot = shootConfig.isAutoShoot();
+        ShootType type = shootConfig.getType();
 
-        if (!isHeld) {
-            plugin.debug("Charge button released");
-            if (chargeProgress.containsKey(player.getUniqueId())) {
-                if (chargeProgress.get(player.getUniqueId()) >= weapon.getShootConfig().getChargeDelay()) {
-                    plugin.debug("Charge complete, firing charged shot");
-                    fireChargedShot(player, weapon, pwd);
+        plugin.debug("=== CHARGE WEAPON ===");
+        plugin.debug("Player: " + player.getName() + ", isHeld: " + isHeld);
+        plugin.debug("Current charge: " + pwd.getChargeLevel() + "/" + chargeSize);
+        plugin.debug("autoShoot: " + autoShoot + ", type: " + type);
+
+        // Сбрасываем предыдущую задачу спада заряда
+        if (pwd.getChargeTask() != null) {
+            pwd.getChargeTask().cancel();
+            pwd.setChargeTask(null);
+        }
+
+        // Если заряд полный
+        if (pwd.getChargeLevel() >= chargeSize) {
+            plugin.debug("Charge full");
+            
+            // Для CHARGE_AUTO или CHARGE_SOLO/CHARGE_MULTI с auto-shoot=true - стреляем как AUTO
+            if (type == ShootType.CHARGE_AUTO || 
+                (type == ShootType.CHARGE_SOLO && autoShoot) ||
+                (type == ShootType.CHARGE_MULTI && autoShoot)) {
+                plugin.debug("Firing AUTO shot (charge full)");
+
+                if (!hasAmmo(player)) {
+                    plugin.debug("No ammo left");
+                    pwd.setChargeLevel(0);
+                    startChargeDecayDelayed(player, weapon, pwd, chargeDelayToDecay, chargeDecayPerTick);
+                    return;
                 }
-                chargeProgress.remove(player.getUniqueId());
-                if (chargeTask.containsKey(player.getUniqueId())) {
-                    chargeTask.get(player.getUniqueId()).cancel();
-                    chargeTask.remove(player.getUniqueId());
+
+                long currentTick = plugin.getServer().getCurrentTick();
+                if (currentTick - pwd.getLastShotTick() < weapon.getShootConfig().getShootDelay()) {
+                    plugin.debug("Too soon (shoot-delay)");
+                    return;
+                }
+
+                // Для CHARGE_MULTI - мульти выстрел
+                if (type == ShootType.CHARGE_MULTI) {
+                    handleMultiShoot(player, weapon, pwd);
+                } else {
+                    handleSingleShoot(player, weapon, pwd);
+                }
+                
+                plugin.debug("Charge remains full for next shot");
+                startChargeDecayDelayed(player, weapon, pwd, chargeDelayToDecay, chargeDecayPerTick);
+                return;
+            }
+            
+            // Для CHARGE_SOLO с auto-shoot=false - стреляем один раз и сбрасываем заряд
+            if (type == ShootType.CHARGE_SOLO && !autoShoot) {
+                plugin.debug("CHARGE_SOLO: Full charge, firing single shot");
+                
+                if (!hasAmmo(player)) {
+                    plugin.debug("No ammo left");
+                    pwd.setChargeLevel(0);
+                    startChargeDecayDelayed(player, weapon, pwd, chargeDelayToDecay, chargeDecayPerTick);
+                    return;
+                }
+
+                long currentTick = plugin.getServer().getCurrentTick();
+                if (currentTick - pwd.getLastShotTick() < weapon.getShootConfig().getShootDelay()) {
+                    plugin.debug("Too soon (shoot-delay)");
+                    return;
+                }
+
+                handleSingleShoot(player, weapon, pwd);
+                pwd.setChargeLevel(0);
+                plugin.debug("Charge reset to 0 after shot");
+                return;
+            }
+            
+            // Для CHARGE_MULTI с auto-shoot=false - стреляем мульти выстрелом и сбрасываем заряд
+            if (type == ShootType.CHARGE_MULTI && !autoShoot) {
+                plugin.debug("CHARGE_MULTI: Full charge, firing multi shot");
+                
+                if (!hasAmmo(player)) {
+                    plugin.debug("No ammo left");
+                    pwd.setChargeLevel(0);
+                    startChargeDecayDelayed(player, weapon, pwd, chargeDelayToDecay, chargeDecayPerTick);
+                    return;
+                }
+
+                long currentTick = plugin.getServer().getCurrentTick();
+                if (currentTick - pwd.getLastShotTick() < weapon.getShootConfig().getShootDelay()) {
+                    plugin.debug("Too soon (shoot-delay)");
+                    return;
+                }
+
+                handleMultiShoot(player, weapon, pwd);
+                pwd.setChargeLevel(0);
+                plugin.debug("Charge reset to 0 after multi shot");
+                return;
+            }
+        }
+
+        // Иначе добавляем заряд (как выстрел в AUTO - каждый клик)
+        plugin.debug("Adding charge");
+        int newCharge = Math.min(chargeSize, pwd.getChargeLevel() + chargePerTick);
+        pwd.setChargeLevel(newCharge);
+        spawnChargeEffects(player, weapon, newCharge);
+
+        // Запускаем задачу спада заряда если игрок перестанет кликать
+        startChargeDecayDelayed(player, weapon, pwd, chargeDelayToDecay, chargeDecayPerTick);
+    }
+
+    /**
+     * Запускает задачу спада заряда с задержкой
+     * Если игрок продолжает кликать/стрелять - заряд не спадает
+     * Если перестал - заряд сбрасывается в 0 через chargeDelayToDecay тиков
+     */
+    private void startChargeDecayDelayed(Player player, Weapon weapon, PlayerWeaponData pwd, int chargeDelayToDecay, int chargeDecayPerTick) {
+        // Отменяем предыдущую задачу
+        if (pwd.getChargeTask() != null) {
+            pwd.getChargeTask().cancel();
+        }
+
+        long startTick = plugin.getServer().getCurrentTick();
+        long lastShotTickAtStart = pwd.getLastShotTick();
+        int chargeAtStart = pwd.getChargeLevel();
+
+        BukkitTask decayTask = new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (!player.isOnline() || !isHoldingValidWeapon(player, pwd)) {
+                    pwd.setChargeLevel(0);
+                    this.cancel();
+                    return;
+                }
+
+                long currentTick = plugin.getServer().getCurrentTick();
+                long ticksPassed = currentTick - startTick;
+
+                // Проверяем, был ли новый выстрел или добавление заряда
+                if (pwd.getLastShotTick() != lastShotTickAtStart || pwd.getChargeLevel() != chargeAtStart) {
+                    // Был выстрел или заряд изменился - отменяем спад
+                    plugin.debug("Shot/charge detected, canceling decay");
+                    this.cancel();
+                    return;
+                }
+
+                // Проверяем, прошло ли достаточно времени для спада
+                if (ticksPassed >= chargeDelayToDecay) {
+                    // Время вышло - сбрасываем заряд в 0
+                    plugin.debug("Decay timeout - resetting charge to 0");
+                    pwd.setChargeLevel(0);
+                    this.cancel();
                 }
             }
-            return;
-        }
+        }.runTaskTimer(plugin, 0L, 1L);
 
-        if (!chargeProgress.containsKey(player.getUniqueId())) {
-            plugin.debug("Starting charge progress");
-            chargeProgress.put(player.getUniqueId(), 0);
-
-            BukkitTask task = new BukkitRunnable() {
-                @Override
-                public void run() {
-                    if (!player.isOnline() || !isHoldingValidWeapon(player, pwd)) {
-                        plugin.debug("Player is offline or weapon is not valid, canceling charge");
-                        chargeProgress.remove(player.getUniqueId());
-                        this.cancel();
-                        return;
-                    }
-
-                    int progress = chargeProgress.get(player.getUniqueId());
-                    progress++;
-                    chargeProgress.put(player.getUniqueId(), progress);
-
-                    plugin.debug("Charge progress: " + progress + "/" + weapon.getShootConfig().getChargeDelay());
-
-                    if (progress >= weapon.getShootConfig().getChargeDelay()) {
-                        plugin.debug("Charge complete, firing charged shot");
-                        fireChargedShot(player, weapon, pwd);
-                        this.cancel();
-                        return;
-                    }
-
-                    spawnChargeEffects(player, weapon, progress);
-                }
-            }.runTaskTimer(plugin, 0L, 1L);
-
-            chargeTask.put(player.getUniqueId(), task);
-        }
+        pwd.setChargeTask(decayTask);
     }
 
     private void fireChargedShot(Player player, Weapon weapon, PlayerWeaponData pwd) {
@@ -211,11 +317,8 @@ public class ShootHandler {
             return;
         }
 
-        if (shootConfig.getType() == ShootType.AUTO_CHARGE) {
-            plugin.debug("Firing AUTO_CHARGE shot");
-            fireAutoChargeShot(player, weapon, pwd, ammo);
-        } else if (shootConfig.getType() == ShootType.MULTI_CHARGE) {
-            plugin.debug("Firing MULTI_CHARGE shot");
+        if (shootConfig.getType() == ShootType.CHARGE_MULTI) {
+            plugin.debug("Firing CHARGE_MULTI shot");
             fireMultiChargeShot(player, weapon, pwd, ammo);
         } else {
             plugin.debug("Firing single charged shot");
@@ -384,19 +487,8 @@ public class ShootHandler {
 
         ShootType type = weapon.getShootConfig().getType();
 
-        // Для AUTO_CHARGE - просто добавляем заряд
-        if (type == ShootType.AUTO_CHARGE) {
-            int required = weapon.getAmmoConfig().getMaxAmmo();
-            int cur = Math.min(required, chargeProgress.getOrDefault(uid, 0) + 1);
-            chargeProgress.put(uid, cur);
-            plugin.debug("Click added charge for " + player.getName() + " -> " + cur + "/" + required);
-            spawnChargeEffects(player, weapon, cur);
-            lastClickTime.put(uid, System.currentTimeMillis());
-            return;
-        }
-
         // Для SOLO и MULTI - проверяем что кнопка не зажата (требует новых нажатий)
-        if (type == ShootType.SOLO || type == ShootType.MULTI || type == ShootType.SOLO_CHARGE) {
+        if (type == ShootType.SOLO || type == ShootType.MULTI || type == ShootType.CHARGE_SOLO) {
             long now = System.currentTimeMillis();
             Long lastClick = lastClickTime.get(uid);
             
@@ -419,7 +511,20 @@ public class ShootHandler {
         if (type == ShootType.MULTI) {
             playShootAnimation(player, weapon);
             handleMultiShoot(player, weapon, pwd);
-        } else if (type == ShootType.AUTO || type == ShootType.SOLO || type == ShootType.SOLO_CHARGE) {
+        } else if (type == ShootType.CHARGE_AUTO) {
+            // Для CHARGE_AUTO - каждый клик = заряд, полный заряд = выстрел
+            handleChargeWeapon(player, weapon, pwd, false);
+        } else if (type == ShootType.CHARGE_SOLO) {
+            // Для CHARGE_SOLO - каждый клик = заряд
+            // Если полный заряд и auto-shoot=true - автовыстрел
+            // Если полный заряд и auto-shoot=false - выстрел по следующему клику
+            handleChargeWeapon(player, weapon, pwd, false);
+        } else if (type == ShootType.CHARGE_MULTI) {
+            // Для CHARGE_MULTI - каждый клик = заряд
+            // Если полный заряд и auto-shoot=true - автовыстрел мульти
+            // Если полный заряд и auto-shoot=false - мульти выстрел по следующему клику
+            handleChargeWeapon(player, weapon, pwd, false);
+        } else if (type == ShootType.AUTO || type == ShootType.SOLO) {
             playShootAnimation(player, weapon);
             handleSingleShoot(player, weapon, pwd);
         }
@@ -724,9 +829,16 @@ public class ShootHandler {
 
             double baseDamage = ammo.getDamage();
             double damage = calculateDamage(weapon, distance, baseDamage) * damageMultiplier;
-            
+
             plugin.debug("Base ammo damage: " + baseDamage);
             plugin.debug("Calculated damage (with range): " + damage);
+            
+            // Разделение урона между пулями/дробинками
+            int ammoAmount = ammo.getAmount();
+            if (ammoAmount > 1) {
+                damage = damage / ammoAmount;
+                plugin.debug("Damage split between " + ammoAmount + " pellets: " + damage + " per pellet");
+            }
 
             // Применяем множитель хитбокса
             String bodyPart = detectBodyPart(target, entityHit.getHitPosition());
@@ -1020,24 +1132,36 @@ public class ShootHandler {
     private void spawnChargeEffects(Player player, Weapon weapon, int progress) {
         plugin.debug("Spawning charge effects (progress: " + progress + ")");
 
-        double progressRatio = (double) progress / weapon.getShootConfig().getChargeDelay();
         for (Weapon.ChargeEffect effect : weapon.getShootConfig().getChargeEffects()) {
-            if (progress < effect.getDelay()) continue;
+            // Проверяем, находится ли прогресс в диапазоне эффекта
+            if (progress < effect.getMinCharge() || progress > effect.getMaxCharge()) {
+                continue;
+            }
 
             Location start = player.getEyeLocation();
-            Vector direction = start.getDirection();
-            Location point = start.clone().add(direction.clone().multiply(weapon.getRangeConfig().getMaxRange() * progressRatio));
+            Vector direction = start.getDirection().normalize();
+            
+            // Длина линии
+            double lineLength = effect.getLength();
+            if (lineLength <= 0) lineLength = 1;
+            
+            // amount - это общее количество партиклов на всю линию
+            int totalParticles = effect.getAmount();
+            if (totalParticles < 1) totalParticles = 1;
+            
+            for (int i = 0; i < totalParticles; i++) {
+                // Равномерно распределяем партиклы вдоль линии
+                double distanceAlongLine = (i / (double) (totalParticles - 1)) * lineLength;
+                Location point = start.clone().add(direction.clone().multiply(distanceAlongLine));
+                
+                // Добавляем смещение из конфига
+                point.add(effect.getOffset());
 
-            for (int i = 0; i < effect.getAmount(); i++) {
-                double angle = Math.random() * Math.PI * 2;
-                double radius = Math.random() * 0.5;
-                Vector offset = new Vector(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
-                Location particleLoc = point.clone().add(offset);
-
-                if (effect.isOnCenter()) {
-                    Vector toCenter = particleLoc.toVector().subtract(start.toVector()).normalize();
-                    particleLoc = start.clone().add(toCenter.multiply(1.0 + progressRatio * 10));
-                }
+                // Небольшой случайный разброс вокруг точки линии
+                double offsetX = (Math.random() - 0.5) * effect.getSize();
+                double offsetY = (Math.random() - 0.5) * effect.getSize();
+                double offsetZ = (Math.random() - 0.5) * effect.getSize();
+                Location particleLoc = point.clone().add(offsetX, offsetY, offsetZ);
 
                 try {
                     Particle particle = Particle.valueOf(effect.getParticle().toUpperCase());
@@ -1046,9 +1170,9 @@ public class ShootHandler {
                             float r = Integer.parseInt(color.substring(0, 2), 16) / 255f;
                             float g = Integer.parseInt(color.substring(2, 4), 16) / 255f;
                             float b = Integer.parseInt(color.substring(4, 6), 16) / 255f;
-                            player.spawnParticle(particle, particleLoc, 1, r, g, b, effect.getSpeed(), null, true);
+                            player.spawnParticle(particle, particleLoc, 1, r, g, b, 0, null, true);
                         } else {
-                            player.spawnParticle(particle, particleLoc, 1, 0, 0, 0, effect.getSpeed(), null, true);
+                            player.spawnParticle(particle, particleLoc, 1, 0, 0, 0, 0, null, true);
                         }
                     }
                 } catch (IllegalArgumentException ignored) {}
@@ -1309,7 +1433,7 @@ public class ShootHandler {
     }
 
     /**
-     * Наносит урон с учётом всех настроек и обходом защит
+     * Наносит урон с учётом всех настроек и обходом защ��т
      */
     private void applyDamage(LivingEntity target, Player attacker, double damage, org.bukkit.util.Vector hitPosition) {
         DamageConfig dmgConfig = plugin.getDamageConfig();
@@ -1324,10 +1448,10 @@ public class ShootHandler {
         plugin.debug("NoDamageTicks: " + target.getNoDamageTicks() + " / " + target.getMaximumNoDamageTicks());
         plugin.debug("Invulnerable: " + target.isInvulnerable());
         
-        // Сбрасываем неуязвимость для гарантированного урона
+        // Сбрасываем неуязвимость для г��рантированного урона
         target.setNoDamageTicks(0);
         
-        // Наносим урон через damage() — правильно вызывает события
+        // Наносим урон через damage() — правил��но вызывает события
         plugin.debug("Calling target.damage(" + damage + ", " + attacker.getName() + ")");
         target.damage(damage, attacker);
         

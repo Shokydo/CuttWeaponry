@@ -130,6 +130,14 @@ public class WeaponUpdateHandler implements Listener {
                         new ZoomHandler(plugin).forceCloseZoom(player);
                     }
                     
+                    // Сбрасываем заряд при смене оружия
+                    pwd.setChargeLevel(0);
+                    pwd.setCharging(false);
+                    if (pwd.getChargeTask() != null) {
+                        pwd.getChargeTask().cancel();
+                        pwd.setChargeTask(null);
+                    }
+
                     // Запускаем позу зарядки арбалета
                     plugin.getCrossbowAnimationHandler().startCrossbowPose(player);
                 }

@@ -4,9 +4,9 @@ public enum ShootType {
     AUTO,
     SOLO,
     MULTI,
-    AUTO_CHARGE,
-    SOLO_CHARGE,
-    MULTI_CHARGE,
+    CHARGE_AUTO,      // Зажатие ПКМ > Заряжен продолжает стрелять автоматически
+    CHARGE_SOLO,      // Зажатие ПКМ -> Заряжен требует отпустить кнопку для выстрела
+    CHARGE_MULTI,     // Зажатие ПКМ -> Заряжен требует отпустить кнопку для выстрела
     BULLET,
     FRACTION,
     ENERGY

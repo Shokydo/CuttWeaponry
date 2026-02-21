@@ -1,0 +1,62 @@
+charge_rifle_solo:
+  name: "<#FF55FF>Charge Rifle (Solo)"
+  lore:
+    - "<#AAAAAA>Энергетическая винтовка с одиночным выстрелом"
+    - "<#FF55FF>Урон: <#FFFFFF>50 (заряженный)"
+    - "<#FF55FF>Зажмите ПКМ для зарядки"
+    - "<#FF55FF>Полный заряд: выстрел или авто-огонь"
+  material: "WOODEN_SWORD"
+  custom_model_data: 1401
+  zoom_custom_model_data: 1402
+
+  animations:
+    shoot: charge_shoot
+    reload: charge_reload
+    zoom: charge_zoom
+    walk: charge_walk
+    jump: charge_jump
+
+  reload:
+    reload-sound: "minecraft:block.respawn_anchor.charge"
+    reload-duration: 80
+
+  shoot:
+    type: charge-solo
+    shoot-delay: 5        # Задержка между выстрелами (как в AUTO)
+    charge-delay: 30      # КД после отпускания кнопки (в тиках)
+    charge-size: 50       # Требуемый заряд
+    charge-per-tick: 3    # Быстрая зарядка
+    charge-delay-to-decay: 10  # Задержка перед сбросом заряда
+    charge-decay-per-tick: 3   # Спад заряда за тик
+    auto-shoot: false     # true = автовыстрел при полном заряде, false = ждать отпускания кнопки
+    charge-effect:
+      effect_1:
+        min-charge: 0
+        max-charge: 50
+        particle: REDSTONE
+        color: FF00FF
+        size: 0.5
+        duration: 5
+        amount: 50
+        long: 3
+        offset: 0,0,0
+        on-center: true
+
+  zoom:
+    zoom-effect: 3
+    zoom-reload: true
+    zoom-sound: "minecraft:block.respawn_anchor.charge"
+
+  range-config:
+    max-range: 200.0
+    debuff-ranges:
+      - range: 30.0
+        multiplier: 1.0
+      - range: 100.0
+        multiplier: 0.9
+      - range: 200.0
+        multiplier: 0.75
+
+  ammo:
+    max-ammo: 10
+    ammo-type: ammo_charge

@@ -17,6 +17,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import ru.shokydo.cuttguns.ShootType;
 
 import java.lang.reflect.Method;
 
@@ -86,16 +87,32 @@ public class KeyBindManager implements Listener {
 
     private void handleLeftClick(Player player) {
         if (player.getGameMode() == GameMode.SPECTATOR) return;
-        
+
         PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
         if (pwd.isReloading()) return;
-        
-        // на начало клика: сначала обрабатываем одиночный клик (fire / +1 charge), затем через 1 тик старт удержания
+
+        // Проверяем тип оружия
+        Weapon weapon = plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
+        boolean isChargeAuto = weapon != null && weapon.getShootConfig().getType() == ShootType.CHARGE_AUTO;
+
+        // Для CHARGE_AUTO используем handleShoot с isHeld=true
         if ("left".equals(shootKey)) {
-            plugin.getShootHandler().handleClick(player);
+            if (isChargeAuto) {
+                // Для CHARGE_AUTO на ЛКМ — ничего не делаем (ЛКМ не для зарядки)
+                return;
+            } else {
+                plugin.getShootHandler().handleClick(player);
+            }
         }
         if ("left".equals(zoomKey)) handleZoom(player);
-        if ("sneak_left".equals(shootKey) && player.isSneaking()) handleShoot(player, true);
+        if ("sneak_left".equals(shootKey) && player.isSneaking()) {
+            if (isChargeAuto) {
+                // Для CHARGE_AUTO на SNEAK+ЛКМ — ничего не делаем
+                return;
+            } else {
+                handleShoot(player, true);
+            }
+        }
         if ("sneak_left".equals(zoomKey) && player.isSneaking()) handleZoom(player);
     }
 
@@ -104,13 +121,29 @@ public class KeyBindManager implements Listener {
         if (e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK) {
             PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
             if (pwd.isReloading()) return;
+
+            // Проверяем тип оружия
+            Weapon weapon = plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
+            boolean isChargeAuto = weapon != null && weapon.getShootConfig().getType() == ShootType.CHARGE_AUTO;
+            boolean isChargeSolo = weapon != null && weapon.getShootConfig().getType() == ShootType.CHARGE_SOLO;
+            boolean isChargeMulti = weapon != null && weapon.getShootConfig().getType() == ShootType.CHARGE_MULTI;
             
-            // сначала обрабатываем одиночный клик (fire / +1 charge)
+            plugin.debug("onInteract: weapon=" + (weapon != null ? weapon.getId() : "null") + ", isChargeAuto=" + isChargeAuto + ", isChargeSolo=" + isChargeSolo + ", isChargeMulti=" + isChargeMulti);
+
+            // Для CHARGE_AUTO, CHARGE_SOLO и CHARGE_MULTI - используем handleClick (каждый клик = заряд/выстрел)
             if ("right".equals(shootKey)) {
-                plugin.getShootHandler().handleClick(e.getPlayer());
+                if (isChargeAuto || isChargeSolo || isChargeMulti) {
+                    plugin.debug("CHARGE weapon: calling handleClick");
+                    plugin.getShootHandler().handleClick(e.getPlayer());
+                } else {
+                    plugin.debug("Not CHARGE: calling handleClick");
+                    plugin.getShootHandler().handleClick(e.getPlayer());
+                }
             }
             if ("right".equals(zoomKey)) handleZoom(e.getPlayer());
-            if ("sneak_right".equals(shootKey) && e.getPlayer().isSneaking()) handleShoot(e.getPlayer(), true);
+            if ("sneak_right".equals(shootKey) && e.getPlayer().isSneaking()) {
+                handleShoot(e.getPlayer(), true);
+            }
             if ("sneak_right".equals(zoomKey) && e.getPlayer().isSneaking()) handleZoom(e.getPlayer());
         }
     }

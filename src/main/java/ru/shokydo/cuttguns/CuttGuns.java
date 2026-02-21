@@ -126,7 +126,9 @@ public class CuttGuns extends JavaPlugin {
             copyResource("guns/m16.yml", new File(gunsFolder, "m16.yml"));
             copyResource("guns/shotgun.yml", new File(gunsFolder, "shotgun.yml"));
             copyResource("guns/sniper.yml", new File(gunsFolder, "sniper.yml"));
-            copyResource("guns/charge_rifle.yml", new File(gunsFolder, "charge_rifle.yml"));
+            copyResource("guns/charge_rifle_solo.yml", new File(gunsFolder, "charge_rifle_solo.yml"));
+            copyResource("guns/charge_rifle_auto.yml", new File(gunsFolder, "charge_rifle_auto.yml"));
+            copyResource("guns/charge_shotgun.yml", new File(gunsFolder, "charge_shotgun.yml"));
         }
 
         // Проверяем и копируем примеры патронов

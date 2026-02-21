@@ -169,7 +169,13 @@ public class Weapon {
         private final int multiShots;
         private final int chargeDelay;
         private final int chargeShootDelay;
+        private final boolean chargeAutoShoot;
+        private final int chargeSize;
+        private final int chargePerTick;
+        private final int chargeDelayToDecay;
+        private final int chargeDecayPerTick;
         private final List<ChargeEffect> chargeEffects;
+        private final boolean autoShoot;
 
         public ShootConfig(ConfigurationSection section) {
             ShootType initType;
@@ -178,7 +184,13 @@ public class Weapon {
             int initMultiShots;
             int initChargeDelay;
             int initChargeShootDelay;
+            boolean initChargeAutoShoot;
+            int initChargeSize;
+            int initChargePerTick;
+            int initChargeDelayToDecay;
+            int initChargeDecayPerTick;
             List<ChargeEffect> initChargeEffects;
+            boolean initAutoShoot;
 
             if (section == null) {
                 initType = ShootType.SOLO;
@@ -187,7 +199,13 @@ public class Weapon {
                 initMultiShots = 1;
                 initChargeDelay = 40;
                 initChargeShootDelay = 1;
+                initChargeAutoShoot = false;
+                initChargeSize = 100;
+                initChargePerTick = 1;
+                initChargeDelayToDecay = 20;
+                initChargeDecayPerTick = 1;
                 initChargeEffects = new ArrayList<>();
+                initAutoShoot = false;
             } else {
                 String typeStr = section.getString("type", "solo").toUpperCase().replace("-", "_");
                 try {
@@ -200,6 +218,12 @@ public class Weapon {
                 initMultiShots = section.getInt("multi-shots", 1);
                 initChargeDelay = section.getInt("charge-delay", 40);
                 initChargeShootDelay = section.getInt("charge-shoot-delay", 1);
+                initChargeAutoShoot = section.getBoolean("charge-auto-shoot", false);
+                initChargeSize = section.getInt("charge-size", 100);
+                initChargePerTick = section.getInt("charge-per-tick", 1);
+                initChargeDelayToDecay = section.getInt("charge-delay-to-decay", 20);
+                initChargeDecayPerTick = section.getInt("charge-decay-per-tick", 1);
+                initAutoShoot = section.getBoolean("auto-shoot", false);
 
                 // Загрузка charge-effect
                 initChargeEffects = new ArrayList<>();
@@ -222,7 +246,13 @@ public class Weapon {
             this.multiShots = initMultiShots;
             this.chargeDelay = initChargeDelay;
             this.chargeShootDelay = initChargeShootDelay;
+            this.chargeAutoShoot = initChargeAutoShoot;
+            this.chargeSize = initChargeSize;
+            this.chargePerTick = initChargePerTick;
+            this.chargeDelayToDecay = initChargeDelayToDecay;
+            this.chargeDecayPerTick = initChargeDecayPerTick;
             this.chargeEffects = initChargeEffects;
+            this.autoShoot = initAutoShoot;
         }
 
         public ShootType getType() { return type; }
@@ -231,7 +261,13 @@ public class Weapon {
         public int getMultiShots() { return multiShots; }
         public int getChargeDelay() { return chargeDelay; }
         public int getChargeShootDelay() { return chargeShootDelay; }
+        public boolean isChargeAutoShoot() { return chargeAutoShoot; }
+        public int getChargeSize() { return chargeSize; }
+        public int getChargePerTick() { return chargePerTick; }
+        public int getChargeDelayToDecay() { return chargeDelayToDecay; }
+        public int getChargeDecayPerTick() { return chargeDecayPerTick; }
         public List<ChargeEffect> getChargeEffects() { return chargeEffects; }
+        public boolean isAutoShoot() { return autoShoot; }
     }
 
     public static class ZoomConfig {
@@ -339,25 +375,27 @@ public class Weapon {
     }
 
     public static class ChargeEffect {
+        private final int minCharge;
+        private final int maxCharge;
         private final String particle;
         private final List<String> colors;
         private final float size;
         private final int duration;
         private final int amount;
-        private final float speed;
+        private final double length;
         private final Vector offset;
-        private final int delay;
         private final boolean onCenter;
 
         public ChargeEffect(ConfigurationSection section) {
+            this.minCharge = section.getInt("min-charge", 0);
+            this.maxCharge = section.getInt("max-charge", 100);
             this.particle = section.getString("particle", "smoke");
             this.colors = parseColors(section.getString("color", "FFFFFF"));
             this.size = (float) section.getDouble("size", 1.0);
             this.duration = section.getInt("duration", 1);
             this.amount = section.getInt("amount", 100);
-            this.speed = (float) section.getDouble("speed", 1.0);
+            this.length = section.getDouble("long", 0);
             this.offset = parseVector(section.getString("offset", "0,0,0"));
-            this.delay = section.getInt("delay", 0);
             this.onCenter = section.getBoolean("on-center", false);
         }
 
@@ -382,14 +420,15 @@ public class Weapon {
             }
         }
 
+        public int getMinCharge() { return minCharge; }
+        public int getMaxCharge() { return maxCharge; }
         public String getParticle() { return particle; }
         public List<String> getColors() { return colors; }
         public float getSize() { return size; }
         public int getDuration() { return duration; }
         public int getAmount() { return amount; }
-        public float getSpeed() { return speed; }
+        public double getLength() { return length; }
         public Vector getOffset() { return offset; }
-        public int getDelay() { return delay; }
         public boolean isOnCenter() { return onCenter; }
     }
     public boolean isAmmoTypeValid(String ammoTypeId) {

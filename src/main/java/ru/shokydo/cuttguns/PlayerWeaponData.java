@@ -12,6 +12,13 @@ public class PlayerWeaponData {
     private boolean zoomed;
     private BukkitTask zoomEffectTask;
     private long lastShotTick;
+    
+    // Зарядная система
+    private int chargeLevel;           // Текущий уровень заряда (0 - chargeSize)
+    private boolean isCharging;        // Заряжается ли сейчас
+    private long chargeReleaseTick;    // Тик когда отпущена кнопка
+    private long chargeCooldownTick;   // Тик начала КД после отпускания кнопки
+    private BukkitTask chargeTask;     // Задача зарядки/разрядки
 
     public PlayerWeaponData() {
         this(UUID.randomUUID());
@@ -44,4 +51,16 @@ public class PlayerWeaponData {
     public void setZoomEffectTask(BukkitTask zoomEffectTask) { this.zoomEffectTask = zoomEffectTask; }
     public long getLastShotTick() { return lastShotTick; }
     public void setLastShotTick(long lastShotTick) { this.lastShotTick = lastShotTick; }
+    
+    // Зарядная система - геттеры и сеттеры
+    public int getChargeLevel() { return chargeLevel; }
+    public void setChargeLevel(int chargeLevel) { this.chargeLevel = chargeLevel; }
+    public boolean isCharging() { return isCharging; }
+    public void setCharging(boolean charging) { isCharging = charging; }
+    public long getChargeReleaseTick() { return chargeReleaseTick; }
+    public void setChargeReleaseTick(long chargeReleaseTick) { this.chargeReleaseTick = chargeReleaseTick; }
+    public long getChargeCooldownTick() { return chargeCooldownTick; }
+    public void setChargeCooldownTick(long chargeCooldownTick) { this.chargeCooldownTick = chargeCooldownTick; }
+    public BukkitTask getChargeTask() { return chargeTask; }
+    public void setChargeTask(BukkitTask chargeTask) { this.chargeTask = chargeTask; }
 }
