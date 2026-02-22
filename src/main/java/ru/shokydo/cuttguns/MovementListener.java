@@ -2,90 +2,59 @@ package ru.shokydo.cuttguns;
 
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
+import com.comphenix.protocol.PacketType.Play.Client;
 import com.comphenix.protocol.events.ListenerPriority;
 import com.comphenix.protocol.events.PacketAdapter;
 import com.comphenix.protocol.events.PacketEvent;
-import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
 
-/**
- * Отслеживает нажатия клавиш движения (WASD) через ProtocolLib.
- * Устанавливает флаг движения для каждого игрока.
- */
 public class MovementListener {
-    private final CuttGuns plugin;
-    
-    // Хранит состояние движения для каждого игрока
-    private final Map<UUID, Boolean> movingPlayers = new ConcurrentHashMap<>();
-    
-    // Таймаут для сброса флага движения (в тиках)
-    private static final int MOVEMENT_TIMEOUT = 5;
-    
-    public MovementListener(CuttGuns plugin) {
-        this.plugin = plugin;
-        registerPacketListener();
-        startCleanupTask();
-    }
-    
-    private void registerPacketListener() {
-        PacketAdapter packetAdapter = new PacketAdapter(
-                plugin,
-                ListenerPriority.NORMAL,
-                PacketType.Play.Client.POSITION,
-                PacketType.Play.Client.POSITION_LOOK,
-                PacketType.Play.Client.LOOK,
-                PacketType.Play.Client.STEER_VEHICLE
-        ) {
-            @Override
-            public void onPacketReceiving(PacketEvent event) {
-                Player player = event.getPlayer();
-                if (player == null) return;
-                
-                // Помечаем игрока как движущегося при получении пакетов движения
-                setPlayerMoving(player.getUniqueId(), true);
+   private final CuttGuns plugin;
+   private final Map<UUID, Boolean> movingPlayers = new ConcurrentHashMap();
+   private static final int MOVEMENT_TIMEOUT = 5;
+
+   public MovementListener(CuttGuns plugin) {
+      this.plugin = plugin;
+      this.registerPacketListener();
+      this.startCleanupTask();
+   }
+
+   private void registerPacketListener() {
+      PacketAdapter packetAdapter = new PacketAdapter(this.plugin, ListenerPriority.NORMAL, new PacketType[]{Client.POSITION, Client.POSITION_LOOK, Client.LOOK, Client.STEER_VEHICLE}) {
+         public void onPacketReceiving(PacketEvent event) {
+            Player player = event.getPlayer();
+            if (player != null) {
+               MovementListener.this.setPlayerMoving(player.getUniqueId(), true);
             }
-        };
-        
-        ProtocolLibrary.getProtocolManager().addPacketListener(packetAdapter);
-    }
-    
-    /**
-     * Запускает задачу для периодической очистки флагов движения.
-     */
-    private void startCleanupTask() {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                // Сбрасываем все флаги — они будут установлены снова, если игрок продолжает движение
-                movingPlayers.clear();
-            }
-        }.runTaskTimer(plugin, MOVEMENT_TIMEOUT * 2L, MOVEMENT_TIMEOUT * 2L);
-    }
-    
-    /**
-     * Устанавливает флаг движения для игрока.
-     */
-    public void setPlayerMoving(UUID playerUuid, boolean moving) {
-        if (moving) {
-            movingPlayers.put(playerUuid, true);
-        }
-    }
-    
-    /**
-     * Проверяет, движется ли игрок (нажаты WASD).
-     */
-    public boolean isPlayerMoving(UUID playerUuid) {
-        return movingPlayers.getOrDefault(playerUuid, false);
-    }
-    
-    /**
-     * Очищает все флаги движения.
-     */
-    public void clearAll() {
-        movingPlayers.clear();
-    }
+         }
+      };
+      ProtocolLibrary.getProtocolManager().addPacketListener(packetAdapter);
+   }
+
+   private void startCleanupTask() {
+      (new BukkitRunnable() {
+         public void run() {
+            MovementListener.this.movingPlayers.clear();
+         }
+      }).runTaskTimer(this.plugin, 10L, 10L);
+   }
+
+   public void setPlayerMoving(UUID playerUuid, boolean moving) {
+      if (moving) {
+         this.movingPlayers.put(playerUuid, true);
+      }
+
+   }
+
+   public boolean isPlayerMoving(UUID playerUuid) {
+      return (Boolean)this.movingPlayers.getOrDefault(playerUuid, false);
+   }
+
+   public void clearAll() {
+      this.movingPlayers.clear();
+   }
 }

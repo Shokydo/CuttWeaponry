@@ -1,348 +1,424 @@
 package ru.shokydo.cuttguns;
 
-import org.bukkit.Bukkit;
+import java.io.File;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.logging.Logger;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.java.JavaPlugin;
-
-import java.io.File;
-import java.util.*;
 
 public class WeaponManager {
-    private final CuttGuns plugin;
-    private final Map<String, Weapon> weapons = new HashMap<>();
-    private final Map<String, AmmoType> ammoTypes = new HashMap<>();
-    private final Map<String, ReloadAnimation> reloadAnimations = new HashMap<>();
-    private final Map<String, ShootAnimation> shootAnimations = new HashMap<>();
-    private final Map<String, WalkAnimation> walkAnimations = new HashMap<>();
-    private final Map<String, JumpAnimation> jumpAnimations = new HashMap<>();
-    private final Map<String, ZoomAnimation> zoomAnimations = new HashMap<>();
+   private final CuttGuns plugin;
+   private final Map<String, Weapon> weapons = new HashMap();
+   private final Map<String, AmmoType> ammoTypes = new HashMap();
+   private final Map<String, ReloadAnimation> reloadAnimations = new HashMap();
+   private final Map<String, ShootAnimation> shootAnimations = new HashMap();
+   private final Map<String, WalkAnimation> walkAnimations = new HashMap();
+   private final Map<String, JumpAnimation> jumpAnimations = new HashMap();
+   private final Map<String, ZoomAnimation> zoomAnimations = new HashMap();
 
-    public WeaponManager(CuttGuns plugin) {
-        this.plugin = plugin;
-    }
+   public WeaponManager(CuttGuns plugin) {
+      this.plugin = plugin;
+   }
 
-    public void loadWeapons() {
-        weapons.clear();
-        ammoTypes.clear();
-        reloadAnimations.clear();
-        shootAnimations.clear();
-        walkAnimations.clear();
-        jumpAnimations.clear();
-        zoomAnimations.clear();
+   public void loadWeapons() {
+      this.weapons.clear();
+      this.ammoTypes.clear();
+      this.reloadAnimations.clear();
+      this.shootAnimations.clear();
+      this.walkAnimations.clear();
+      this.jumpAnimations.clear();
+      this.zoomAnimations.clear();
+      this.loadReloadAnimations();
+      this.loadShootAnimations();
+      this.loadWalkAnimations();
+      this.loadJumpAnimations();
+      this.loadZoomAnimations();
+      this.loadGuns();
+      this.loadAmmo();
+      Logger var10000 = this.plugin.getLogger();
+      int var10001 = this.weapons.size();
+      var10000.info("Loaded " + var10001 + " weapons, " + this.ammoTypes.size() + " ammo types and " + (this.reloadAnimations.size() + this.shootAnimations.size() + this.walkAnimations.size() + this.jumpAnimations.size() + this.zoomAnimations.size()) + " animations");
+   }
 
-        loadReloadAnimations();
-        loadShootAnimations();
-        loadWalkAnimations();
-        loadJumpAnimations();
-        loadZoomAnimations();
-        loadGuns();
-        loadAmmo();
+   private void loadReloadAnimations() {
+      File animsFolder = new File(this.plugin.getDataFolder(), "animations/reload");
+      if (!animsFolder.exists()) {
+         animsFolder.mkdirs();
+         this.plugin.getLogger().info("Created animations/reload folder");
+      }
 
-        // Логируем краткую сводку по загруженным элементам
-        plugin.getLogger().info("Loaded " + weapons.size() + " weapons, " + ammoTypes.size() + " ammo types and " + 
-            (reloadAnimations.size() + shootAnimations.size() + walkAnimations.size() + jumpAnimations.size() + zoomAnimations.size()) + " animations");
-    }
+      File[] files = animsFolder.listFiles((dir, name) -> {
+         return name.endsWith(".yml");
+      });
+      if (files != null) {
+         File[] var3 = files;
+         int var4 = files.length;
 
-    private void loadReloadAnimations() {
-        File animsFolder = new File(plugin.getDataFolder(), "animations/reload");
-        if (!animsFolder.exists()) {
-            animsFolder.mkdirs();
-            plugin.getLogger().info("Created animations/reload folder");
-        }
+         for(int var5 = 0; var5 < var4; ++var5) {
+            File file = var3[var5];
+            if (file != null) {
+               YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
+               Iterator var8 = cfg.getKeys(false).iterator();
 
-        File[] files = animsFolder.listFiles((dir, name) -> name.endsWith(".yml"));
-        if (files == null) {
-            return;
-        }
+               while(var8.hasNext()) {
+                  String key = (String)var8.next();
+                  ConfigurationSection sec = cfg.getConfigurationSection(key);
+                  if (sec != null) {
+                     this.reloadAnimations.put(key, new ReloadAnimation(key, sec));
+                  }
+               }
+            }
+         }
 
-        for (File file : files) {
-            if (file == null) continue;
+      }
+   }
+
+   private void loadShootAnimations() {
+      File animsFolder = new File(this.plugin.getDataFolder(), "animations/shoot");
+      if (!animsFolder.exists()) {
+         animsFolder.mkdirs();
+         this.plugin.getLogger().info("Created animations/shoot folder");
+      }
+
+      File[] files = animsFolder.listFiles((dir, name) -> {
+         return name.endsWith(".yml");
+      });
+      if (files != null) {
+         File[] var3 = files;
+         int var4 = files.length;
+
+         for(int var5 = 0; var5 < var4; ++var5) {
+            File file = var3[var5];
+            if (file != null) {
+               YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
+               Iterator var8 = cfg.getKeys(false).iterator();
+
+               while(var8.hasNext()) {
+                  String key = (String)var8.next();
+                  ConfigurationSection sec = cfg.getConfigurationSection(key);
+                  if (sec != null) {
+                     this.shootAnimations.put(key, new ShootAnimation(key, sec));
+                  }
+               }
+            }
+         }
+
+      }
+   }
+
+   private void loadWalkAnimations() {
+      File animsFolder = new File(this.plugin.getDataFolder(), "animations/walk");
+      if (!animsFolder.exists()) {
+         animsFolder.mkdirs();
+         this.plugin.getLogger().info("Created animations/walk folder");
+      }
+
+      File[] files = animsFolder.listFiles((dir, name) -> {
+         return name.endsWith(".yml");
+      });
+      if (files != null) {
+         File[] var3 = files;
+         int var4 = files.length;
+
+         for(int var5 = 0; var5 < var4; ++var5) {
+            File file = var3[var5];
+            if (file != null) {
+               YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
+               Iterator var8 = cfg.getKeys(false).iterator();
+
+               while(var8.hasNext()) {
+                  String key = (String)var8.next();
+                  ConfigurationSection sec = cfg.getConfigurationSection(key);
+                  if (sec != null) {
+                     this.walkAnimations.put(key, new WalkAnimation(key, sec));
+                  }
+               }
+            }
+         }
+
+      }
+   }
+
+   private void loadJumpAnimations() {
+      File animsFolder = new File(this.plugin.getDataFolder(), "animations/jump");
+      if (!animsFolder.exists()) {
+         animsFolder.mkdirs();
+         this.plugin.getLogger().info("Created animations/jump folder");
+      }
+
+      File[] files = animsFolder.listFiles((dir, name) -> {
+         return name.endsWith(".yml");
+      });
+      if (files != null) {
+         File[] var3 = files;
+         int var4 = files.length;
+
+         for(int var5 = 0; var5 < var4; ++var5) {
+            File file = var3[var5];
+            if (file != null) {
+               YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
+               Iterator var8 = cfg.getKeys(false).iterator();
+
+               while(var8.hasNext()) {
+                  String key = (String)var8.next();
+                  ConfigurationSection sec = cfg.getConfigurationSection(key);
+                  if (sec != null) {
+                     this.jumpAnimations.put(key, new JumpAnimation(key, sec));
+                  }
+               }
+            }
+         }
+
+      }
+   }
+
+   private void loadZoomAnimations() {
+      File animsFolder = new File(this.plugin.getDataFolder(), "animations/zoom");
+      if (!animsFolder.exists()) {
+         animsFolder.mkdirs();
+         this.plugin.getLogger().info("Created animations/zoom folder");
+      }
+
+      File[] files = animsFolder.listFiles((dir, name) -> {
+         return name.endsWith(".yml");
+      });
+      if (files != null) {
+         File[] var3 = files;
+         int var4 = files.length;
+
+         for(int var5 = 0; var5 < var4; ++var5) {
+            File file = var3[var5];
+            if (file != null) {
+               YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
+               Iterator var8 = cfg.getKeys(false).iterator();
+
+               while(var8.hasNext()) {
+                  String key = (String)var8.next();
+                  ConfigurationSection sec = cfg.getConfigurationSection(key);
+                  if (sec != null) {
+                     this.zoomAnimations.put(key, new ZoomAnimation(key, sec));
+                  }
+               }
+            }
+         }
+
+      }
+   }
+
+   private void loadGuns() {
+      File gunsFolder = new File(this.plugin.getDataFolder(), "guns");
+      if (!gunsFolder.exists()) {
+         gunsFolder.mkdirs();
+         this.plugin.getLogger().info("Created guns folder");
+      }
+
+      File[] files = gunsFolder.listFiles();
+      if (files != null) {
+         File[] var3 = files;
+         int var4 = files.length;
+
+         for(int var5 = 0; var5 < var4; ++var5) {
+            File file = var3[var5];
+            if (file != null && file.getName().endsWith(".yml")) {
+               YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
+               Iterator var8 = cfg.getKeys(false).iterator();
+
+               while(var8.hasNext()) {
+                  String key = (String)var8.next();
+                  ConfigurationSection sec = cfg.getConfigurationSection(key);
+                  if (sec != null) {
+                     this.weapons.put(key, new Weapon(key, sec));
+                  }
+               }
+            }
+         }
+
+      }
+   }
+
+   private void loadAmmo() {
+      File ammoFolder = new File(this.plugin.getDataFolder(), "ammo");
+      if (!ammoFolder.exists()) {
+         ammoFolder.mkdirs();
+         this.plugin.getLogger().info("Created ammo folder");
+      }
+
+      File[] files = ammoFolder.listFiles((dir, name) -> {
+         return name.endsWith(".yml");
+      });
+      if (files != null && files.length != 0) {
+         File[] var3 = files;
+         int var4 = files.length;
+
+         for(int var5 = 0; var5 < var4; ++var5) {
+            File file = var3[var5];
             YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
-            for (String key : cfg.getKeys(false)) {
-                ConfigurationSection sec = cfg.getConfigurationSection(key);
-                if (sec != null) {
-                    reloadAnimations.put(key, new ReloadAnimation(key, sec));
-                }
+            Iterator var8 = cfg.getKeys(false).iterator();
+
+            while(var8.hasNext()) {
+               String key = (String)var8.next();
+               ConfigurationSection sec = cfg.getConfigurationSection(key);
+               if (sec != null) {
+                  AmmoType ammo = new AmmoType(sec);
+                  this.ammoTypes.put(key, ammo);
+                  this.plugin.getLogger().info("Loaded ammo type: " + key);
+               }
             }
-        }
-    }
+         }
 
-    private void loadShootAnimations() {
-        File animsFolder = new File(plugin.getDataFolder(), "animations/shoot");
-        if (!animsFolder.exists()) {
-            animsFolder.mkdirs();
-            plugin.getLogger().info("Created animations/shoot folder");
-        }
+      } else {
+         this.plugin.getLogger().info("No ammo files found");
+      }
+   }
 
-        File[] files = animsFolder.listFiles((dir, name) -> name.endsWith(".yml"));
-        if (files == null) {
-            return;
-        }
+   public void logLoadedItems() {
+      this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.header").replace("%version%", this.plugin.getDescription().getVersion()));
+      this.plugin.getLogger().info("---------------------------------------------");
+      this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.guns"));
+      Iterator var1;
+      String id;
+      if (this.weapons.isEmpty()) {
+         this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.no_guns"));
+      } else {
+         var1 = this.weapons.keySet().iterator();
 
-        for (File file : files) {
-            if (file == null) continue;
-            YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
-            for (String key : cfg.getKeys(false)) {
-                ConfigurationSection sec = cfg.getConfigurationSection(key);
-                if (sec != null) {
-                    shootAnimations.put(key, new ShootAnimation(key, sec));
-                }
-            }
-        }
-    }
+         while(var1.hasNext()) {
+            id = (String)var1.next();
+            Weapon w = (Weapon)this.weapons.get(id);
+            String zoom = w.getZoomCustomModelData() != null ? String.valueOf(w.getZoomCustomModelData()) : "null";
+            this.plugin.getLogger().info("  - " + id + " (cmd: " + w.getCustomModelData() + ", zoom-cmd: " + zoom + ")");
+         }
+      }
 
-    private void loadWalkAnimations() {
-        File animsFolder = new File(plugin.getDataFolder(), "animations/walk");
-        if (!animsFolder.exists()) {
-            animsFolder.mkdirs();
-            plugin.getLogger().info("Created animations/walk folder");
-        }
+      this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.ammo"));
+      if (this.ammoTypes.isEmpty()) {
+         this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.no_ammo"));
+      } else {
+         var1 = this.ammoTypes.keySet().iterator();
 
-        File[] files = animsFolder.listFiles((dir, name) -> name.endsWith(".yml"));
-        if (files == null) {
-            return;
-        }
+         while(var1.hasNext()) {
+            id = (String)var1.next();
+            this.plugin.getLogger().info("  - " + id);
+         }
+      }
 
-        for (File file : files) {
-            if (file == null) continue;
-            YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
-            for (String key : cfg.getKeys(false)) {
-                ConfigurationSection sec = cfg.getConfigurationSection(key);
-                if (sec != null) {
-                    walkAnimations.put(key, new WalkAnimation(key, sec));
-                }
-            }
-        }
-    }
+      this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.reload"));
+      if (this.reloadAnimations.isEmpty()) {
+         this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.no_reload"));
+      } else {
+         var1 = this.reloadAnimations.keySet().iterator();
 
-    private void loadJumpAnimations() {
-        File animsFolder = new File(plugin.getDataFolder(), "animations/jump");
-        if (!animsFolder.exists()) {
-            animsFolder.mkdirs();
-            plugin.getLogger().info("Created animations/jump folder");
-        }
+         while(var1.hasNext()) {
+            id = (String)var1.next();
+            this.plugin.getLogger().info("  - " + id);
+         }
+      }
 
-        File[] files = animsFolder.listFiles((dir, name) -> name.endsWith(".yml"));
-        if (files == null) {
-            return;
-        }
+      this.plugin.getLogger().info("  [ ----- SHOOT ANIMATIONS ----- ]");
+      if (this.shootAnimations.isEmpty()) {
+         this.plugin.getLogger().info("  No shoot animations loaded");
+      } else {
+         var1 = this.shootAnimations.keySet().iterator();
 
-        for (File file : files) {
-            if (file == null) continue;
-            YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
-            for (String key : cfg.getKeys(false)) {
-                ConfigurationSection sec = cfg.getConfigurationSection(key);
-                if (sec != null) {
-                    jumpAnimations.put(key, new JumpAnimation(key, sec));
-                }
-            }
-        }
-    }
+         while(var1.hasNext()) {
+            id = (String)var1.next();
+            this.plugin.getLogger().info("  - " + id);
+         }
+      }
 
-    private void loadZoomAnimations() {
-        File animsFolder = new File(plugin.getDataFolder(), "animations/zoom");
-        if (!animsFolder.exists()) {
-            animsFolder.mkdirs();
-            plugin.getLogger().info("Created animations/zoom folder");
-        }
+      this.plugin.getLogger().info("  [ ----- WALK ANIMATIONS ----- ]");
+      if (this.walkAnimations.isEmpty()) {
+         this.plugin.getLogger().info("  No walk animations loaded");
+      } else {
+         var1 = this.walkAnimations.keySet().iterator();
 
-        File[] files = animsFolder.listFiles((dir, name) -> name.endsWith(".yml"));
-        if (files == null) {
-            return;
-        }
+         while(var1.hasNext()) {
+            id = (String)var1.next();
+            this.plugin.getLogger().info("  - " + id);
+         }
+      }
 
-        for (File file : files) {
-            if (file == null) continue;
-            YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
-            for (String key : cfg.getKeys(false)) {
-                ConfigurationSection sec = cfg.getConfigurationSection(key);
-                if (sec != null) {
-                    zoomAnimations.put(key, new ZoomAnimation(key, sec));
-                }
-            }
-        }
-    }
+      this.plugin.getLogger().info("  [ ----- JUMP ANIMATIONS ----- ]");
+      if (this.jumpAnimations.isEmpty()) {
+         this.plugin.getLogger().info("  No jump animations loaded");
+      } else {
+         var1 = this.jumpAnimations.keySet().iterator();
 
-    private void loadGuns() {
-        File gunsFolder = new File(plugin.getDataFolder(), "guns");
-        if (!gunsFolder.exists()) {
-            gunsFolder.mkdirs();
-            plugin.getLogger().info("Created guns folder");
-        }
+         while(var1.hasNext()) {
+            id = (String)var1.next();
+            this.plugin.getLogger().info("  - " + id);
+         }
+      }
 
-        File[] files = gunsFolder.listFiles();
-        if (files == null) {
-            return;
-        }
+      this.plugin.getLogger().info("  [ ----- ZOOM ANIMATIONS ----- ]");
+      if (this.zoomAnimations.isEmpty()) {
+         this.plugin.getLogger().info("  No zoom animations loaded");
+      } else {
+         var1 = this.zoomAnimations.keySet().iterator();
 
-        for (File file : files) {
-            if (file == null || !file.getName().endsWith(".yml")) continue;
-            YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
-            for (String key : cfg.getKeys(false)) {
-                ConfigurationSection sec = cfg.getConfigurationSection(key);
-                if (sec != null) {
-                    weapons.put(key, new Weapon(key, sec));
-                }
-            }
-        }
-    }
+         while(var1.hasNext()) {
+            id = (String)var1.next();
+            this.plugin.getLogger().info("  - " + id);
+         }
+      }
 
-    private void loadAmmo() {
-        File ammoFolder = new File(plugin.getDataFolder(), "ammo");
-        if (!ammoFolder.exists()) {
-            ammoFolder.mkdirs();
-            plugin.getLogger().info("Created ammo folder");
-        }
+   }
 
-        File[] files = ammoFolder.listFiles((dir, name) -> name.endsWith(".yml"));
-        if (files == null || files.length == 0) {
-            plugin.getLogger().info("No ammo files found");
-            return;
-        }
+   public Weapon getWeapon(String id) {
+      return (Weapon)this.weapons.get(id);
+   }
 
-        for (File file : files) {
-            YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
+   public AmmoType getAmmoType(String id) {
+      return (AmmoType)this.ammoTypes.get(id);
+   }
 
-            // Если в файле несколько секций (например 762mm: ...), регистрируем каждую секцию как отдельный AmmoType
-            for (String key : cfg.getKeys(false)) {
-                ConfigurationSection sec = cfg.getConfigurationSection(key);
-                if (sec == null) continue;
+   public ReloadAnimation getReloadAnimation(String id) {
+      return (ReloadAnimation)this.reloadAnimations.get(id);
+   }
 
-                AmmoType ammo = new AmmoType(sec);
-                // Регистрируем по id секции (например "762mm"), а не по имени файла
-                ammoTypes.put(key, ammo);
+   public ShootAnimation getShootAnimation(String id) {
+      return (ShootAnimation)this.shootAnimations.get(id);
+   }
 
-                plugin.getLogger().info("Loaded ammo type: " + key);
-            }
-        }
-    }
+   public WalkAnimation getWalkAnimation(String id) {
+      return (WalkAnimation)this.walkAnimations.get(id);
+   }
 
-    public void logLoadedItems() {
-        plugin.getLogger().info(plugin.getLangManager().getMessage("loading.header")
-                .replace("%version%", plugin.getDescription().getVersion()));
-        plugin.getLogger().info("---------------------------------------------");
+   public JumpAnimation getJumpAnimation(String id) {
+      return (JumpAnimation)this.jumpAnimations.get(id);
+   }
 
-        plugin.getLogger().info(plugin.getLangManager().getMessage("loading.guns"));
-        if (weapons.isEmpty()) {
-            plugin.getLogger().info(plugin.getLangManager().getMessage("loading.no_guns"));
-        } else {
-            for (String id : weapons.keySet()) {
-                Weapon w = weapons.get(id);
-                // Доп.информация: CMD и zoom-CMD
-                String zoom = (w.getZoomCustomModelData() != null) ? String.valueOf(w.getZoomCustomModelData()) : "null";
-                plugin.getLogger().info("  - " + id + " (cmd: " + w.getCustomModelData() + ", zoom-cmd: " + zoom + ")");
-            }
-        }
+   public ZoomAnimation getZoomAnimation(String id) {
+      return (ZoomAnimation)this.zoomAnimations.get(id);
+   }
 
-        plugin.getLogger().info(plugin.getLangManager().getMessage("loading.ammo"));
-        if (ammoTypes.isEmpty()) {
-            plugin.getLogger().info(plugin.getLangManager().getMessage("loading.no_ammo"));
-        } else {
-            for (String id : ammoTypes.keySet()) {
-                plugin.getLogger().info("  - " + id);
-            }
-        }
+   public Map<String, Weapon> getWeapons() {
+      return this.weapons;
+   }
 
-        plugin.getLogger().info(plugin.getLangManager().getMessage("loading.reload"));
-        if (reloadAnimations.isEmpty()) {
-            plugin.getLogger().info(plugin.getLangManager().getMessage("loading.no_reload"));
-        } else {
-            for (String id : reloadAnimations.keySet()) {
-                plugin.getLogger().info("  - " + id);
-            }
-        }
+   public Map<String, AmmoType> getAmmoTypes() {
+      return this.ammoTypes;
+   }
 
-        plugin.getLogger().info("  [ ----- SHOOT ANIMATIONS ----- ]");
-        if (shootAnimations.isEmpty()) {
-            plugin.getLogger().info("  No shoot animations loaded");
-        } else {
-            for (String id : shootAnimations.keySet()) {
-                plugin.getLogger().info("  - " + id);
-            }
-        }
+   public Map<String, ReloadAnimation> getReloadAnimations() {
+      return this.reloadAnimations;
+   }
 
-        plugin.getLogger().info("  [ ----- WALK ANIMATIONS ----- ]");
-        if (walkAnimations.isEmpty()) {
-            plugin.getLogger().info("  No walk animations loaded");
-        } else {
-            for (String id : walkAnimations.keySet()) {
-                plugin.getLogger().info("  - " + id);
-            }
-        }
+   public Map<String, ShootAnimation> getShootAnimations() {
+      return this.shootAnimations;
+   }
 
-        plugin.getLogger().info("  [ ----- JUMP ANIMATIONS ----- ]");
-        if (jumpAnimations.isEmpty()) {
-            plugin.getLogger().info("  No jump animations loaded");
-        } else {
-            for (String id : jumpAnimations.keySet()) {
-                plugin.getLogger().info("  - " + id);
-            }
-        }
+   public Map<String, WalkAnimation> getWalkAnimations() {
+      return this.walkAnimations;
+   }
 
-        plugin.getLogger().info("  [ ----- ZOOM ANIMATIONS ----- ]");
-        if (zoomAnimations.isEmpty()) {
-            plugin.getLogger().info("  No zoom animations loaded");
-        } else {
-            for (String id : zoomAnimations.keySet()) {
-                plugin.getLogger().info("  - " + id);
-            }
-        }
-    }
+   public Map<String, JumpAnimation> getJumpAnimations() {
+      return this.jumpAnimations;
+   }
 
-    public Weapon getWeapon(String id) {
-        return weapons.get(id);
-    }
-
-    public AmmoType getAmmoType(String id) {
-        return ammoTypes.get(id);
-    }
-
-    public ReloadAnimation getReloadAnimation(String id) {
-        return reloadAnimations.get(id);
-    }
-
-    public ShootAnimation getShootAnimation(String id) {
-        return shootAnimations.get(id);
-    }
-
-    public WalkAnimation getWalkAnimation(String id) {
-        return walkAnimations.get(id);
-    }
-
-    public JumpAnimation getJumpAnimation(String id) {
-        return jumpAnimations.get(id);
-    }
-
-    public ZoomAnimation getZoomAnimation(String id) {
-        return zoomAnimations.get(id);
-    }
-
-    public Map<String, Weapon> getWeapons() {
-        return weapons;
-    }
-
-    public Map<String, AmmoType> getAmmoTypes() {
-        return ammoTypes;
-    }
-
-    public Map<String, ReloadAnimation> getReloadAnimations() {
-        return reloadAnimations;
-    }
-
-    public Map<String, ShootAnimation> getShootAnimations() {
-        return shootAnimations;
-    }
-
-    public Map<String, WalkAnimation> getWalkAnimations() {
-        return walkAnimations;
-    }
-
-    public Map<String, JumpAnimation> getJumpAnimations() {
-        return jumpAnimations;
-    }
-
-    public Map<String, ZoomAnimation> getZoomAnimations() {
-        return zoomAnimations;
-    }
+   public Map<String, ZoomAnimation> getZoomAnimations() {
+      return this.zoomAnimations;
+   }
 }

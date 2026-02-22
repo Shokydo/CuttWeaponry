@@ -1,9 +1,9 @@
 m16:
   name: "<#55FF55>M16"
   lore:
-    - "<#AAAAAA>Американская штурмовая винтовка"
-    - "<#55FF55>Урон: <#FFFFFF>9"
-    - "<#55FF55>Скорострельность: <#FFFFFF>800 выстр/мин"
+    - "<#AAAAAA>American assault rifle"
+    - "<#55FF55>Damage: <#FFFFFF>9"
+    - "<#55FF55>Fire Rate: <#FFFFFF>800 RPM"
   material: "WOODEN_SWORD"
   custom_model_data: 1101
   zoom_custom_model_data: 1102
@@ -15,30 +15,29 @@ m16:
     walk: m16_walk
     jump: m16_jump
 
-  reload:
-    reload-sound: "minecraft:item.crossbow.loading_start"
-    reload-duration: 35
-
+  # Weapon shooting parameters
   shoot:
     type: multi
     shoot-delay: 15
     multi-delay: 4
     multi-shots: 3
-
-  zoom:
+    
+    # Reload parameters
+    reload-delay: 35
+    reload-sound: "minecraft:item.crossbow.loading_start"
+    
+    # Zoom parameters
     zoom-effect: 2
     zoom-reload: false
     zoom-sound: "minecraft:item.spyglass.use"
-
-  range-config:
-    max-range: 120.0
-    debuff-ranges:
-      - range: 25.0
-        multiplier: 1.0
-      - range: 60.0
-        multiplier: 0.85
-      - range: 120.0
-        multiplier: 0.6
+    
+    # Charge parameters (not used for multi)
+    charge-size: 100
+    charge-per-tick: 1
+    charge-delay-to-decay: 20
+    charge-decay-per-tick: 1
+    charge-auto-shoot: false
+    charge-shoot-delay: 1
 
   ammo:
     max-ammo: 30

@@ -1,26 +1,45 @@
 ammo_762:
-  name: "<#FFFFFF>Патрон 7.62мм"
+  name: "<#FFFFFF>7.62mm Ammo"
   lore:
-    - "<#AAAAAA>Стандартный винтовочный патрон"
-    - "<#FF5555>Урон: <#FFFFFF>10"
-    - "<#55FF55>Дальность: <#FFFFFF>100 блоков"
+    - "<#AAAAAA>Standard rifle cartridge"
+    - "<#FF5555>Damage: <#FFFFFF>10"
+    - "<#55FF55>Range: <#FFFFFF>100 blocks"
   material: "ARROW"
   custom_model_data: 2001
   max-stack: 30
 
   shoot:
+    # Combat parameters
     damage: 10.0
     recoil: 0.28
     spread: 0.06
-    amount: 1
-    amount-fov: 6.0
+    
+    # Multi-shot parameters (for shotgun/fractional fire)
+    amount: 1          # Number of projectiles (1 = single bullet, >1 = shotgun spread)
+    amount-fov: 6.0    # Spread angle for multi-projectile
+    
+    # Zoom parameters
     zoom-recoil: 0.09
     zoom-spread: 0.01
+    
+    # Movement modifiers
     walk-recoil: 1.4
     walk-spread: 1.6
     sneak-recoil: 0.6
     sneak-spread: 0.5
+    
+    # Sound
     shoot-sound: "minecraft:entity.generic.explode"
+    
+    # Range configuration
+    max-range: 100.0
+    debuff-ranges:
+      - range: 20.0
+        multiplier: 1.0
+      - range: 50.0
+        multiplier: 0.8
+      - range: 100.0
+        multiplier: 0.5
 
   trace-particle:
     effect_1:

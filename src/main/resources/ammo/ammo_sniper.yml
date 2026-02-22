@@ -1,26 +1,45 @@
 ammo_sniper:
-  name: "<#5555FF>Патрон .338 Lapua"
+  name: "<#5555FF>.338 Lapua Magnum"
   lore:
-    - "<#AAAAAA>Снайперский патрон повышенной мощности"
-    - "<#FF5555>Урон: <#FFFFFF>100"
-    - "<#55FF55>Дальность: <#FFFFFF>300 блоков"
+    - "<#AAAAAA>High-powered sniper cartridge"
+    - "<#FF5555>Damage: <#FFFFFF>100"
+    - "<#55FF55>Range: <#FFFFFF>300 blocks"
   material: "ARROW"
   custom_model_data: 2301
   max-stack: 10
 
   shoot:
+    # Combat parameters
     damage: 100.0
     recoil: 1.0
     spread: 0.001
+    
+    # Multi-shot parameters
     amount: 1
     amount-fov: 3.0
+    
+    # Zoom parameters
     zoom-recoil: 0.3
     zoom-spread: 0.0005
+    
+    # Movement modifiers
     walk-recoil: 2.0
     walk-spread: 2.5
     sneak-recoil: 0.8
     sneak-spread: 0.3
+    
+    # Sound
     shoot-sound: "minecraft:entity.generic.explode"
+    
+    # Range configuration
+    max-range: 300.0
+    debuff-ranges:
+      - range: 50.0
+        multiplier: 1.0
+      - range: 150.0
+        multiplier: 0.9
+      - range: 300.0
+        multiplier: 0.7
 
   trace-particle:
     effect_1:

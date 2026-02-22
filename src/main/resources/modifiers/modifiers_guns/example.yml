@@ -1,0 +1,174 @@
+# =====================================================
+# GUN MODIFIER CONFIGURATIONS (Visual Presets)
+# =====================================================
+# This folder stores visual presets for each weapon
+# When the player's modifiers match a preset, the weapon
+# changes its model/name/lore to match the preset
+# Format: <gun_id>_<preset_name>.yml
+#
+# NEW: Off-hand support with off-hand-toggle option
+# - off-hand-toggle: false (default) - off-hand disabled
+# - off-hand-toggle: true - off-hand enabled with separate config
+#
+# NEW: zoom_custom_model_data - model when zooming
+
+# =====================================================
+# EXAMPLE: AK47 with Red Dot Sight
+# =====================================================
+ak47_red_dot:
+  parent: ak47
+  off-hand-toggle: false
+
+  # Main Hand
+  main-hand:
+    name: "AK-47 (Red Dot)"
+    lore:
+      - "AK-47 with Red Dot Sight"
+      - "Improved accuracy"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1001
+    zoom_custom_model_data: 1002  # Different model when zooming
+
+  # Off Hand (only if off-hand-toggle: true)
+  off-hand:
+    name: "AK-47 (Red Dot)"
+    lore:
+      - "AK-47 with Red Dot Sight"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1001
+    zoom_custom_model_data: 1002
+
+  # Required modifiers
+  modifiers:
+    scope: scope_red_dot
+    barrel: ""
+    magazine: ""
+    muzzle: ""
+    stock: ""
+
+  animations:
+    shoot: ""
+    reload: ""
+    zoom: ""
+    walk: ""
+    jump: ""
+
+# =====================================================
+# EXAMPLE: AK47 with Red Dot + Extended Mag
+# =====================================================
+ak47_red_dot_mag:
+  parent: ak47
+  off-hand-toggle: false
+  
+  # Main Hand
+  main-hand:
+    name: "AK-47 (Red Dot + Ext. Mag)"
+    lore:
+      - "AK-47 with Red Dot and Extended Magazine"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1002
+    zoom_custom_model_data: 1003
+
+  # Off Hand
+  off-hand:
+    name: "AK-47 (Red Dot + Ext. Mag)"
+    lore:
+      - "AK-47 with Red Dot and Extended Magazine"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1002
+    zoom_custom_model_data: 1003
+
+  # Both modifiers must be installed
+  modifiers:
+    scope: scope_red_dot
+    barrel: ""
+    magazine: magazine_extended
+    muzzle: ""
+    stock: ""
+
+  animations:
+    shoot: ""
+    reload: ""
+    zoom: ""
+    walk: ""
+    jump: ""
+
+# =====================================================
+# EXAMPLE: AK47 Base (no modifiers)
+# =====================================================
+ak47_base:
+  parent: ak47
+  off-hand-toggle: false
+  
+  # Main Hand
+  main-hand:
+    name: ""  # Empty = use original name
+    lore: []  # Empty = use original lore
+    material: ""
+    custom_model_data: 0
+    zoom_custom_model_data: null
+
+  # Off Hand
+  off-hand:
+    name: ""
+    lore: []
+    material: ""
+    custom_model_data: 0
+    zoom_custom_model_data: null
+
+  # All slots must be empty
+  modifiers:
+    scope: ""
+    barrel: ""
+    magazine: ""
+    muzzle: ""
+    stock: ""
+
+  animations:
+    shoot: ""
+    reload: ""
+    zoom: ""
+    walk: ""
+    jump: ""
+
+# =====================================================
+# EXAMPLE: Dual Pistols (Testing different materials)
+# =====================================================
+dual_pistols:
+  parent: pistol
+  off-hand-toggle: true  # Enable off-hand for dual wielding
+  
+  # Main Hand - Primary pistol
+  main-hand:
+    name: "Dual Pistol (Main)"
+    lore:
+      - "Dual wielding pistol"
+      - "Main hand"
+    material: "IRON_SWORD"
+    custom_model_data: 2001
+    zoom_custom_model_data: 2002
+
+  # Off Hand - Secondary pistol
+  off-hand:
+    name: "Dual Pistol (Off)"
+    lore:
+      - "Dual wielding pistol"
+      - "Off hand"
+    material: "GOLDEN_SWORD"
+    custom_model_data: 2003
+    zoom_custom_model_data: 2004
+
+  # Required modifiers
+  modifiers:
+    scope: ""
+    barrel: ""
+    magazine: dual_magazine
+    muzzle: ""
+    stock: ""
+
+  animations:
+    shoot: dual_pistols_shoot
+    reload: dual_pistols_reload
+    zoom: ""
+    walk: dual_pistols_walk
+    jump: dual_pistols_jump

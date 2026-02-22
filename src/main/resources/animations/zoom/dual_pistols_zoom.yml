@@ -1,0 +1,35 @@
+# Dual Pistols Zoom Animation
+dual_pistols_zoom:
+  off-hand-toggle: true
+  
+  # Main Hand - Zoom animation
+  main-hand:
+    frames:
+      frame_1:
+        material: IRON_SWORD
+        custom_model_data: 20010
+        duration: 5
+      frame_2:
+        material: IRON_SWORD
+        custom_model_data: 20020  # Zoom model
+        duration: 20
+      frame_3:
+        material: IRON_SWORD
+        custom_model_data: 20010
+        duration: 5
+  
+  # Off Hand - Zoom animation
+  off-hand:
+    frames:
+      frame_1:
+        material: GOLDEN_SWORD
+        custom_model_data: 20030
+        duration: 5
+      frame_2:
+        material: GOLDEN_SWORD
+        custom_model_data: 20040  # Zoom model
+        duration: 20
+      frame_3:
+        material: GOLDEN_SWORD
+        custom_model_data: 20030
+        duration: 5

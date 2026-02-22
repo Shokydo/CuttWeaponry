@@ -1,13 +1,13 @@
 #-------------------------------------------------#
-# █▀▀ █░█ ▀█▀ ▀█▀ █▀▀ █░█ █▄░█ █▀   ▄▄   ▄█░ █▀█ #
-# █▄▄ █▄█ ░█░ ░█░ █▄█ █▄█ █░▀█ ▄█   ░░   ░█▄ █▄█ #
+# █▀▀ █░█ ▀█▀ ▀█▀ █▀▀ █░█ █▄░█ █▀   ▄▄   ▄█░  █▀█ #
+# █▄▄ █▄█ ░█░ ░█░ █▄█ █▄█ █░▀█ ▄█   ░░   ░█ ▄ █▄█ #
 #-------------------------------------------------#
 
 # =====================================================
 # ЯЗЫК | LANGUAGE
 # =====================================================
 # Доступные | Available: ru_RU | en_US
-language: ru_RU
+language: en_US
 
 # =====================================================
 # УПРАВЛЕНИЕ | CONTROLS
@@ -20,17 +20,33 @@ shoot-key: right
 # ZOOM | ПРИЦЕЛ
 zoom-key: left
 
-# RELOAD | ПЕРЕЗАРЯДКА
+# RELOAD | RELOAD
 reload-key: swap
 
+# OPEN MODIFIERS | OPEN MODIFIERS MENU
+# Available values: LEFT_CLICK_INVENTORY, RIGHT_CLICK_INVENTORY, SNEAK, SNEAK_SWAP, SNEAK_LEFT, SNEAK_RIGHT, DROP, SNEAK_DROP, SWAP
+# RIGHT_CLICK_INVENTORY - open modifier menu when right-clicking weapon in inventory (SURVIVAL/ADVENTURE only)
+# LEFT_CLICK_INVENTORY - open modifier menu when left-clicking weapon in inventory (SURVIVAL/ADVENTURE only)
+# Command /cgun modifiers works in any game mode
+open-modifiers-key: RIGHT_CLICK_INVENTORY
+
 # =====================================================
-# ЗАПРЕТЫ | RESTRICTIONS
+# RESTRICTIONS
 # =====================================================
 # NO DROP GUN | ЗАПРЕТ ВЫБРАСЫВАНИЯ ОРУЖИЯ
 undropable: true
 
 # UNSWAP | ЗАПРЕТ ПЕРЕМЕЩЕНИЯ НА КЛАВИШУ СМЕНЫ РУК
 unswapable: true
+
+# =====================================================
+# MODIFIERS | МОДИФИКАТОРЫ
+# =====================================================
+# Enable/disable the entire modifier system
+# Включить/выключить всю систему модификаторов
+# If false: modifier menus won't open, modifiers won't apply
+# Если false: меню модификаторов не откроются, модификаторы не применяются
+modifiers-enabled: true
 
 # =====================================================
 # ПЛЕЙСХОЛДЕРЫ | PLACEHOLDERS
@@ -243,36 +259,31 @@ hit-particles:
 damage:
   # Включить систему урона | Enable damage system
   enabled: true
-  
+
   # Игнорировать броню цели | Ignore target armor
   # true = урон проходит сквозь броню | true = damage goes through armor
   bypass-armor: false
-  
+
   # Игнорировать защиты (WorldGuard, GriefPrevention и др.)
   # Ignore protections (WorldGuard, GriefPrevention, etc.)
   # ВНИМАНИЕ: Может не работать с некоторыми плагинами
   # WARNING: May not work with some plugins
   bypass-protection: false
-  
-  # Игнорировать урон в регионах | Ignore region damage flags
-  # true = урон проходит в регионах с флагом pvp deny
-  # true = damage goes through regions with pvp deny flag
-  bypass-region-damage: false
-  
+
   # Игнорировать неуязвимость (типа ender dragon, wither и т.д.)
   # Ignore invulnerability (like ender dragon, wither, etc.)
   ignore-invulnerability: false
-  
+
   # Минимальный урон | Minimum damage
   # Если урон меньше этого значения, он будет увеличен
   # If damage is less than this value, it will be increased
   min-damage: 0.5
-  
+
   # Максимальный урон | Maximum damage
   # Если урон больше этого значения, он будет уменьшен
   # If damage is greater than this value, it will be reduced
   max-damage: 1000.0
-  
+
   # Использовать "истинный" урон (как /kill)
   # Use "true" damage (like /kill)
   # ВНИМАНИЕ: Игнорирует ВСЕ защиты, может убить с одного выстрела

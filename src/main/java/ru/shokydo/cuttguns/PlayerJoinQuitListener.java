@@ -6,19 +6,19 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 public class PlayerJoinQuitListener implements Listener {
-    private final PlayerDataManager manager;
+   private final PlayerDataManager manager;
 
-    public PlayerJoinQuitListener(PlayerDataManager manager) {
-        this.manager = manager;
-    }
+   public PlayerJoinQuitListener(PlayerDataManager manager) {
+      this.manager = manager;
+   }
 
-    @EventHandler
-    public void onJoin(PlayerJoinEvent e) {
-        manager.getPlayerData(e.getPlayer().getUniqueId());
-    }
+   @EventHandler
+   public void onJoin(PlayerJoinEvent e) {
+      this.manager.getPlayerData(e.getPlayer().getUniqueId());
+   }
 
-    @EventHandler
-    public void onQuit(PlayerQuitEvent e) {
-        manager.getPlayerData(e.getPlayer().getUniqueId());
-    }
+   @EventHandler
+   public void onQuit(PlayerQuitEvent e) {
+      this.manager.getPlayerData(e.getPlayer().getUniqueId());
+   }
 }

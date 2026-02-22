@@ -1,0 +1,372 @@
+# =====================================================
+# MODIFIERS - ПОЛНЫЙ СПИСОК ПОДДЕРЖИВАЕМЫХ ХАРАКТЕРИСТИК
+# =====================================================
+#
+# Типы модификаторов:
+#   - add       : Базовое значение + number
+#   - multiplier: Базовое значение × number
+#   - set       : Установить значение (для boolean и string)
+#
+# Характеристики для патронов (ammo):
+#   - recoil               : Отдача
+#   - spread               : Разброс
+#   - zoom-recoil          : Отдача в зуме
+#   - zoom-spread          : Разброс в зуме
+#   - walk-recoil          : Множитель отдачи при движении
+#   - walk-spread          : Множитель разброса при движении
+#   - sneak-recoil         : Множитель отдачи при приседании
+#   - sneak-spread         : Множитель разброса при приседании
+#   - damage               : Урон
+#   - max-range            : Максимальная дальность
+#   - max-ammo             : Размер магазина
+#   - amount               : Количество пуль за выстрел (дробь)
+#   - amount-fov           : Угол разброса для дроби
+#   - shoot-sound          : Звук выстрела (type: set, value: "звук")
+#   - zoom-effect          : Эффект зума (число)
+#   - zoom-reload          : Перезарядка в зуме (type: set, number: 1/0)
+#   - zoom-sound           : Звук зума (type: set, value: "звук")
+#   - shoot-delay          : Задержка между выстрелами
+#   - multi-delay          : Задержка между выстрелами в мульти-режиме
+#   - multi-shots          : Количество выстрелов в мульти-режиме
+#   - charge-size          : Размер заряда
+#   - charge-per-tick      : Зарядка за тик
+#   - charge-delay-to-decay: Задержка до спада заряда
+#   - charge-decay-per-tick: Спад заряда за тик
+#   - charge-auto-shoot    : Автовыстрел при полном заряде (type: set, number: 1/0)
+#   - charge-shoot-delay   : Задержка автовыстрела заряда
+#   - reload-delay         : Задержка перезарядки
+#   - reload-sound         : Звук перезарядки (type: set, value: "звук")
+#
+# Формат модификатора:
+#   modifier_X:
+#     type: add/multiplier/set
+#     line: характеристика
+#     number: числовое значение (для add/multiplier)
+#     value: строковое значение (для set со звуками)
+#
+# =====================================================
+
+# =====================================================
+# EXAMPLE: AK47 MODIFIERS
+# =====================================================
+
+# Red Dot Sight for AK47
+ak47_red_dot:
+  modifier-class: scope
+  name: "&cRed Dot Sight"
+  lore:
+    - "&7Increases accuracy"
+    - "&7Reduces recoil"
+  material: RED_DYE
+  custom_model_data: 100
+
+  guns-allow:
+    - ak47
+
+  modifiers:
+    modifier_1:
+      type: add
+      line: spread
+      number: -0.02
+
+    modifier_2:
+      type: multiplier
+      line: recoil
+      number: 0.85
+
+# Extended Magazine for AK47
+ak47_extended_mag:
+  modifier-class: magazine
+  name: "&aExtended Magazine"
+  lore:
+    - "&7+15 rounds to magazine"
+  material: HOPPER
+  custom_model_data: 301
+
+  guns-allow:
+    - ak47
+
+  modifiers:
+    modifier_1:
+      type: add
+      line: max-ammo
+      number: 15
+
+# Compensator for AK47
+ak47_compensator:
+  modifier-class: muzzle
+  name: "&7Compensator"
+  lore:
+    - "&7Reduces vertical recoil"
+  material: END_ROD
+  custom_model_data: 201
+
+  guns-allow:
+    - ak47
+
+  modifiers:
+    modifier_1:
+      type: multiplier
+      line: recoil
+      number: 0.75
+
+# Long Barrel for AK47
+ak47_long_barrel:
+  modifier-class: barrel
+  name: "&7Long Barrel"
+  lore:
+    - "&7Increases effective range"
+    - "&7Slightly increases recoil"
+  material: END_ROD
+  custom_model_data: 202
+
+  guns-allow:
+    - ak47
+
+  modifiers:
+    modifier_1:
+      type: add
+      line: spread
+      number: 1
+
+    modifier_2:
+      type: multiplier
+      line: recoil
+      number: 20
+
+# =====================================================
+# EXAMPLE: UNIVERSAL MODIFIERS (work on all weapons)
+# =====================================================
+
+# Universal Red Dot
+scope_red_dot:
+  modifier-class: scope
+  name: "&cRed Dot"
+  lore:
+    - "&7Increases accuracy"
+    - "&7Reduces recoil"
+  material: RED_DYE
+  custom_model_data: 100
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: add
+      line: spread
+      number: -0.01
+
+    modifier_2:
+      type: multiplier
+      line: recoil
+      number: 0.9
+
+# Universal Silencer
+silencer:
+  modifier-class: muzzle
+  name: "&8Silencer"
+  lore:
+    - "&7Reduces sound range"
+    - "&7Slightly reduces damage"
+  material: GRAY_DYE
+  custom_model_data: 500
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: set
+      line: shoot-sound
+      value: "minecraft:block.wool.hit"
+
+    modifier_2:
+      type: multiplier
+      line: damage
+      number: 0.85
+
+# High Power Scope
+scope_high_power:
+  modifier-class: scope
+  name: "&9High Power Scope"
+  lore:
+    - "&7Increases zoom effect"
+    - "&7Reduces movement speed"
+  material: ENDER_PEARL
+  custom_model_data: 150
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: add
+      line: zoom-effect
+      number: 5
+
+    modifier_2:
+      type: multiplier
+      line: max-range
+      number: 1.5
+
+# Extended Charge Battery
+battery_extended:
+  modifier-class: battery
+  name: "&eExtended Charge Battery"
+  lore:
+    - "&7Increases charge capacity"
+    - "&7Faster charge rate"
+  material: BLAZE_ROD
+  custom_model_data: 600
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: add
+      line: charge-size
+      number: 50
+
+    modifier_2:
+      type: add
+      line: charge-per-tick
+      number: 2
+
+# Rapid Fire Module
+module_rapid_fire:
+  modifier-class: module
+  name: "&6Rapid Fire Module"
+  lore:
+    - "&7Increases fire rate"
+    - "&7Slightly increases spread"
+  material: FIRE_CHARGE
+  custom_model_data: 700
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: multiplier
+      line: shoot-delay
+      number: 0.5
+
+    modifier_2:
+      type: add
+      line: spread
+      number: 0.02
+
+# Stability Grip
+grip_stability:
+  modifier-class: grip
+  name: "&3Stability Grip"
+  lore:
+    - "&7Reduces movement penalties"
+    - "&7Better accuracy while moving"
+  material: SLIME_BALL
+  custom_model_data: 800
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: multiplier
+      line: walk-spread
+      number: 0.5
+
+    modifier_2:
+      type: multiplier
+      line: sneak-spread
+      number: 0.7
+
+# =====================================================
+# EXAMPLE: SPECIAL MODIFIERS
+# =====================================================
+
+# Dragon's Breath (special ammo modifier)
+dragons_breath:
+  modifier-class: special
+  name: "&c&lDragon's Breath"
+  lore:
+    - "&7Massive damage"
+    - "&7Huge recoil"
+    - "&7Very short range"
+  material: BLAZE_POWDER
+  custom_model_data: 999
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: multiplier
+      line: damage
+      number: 3.0
+
+    modifier_2:
+      type: multiplier
+      line: recoil
+      number: 5.0
+
+    modifier_3:
+      type: multiplier
+      line: max-range
+      number: 0.3
+
+    modifier_4:
+      type: add
+      line: spread
+      number: 0.5
+
+# Quick Reload Module
+module_quick_reload:
+  modifier-class: module
+  name: "&aQuick Reload Module"
+  lore:
+    - "&7Faster reload speed"
+    - "&7Quieter reload"
+  material: CLOCK
+  custom_model_data: 850
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: multiplier
+      line: reload-delay
+      number: 0.7
+
+    modifier_2:
+      type: set
+      line: reload-sound
+      value: "minecraft:block.wool.place"
+
+# Shotgun Slug
+shotgun_slug:
+  modifier-class: special
+  name: "&fShotgun Slug"
+  lore:
+    - "&7Single powerful projectile"
+    - "&7No spread"
+    - "&7Long range"
+  material: IRON_NUGGET
+  custom_model_data: 950
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: set
+      line: amount
+      number: 1
+
+    modifier_2:
+      type: multiplier
+      line: amount-fov
+      number: 0.0
+
+    modifier_3:
+      type: multiplier
+      line: damage
+      number: 2.0
+
+    modifier_4:
+      type: multiplier
+      line: max-range
+      number: 1.5

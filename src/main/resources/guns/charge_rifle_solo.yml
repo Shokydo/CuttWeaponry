@@ -1,10 +1,10 @@
 charge_rifle_solo:
   name: "<#FF55FF>Charge Rifle (Solo)"
   lore:
-    - "<#AAAAAA>Энергетическая винтовка с одиночным выстрелом"
-    - "<#FF55FF>Урон: <#FFFFFF>50 (заряженный)"
-    - "<#FF55FF>Зажмите ПКМ для зарядки"
-    - "<#FF55FF>Полный заряд: выстрел или авто-огонь"
+    - "<#AAAAAA>Energy rifle with single shot"
+    - "<#FF55FF>Damage: <#FFFFFF>50 (charged)"
+    - "<#FF55FF>Hold RMB to charge"
+    - "<#FF55FF>Full charge: fire or auto-fire"
   material: "WOODEN_SWORD"
   custom_model_data: 1401
   zoom_custom_model_data: 1402
@@ -16,46 +16,67 @@ charge_rifle_solo:
     walk: charge_walk
     jump: charge_jump
 
-  reload:
-    reload-sound: "minecraft:block.respawn_anchor.charge"
-    reload-duration: 80
-
+  # Weapon shooting parameters
   shoot:
     type: charge-solo
-    shoot-delay: 5        # Задержка между выстрелами (как в AUTO)
-    charge-delay: 30      # КД после отпускания кнопки (в тиках)
-    charge-size: 50       # Требуемый заряд
-    charge-per-tick: 3    # Быстрая зарядка
-    charge-delay-to-decay: 10  # Задержка перед сбросом заряда
-    charge-decay-per-tick: 3   # Спад заряда за тик
-    auto-shoot: false     # true = автовыстрел при полном заряде, false = ждать отпускания кнопки
-    charge-effect:
-      effect_1:
-        min-charge: 0
-        max-charge: 50
-        particle: REDSTONE
-        color: FF00FF
-        size: 0.5
-        duration: 5
-        amount: 50
-        long: 3
-        offset: 0,0,0
-        on-center: true
-
-  zoom:
+    charge-delay: 30
+    charge-size: 30
+    charge-per-tick: 3
+    charge-delay-to-decay: 10
+    charge-decay-per-tick: 3
+    auto-shoot: false
+    
+    # Reload parameters
+    reload-delay: 80
+    reload-sound: "minecraft:block.respawn_anchor.charge"
+    
+    # Zoom parameters
     zoom-effect: 3
     zoom-reload: true
     zoom-sound: "minecraft:block.respawn_anchor.charge"
-
-  range-config:
-    max-range: 200.0
-    debuff-ranges:
-      - range: 30.0
-        multiplier: 1.0
-      - range: 100.0
-        multiplier: 0.9
-      - range: 200.0
-        multiplier: 0.75
+    
+    # Multi-shot parameters (not used for charge-solo)
+    multi-delay: 0
+    multi-shots: 1
+    
+    # shoot-delay (not used for charge-solo)
+    shoot-delay: 10
+    charge-shoot-delay: 5
+    
+    charge-effect:
+      effect_1:
+        min-charge: 0
+        max-charge: 10
+        particle: end_rod
+        color: 55FFFF
+        size: 0
+        duration: 5
+        amount: 5
+        long: 3
+        offset: 0,0,0
+        on-center: true
+      effect_2:
+        min-charge: 10
+        max-charge: 20
+        particle: flame
+        color: 55FFFF
+        size: 0
+        long: 3
+        duration: 5
+        amount: 5
+        offset: 0,0,0
+        on-center: true
+      effect_3:
+        min-charge: 20
+        max-charge: 30
+        particle: ash
+        color: 55FFFF
+        size: 0
+        long: 3
+        duration: 5
+        amount: 5
+        offset: 0,0,0
+        on-center: true
 
   ammo:
     max-ammo: 10

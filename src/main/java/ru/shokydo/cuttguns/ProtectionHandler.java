@@ -1,123 +1,175 @@
 package ru.shokydo.cuttguns;
 
+import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.event.player.*;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class ProtectionHandler implements Listener {
-    private final CuttGuns plugin;
-    private boolean undropable;
-    private boolean unswapable;
+   private final CuttGuns plugin;
+   private boolean undropable;
+   private boolean unswapable;
+   private boolean disableDefaultAttack;
 
-    public ProtectionHandler(CuttGuns plugin) {
-        this.plugin = plugin;
-        reloadConfig();
-    }
+   public ProtectionHandler(CuttGuns plugin) {
+      this.plugin = plugin;
+      this.reloadConfig();
+   }
 
-    public void reloadConfig() {
-        this.undropable = plugin.getConfig().getBoolean("undropable", true);
-        this.unswapable = plugin.getConfig().getBoolean("unswapable", true);
-    }
+   public void reloadConfig() {
+      this.undropable = this.plugin.getConfig().getBoolean("undropable", true);
+      this.unswapable = this.plugin.getConfig().getBoolean("unswapable", true);
+      this.disableDefaultAttack = this.plugin.getConfig().getBoolean("disable-default-attack-on-gun", true);
+   }
 
-    @EventHandler
-    public void onDrop(PlayerDropItemEvent e) {
-        if (!undropable) return;
-        if (isWeapon(e.getItemDrop().getItemStack())) {
+   @EventHandler
+   public void onDrop(PlayerDropItemEvent e) {
+      if (this.undropable) {
+         if (this.isWeapon(e.getItemDrop().getItemStack())) {
             e.setCancelled(true);
-            e.getPlayer().playSound(e.getPlayer().getLocation(), "minecraft:block.note_block.bass", org.bukkit.SoundCategory.PLAYERS, 0.3f, 0.5f);
-        }
-    }
+            e.getPlayer().playSound(e.getPlayer().getLocation(), "minecraft:block.note_block.bass", SoundCategory.PLAYERS, 0.3F, 0.5F);
+         }
 
-    @EventHandler
-    public void onSwapHands(PlayerSwapHandItemsEvent e) {
-        if (!unswapable) return;
-        if (isWeapon(e.getMainHandItem()) || isWeapon(e.getOffHandItem())) {
+      }
+   }
+
+   @EventHandler
+   public void onSwapHands(PlayerSwapHandItemsEvent e) {
+      if (this.unswapable) {
+         if (this.isWeapon(e.getMainHandItem()) || this.isWeapon(e.getOffHandItem())) {
             e.setCancelled(true);
-            e.getPlayer().playSound(e.getPlayer().getLocation(), "minecraft:block.note_block.bass", org.bukkit.SoundCategory.PLAYERS, 0.3f, 0.5f);
-        }
-    }
+            e.getPlayer().playSound(e.getPlayer().getLocation(), "minecraft:block.note_block.bass", SoundCategory.PLAYERS, 0.3F, 0.5F);
+         }
 
-    @EventHandler
-    public void onSlotChange(PlayerItemHeldEvent e) {
-        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
-        if (pwd.isZoomed()) {
-            new ZoomHandler(plugin).forceCloseZoom(e.getPlayer());
-        }
-        if (!unswapable) return;
-        if (pwd.isReloading()) {
-            Weapon weapon = plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
+      }
+   }
+
+   @EventHandler
+   public void onSlotChange(PlayerItemHeldEvent e) {
+      PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
+      if (pwd.isZoomed()) {
+         (new ZoomHandler(this.plugin)).forceCloseZoom(e.getPlayer());
+      }
+
+      if (this.unswapable) {
+         if (pwd.isReloading()) {
+            Weapon weapon = this.plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
             if (weapon != null) {
-                e.setCancelled(true);
-                e.getPlayer().playSound(e.getPlayer().getLocation(), "minecraft:block.note_block.bass", org.bukkit.SoundCategory.PLAYERS, 0.3f, 0.5f);
+               e.setCancelled(true);
+               e.getPlayer().playSound(e.getPlayer().getLocation(), "minecraft:block.note_block.bass", SoundCategory.PLAYERS, 0.3F, 0.5F);
             }
-        }
-    }
+         }
 
-    @EventHandler
-    public void onInventoryClick(InventoryClickEvent e) {
-        if (!(e.getWhoClicked() instanceof Player)) return;
-        Player p = (Player) e.getWhoClicked();
-        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(p.getUniqueId());
+      }
+   }
 
-        if (pwd.isZoomed() && (e.getInventory().getType() == InventoryType.PLAYER || e.getInventory().getType() == InventoryType.CRAFTING)) {
-            if (org.bukkit.Bukkit.isPrimaryThread()) {
-                new ZoomHandler(plugin).forceCloseZoom(p);
+   @EventHandler
+   public void onInventoryClick(InventoryClickEvent e) {
+      if (e.getWhoClicked() instanceof Player) {
+         Player p = (Player)e.getWhoClicked();
+         PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(p.getUniqueId());
+         if (pwd.isZoomed() && (e.getInventory().getType() == InventoryType.PLAYER || e.getInventory().getType() == InventoryType.CRAFTING)) {
+            if (Bukkit.isPrimaryThread()) {
+               (new ZoomHandler(this.plugin)).forceCloseZoom(p);
             } else {
-                org.bukkit.Bukkit.getScheduler().runTask(plugin, () ->
-                        new ZoomHandler(plugin).forceCloseZoom(p)
-                );
+               Bukkit.getScheduler().runTask(this.plugin, () -> {
+                  (new ZoomHandler(this.plugin)).forceCloseZoom(p);
+               });
             }
-        }
+         }
 
-        if (!undropable && !unswapable) return;
-        if (pwd.isReloading() || pwd.isZoomed()) {
-            if ((e.getCursor() != null && isWeapon(e.getCursor())) || (e.getCurrentItem() != null && isWeapon(e.getCurrentItem()))) {
-                e.setCancelled(true);
-                p.playSound(p.getLocation(), "minecraft:block.note_block.bass", org.bukkit.SoundCategory.PLAYERS, 0.3f, 0.5f);
+         if (e.getSlot() == 45) {
+            ItemStack item = e.getCurrentItem();
+            String weaponId = this.detectWeaponId(item);
+            if ("dual_pistol".equals(weaponId)) {
+               e.setCancelled(true);
+               p.sendMessage("§c§lDual Pistol: §7Нельзя взять второй пистолет из левой руки!");
+               this.plugin.debug("Dual Pistol: Blocked taking pistol from off-hand");
+               return;
             }
-        }
-    }
+         }
 
-    @EventHandler
-    public void onDeath(PlayerDeathEvent e) {
-        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(e.getEntity().getUniqueId());
-        if (pwd.isZoomed()) {
-            new ZoomHandler(plugin).forceCloseZoom(e.getEntity());
-        }
-    }
+         if (this.undropable || this.unswapable) {
+            if ((pwd.isReloading() || pwd.isZoomed()) && (e.getCursor() != null && this.isWeapon(e.getCursor()) || e.getCurrentItem() != null && this.isWeapon(e.getCurrentItem()))) {
+               e.setCancelled(true);
+               p.playSound(p.getLocation(), "minecraft:block.note_block.bass", SoundCategory.PLAYERS, 0.3F, 0.5F);
+            }
 
-    @EventHandler
-    public void onRespawn(PlayerRespawnEvent e) {
-        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
-        if (pwd.isZoomed()) {
-            new ZoomHandler(plugin).forceCloseZoom(e.getPlayer());
-        }
-    }
+         }
+      }
+   }
 
-    @EventHandler
-    public void onQuit(PlayerQuitEvent e) {
-        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
-        if (pwd.isZoomed()) {
-            new ZoomHandler(plugin).forceCloseZoom(e.getPlayer());
-        }
-    }
+   @EventHandler
+   public void onDeath(PlayerDeathEvent e) {
+      PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(e.getEntity().getUniqueId());
+      if (pwd.isZoomed()) {
+         (new ZoomHandler(this.plugin)).forceCloseZoom(e.getEntity());
+      }
 
-    private boolean isWeapon(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) return false;
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null) return false;
-        NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
-        if (!meta.getPersistentDataContainer().has(key, PersistentDataType.STRING)) return false;
-        String gid = meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
-        return plugin.getWeaponManager().getWeapon(gid) != null;
-    }
+   }
+
+   @EventHandler
+   public void onRespawn(PlayerRespawnEvent e) {
+      PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
+      if (pwd.isZoomed()) {
+         (new ZoomHandler(this.plugin)).forceCloseZoom(e.getPlayer());
+      }
+
+   }
+
+   @EventHandler
+   public void onQuit(PlayerQuitEvent e) {
+      PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
+      if (pwd.isZoomed()) {
+         (new ZoomHandler(this.plugin)).forceCloseZoom(e.getPlayer());
+      }
+
+   }
+
+   private String detectWeaponId(ItemStack item) {
+      if (item != null && item.hasItemMeta()) {
+         ItemMeta meta = item.getItemMeta();
+         if (meta == null) {
+            return null;
+         } else {
+            NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
+            return !meta.getPersistentDataContainer().has(key, PersistentDataType.STRING) ? null : (String)meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+         }
+      } else {
+         return null;
+      }
+   }
+
+   private boolean isWeapon(ItemStack item) {
+      if (item != null && item.hasItemMeta()) {
+         ItemMeta meta = item.getItemMeta();
+         if (meta == null) {
+            return false;
+         } else {
+            NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttGuns.class), "gun_id");
+            if (!meta.getPersistentDataContainer().has(key, PersistentDataType.STRING)) {
+               return false;
+            } else {
+               String gid = (String)meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+               return this.plugin.getWeaponManager().getWeapon(gid) != null;
+            }
+         }
+      } else {
+         return false;
+      }
+   }
 }

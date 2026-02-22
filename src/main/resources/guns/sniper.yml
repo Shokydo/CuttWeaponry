@@ -1,9 +1,9 @@
 sniper:
   name: "<#5555FF>AWP"
   lore:
-    - "<#AAAAAA>Снайперская винтовка"
-    - "<#5555FF>Урон: <#FFFFFF>100"
-    - "<#5555FF>Один выстрел - один труп"
+    - "<#AAAAAA>Sniper rifle"
+    - "<#5555FF>Damage: <#FFFFFF>100"
+    - "<#5555FF>One shot, one kill"
   material: "WOODEN_SWORD"
   custom_model_data: 1301
   zoom_custom_model_data: 1302
@@ -15,28 +15,31 @@ sniper:
     walk: sniper_walk
     jump: sniper_jump
 
-  reload:
-    reload-sound: "minecraft:item.crossbow.loading_start"
-    reload-duration: 50
-
+  # Weapon shooting parameters
   shoot:
     type: solo
     shoot-delay: 60
 
-  zoom:
+    # Reload parameters
+    reload-delay: 50
+    reload-sound: "minecraft:item.crossbow.loading_start"
+
+    # Zoom parameters
     zoom-effect: 4
     zoom-reload: true
     zoom-sound: "minecraft:item.spyglass.use"
 
-  range-config:
-    max-range: 300.0
-    debuff-ranges:
-      - range: 50.0
-        multiplier: 1.0
-      - range: 150.0
-        multiplier: 0.95
-      - range: 300.0
-        multiplier: 0.85
+    # Multi-shot parameters (not used for solo)
+    multi-delay: 0
+    multi-shots: 1
+
+    # Charge parameters (not used for solo)
+    charge-size: 100
+    charge-per-tick: 1
+    charge-delay-to-decay: 20
+    charge-decay-per-tick: 1
+    charge-auto-shoot: false
+    charge-shoot-delay: 1
 
   ammo:
     max-ammo: 5

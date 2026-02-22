@@ -1,26 +1,45 @@
 ammo_charge:
-  name: "<#FF55FF>Энергоячейка"
+  name: "<#FF55FF>Energy Cell"
   lore:
-    - "<#AAAAAA>Энергетический накопитель"
-    - "<#FF5555>Урон: <#FFFFFF>50 (заряженный)"
-    - "<#55FF55>Ёмкость: <#FFFFFF>10 зарядов"
+    - "<#AAAAAA>Energy storage device"
+    - "<#FF5555>Damage: <#FFFFFF>50 (charged)"
+    - "<#55FF55>Capacity: <#FFFFFF>10 charges"
   material: "ARROW"
   custom_model_data: 2401
   max-stack: 10
 
   shoot:
+    # Combat parameters
     damage: 50.0
     recoil: 0.3
     spread: 0.02
+    
+    # Multi-shot parameters
     amount: 1
     amount-fov: 4.0
+    
+    # Zoom parameters
     zoom-recoil: 0.1
     zoom-spread: 0.01
+    
+    # Movement modifiers
     walk-recoil: 1.2
     walk-spread: 1.4
     sneak-recoil: 0.5
     sneak-spread: 0.4
+    
+    # Sound
     shoot-sound: "minecraft:block.respawn_anchor.charge"
+    
+    # Range configuration
+    max-range: 150.0
+    debuff-ranges:
+      - range: 30.0
+        multiplier: 1.0
+      - range: 75.0
+        multiplier: 0.8
+      - range: 150.0
+        multiplier: 0.5
 
   trace-particle:
     effect_1:

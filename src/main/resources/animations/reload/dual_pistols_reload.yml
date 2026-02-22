@@ -1,0 +1,36 @@
+# Dual Pistols Reload Animation
+# Changes material during reload
+dual_pistols_reload:
+  off-hand-toggle: true
+  
+  # Main Hand - Reload animation
+  main-hand:
+    frames:
+      frame_1:
+        material: IRON_SWORD
+        custom_model_data: 20010
+        duration: 5
+      frame_2:
+        material: STONE_SWORD  # Different material during reload
+        custom_model_data: 20011
+        duration: 5
+      frame_3:
+        material: IRON_SWORD  # Back to original
+        custom_model_data: 20010
+        duration: 5
+  
+  # Off Hand - Reload animation
+  off-hand:
+    frames:
+      frame_1:
+        material: GOLDEN_SWORD
+        custom_model_data: 20030
+        duration: 5
+      frame_2:
+        material: GOLDEN_SWORD
+        custom_model_data: 20031
+        duration: 5
+      frame_3:
+        material: GOLDEN_SWORD
+        custom_model_data: 20030
+        duration: 5

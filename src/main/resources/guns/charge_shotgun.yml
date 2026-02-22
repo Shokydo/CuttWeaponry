@@ -1,10 +1,10 @@
 charge_shotgun:
   name: "<#FFFF55>Charge Shotgun"
   lore:
-    - "<#AAAAAA>Зарядный дробовик"
-    - "<#FFFF55>Урон: <#FFFFFF>8 x 8 (заряженный)"
-    - "<#FFFF55>Зажмите ПКМ для зарядки"
-    - "<#FFFF55>Полный заряд: выстрел 8 дробинками"
+    - "<#AAAAAA>Charge-powered shotgun"
+    - "<#FFFF55>Damage: <#FFFFFF>8 x 8 (charged)"
+    - "<#FFFF55>Hold RMB to charge"
+    - "<#FFFF55>Full charge: 8-pellet shot"
   material: "WOODEN_SWORD"
   custom_model_data: 1421
   zoom_custom_model_data: 1422
@@ -16,21 +16,30 @@ charge_shotgun:
     walk: charge_walk
     jump: charge_jump
 
-  reload:
-    reload-sound: "minecraft:block.respawn_anchor.charge"
-    reload-duration: 60
-
+  # Weapon shooting parameters
   shoot:
     type: charge-multi
-    shoot-delay: 30        # Задержка между выстрелами
-    charge-delay: 50       # КД после отпускания кнопки (в тиках)
-    charge-size: 80        # Требуемый заряд
-    charge-per-tick: 2     # Скорость зарядки
-    charge-delay-to-decay: 15  # Задержка перед сбросом заряда
-    charge-decay-per-tick: 2   # Спад заряда за тик
-    auto-shoot: false      # true = автовыстрел при полном заряде, false = ждать клика
-    multi-shots: 8         # Количество дробинок
-    multi-delay: 2         # Задержка между дробинками (в тиках)
+    shoot-delay: 30
+    charge-delay: 50
+    charge-size: 30
+    charge-per-tick: 2
+    charge-delay-to-decay: 15
+    charge-decay-per-tick: 2
+    auto-shoot: false
+    multi-shots: 8
+    multi-delay: 2
+    
+    # Reload parameters
+    reload-delay: 60
+    reload-sound: "minecraft:block.respawn_anchor.charge"
+    
+    # Zoom parameters
+    zoom-effect: 1
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+    
+    charge-shoot-delay: 5
+    
     charge-effect:
       effect_1:
         min-charge: 0
@@ -65,21 +74,6 @@ charge_shotgun:
         amount: 5
         offset: 0,0,0
         on-center: true
-
-  zoom:
-    zoom-effect: 1
-    zoom-reload: false
-    zoom-sound: "minecraft:item.spyglass.use"
-
-  range-config:
-    max-range: 30.0
-    debuff-ranges:
-      - range: 10.0
-        multiplier: 1.0
-      - range: 20.0
-        multiplier: 0.6
-      - range: 30.0
-        multiplier: 0.3
 
   ammo:
     max-ammo: 5

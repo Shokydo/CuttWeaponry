@@ -1,0 +1,73 @@
+# =====================================================
+# CHARGE RIFLE AUTO MODIFIER MENU
+# =====================================================
+
+menu:
+  name: "&#55FFFFCharge Rifle<shift:2>: %cgun_current_name%"
+  size: 27
+  
+  menu_slots:
+    slot_0:
+      type: info
+      name: "&#FFFFFFInformation"
+      lore:
+        - "&#7Weapon: %cgun_current_name%"
+        - "&#7Modifiers: %cgun_modifier_count%/4"
+      material: PAPER
+      custom_model_data: 0
+    
+    # Only 4 modifier slots for charge rifle
+    slot_10:
+      type: modifier
+      modifier-class: scope
+      name: "&#55FFFFScope Slot"
+      lore:
+        - "&#7Drag & drop a scope modifier"
+      material: GRAY_STAINED_GLASS_PANE
+      custom_model_data: 0
+    
+    slot_11:
+      type: modifier
+      modifier-class: barrel
+      name: "&#55FFFFBarrel Slot"
+      lore:
+        - "&#7Drag & drop a barrel modifier"
+      material: GRAY_STAINED_GLASS_PANE
+      custom_model_data: 0
+    
+    slot_12:
+      type: modifier
+      modifier-class: battery
+      name: "&#55FFFFBattery Slot"
+      lore:
+        - "&#7Drag & drop a battery modifier"
+      material: GRAY_STAINED_GLASS_PANE
+      custom_model_data: 0
+    
+    slot_13:
+      type: modifier
+      modifier-class: cooling
+      name: "&#55FFFFCooling Slot"
+      lore:
+        - "&#7Drag & drop a cooling modifier"
+      material: GRAY_STAINED_GLASS_PANE
+      custom_model_data: 0
+
+    # Filler slots
+    slot_9:
+      type: filler
+      material: BLACK_STAINED_GLASS_PANE
+      custom_model_data: 0
+      name: " "
+
+    slot_17:
+      type: filler
+      material: BLACK_STAINED_GLASS_PANE
+      custom_model_data: 0
+      name: " "
+
+    slot_26:
+      type: filler
+      material: BLACK_STAINED_GLASS_PANE
+      custom_model_data: 0
+      name: " "

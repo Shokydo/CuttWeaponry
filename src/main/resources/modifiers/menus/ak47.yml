@@ -1,0 +1,96 @@
+# =====================================================
+# AK47 MODIFIER MENU
+# =====================================================
+
+menu:
+  # Menu title (supports placeholders and color codes)
+  # %cgun_current_name% - current weapon name
+  # %cgun_modifier_count% - number of installed modifiers
+  # & = color code, <#FFFFFF> = HEX color
+  # <shift:+number> - text shift (adds spaces)
+  name: "&8AK-47<shift:2> Modifications: %cgun_current_name%"
+  
+  # Menu size (from 9 to 54, must be multiple of 9)
+  size: 27
+  
+  # Menu slots configuration
+  menu_slots:
+    # Information slot
+    slot_0:
+      type: info
+      name: "&6Information"
+      lore:
+        - "&7Weapon: %cgun_current_name%"
+        - "&7Modifiers: %cgun_modifier_count%/5"
+      material: PAPER
+      custom_model_data: 0
+    
+    # Modifier slots
+    slot_10:
+      type: modifier
+      modifier-class: scope
+      name: "&aScope Slot"
+      lore:
+        - "&7Drag & drop a scope modifier"
+        - "&7here to install"
+      material: GRAY_STAINED_GLASS_PANE
+      custom_model_data: 0
+    
+    slot_11:
+      type: modifier
+      modifier-class: barrel
+      name: "&aBarrel Slot"
+      lore:
+        - "&7Drag & drop a barrel modifier"
+        - "&7here to install"
+      material: GRAY_STAINED_GLASS_PANE
+      custom_model_data: 0
+    
+    slot_12:
+      type: modifier
+      modifier-class: magazine
+      name: "&aMagazine Slot"
+      lore:
+        - "&7Drag & drop a magazine modifier"
+        - "&7here to install"
+      material: GRAY_STAINED_GLASS_PANE
+      custom_model_data: 0
+    
+    slot_13:
+      type: modifier
+      modifier-class: muzzle
+      name: "&aMuzzle Slot"
+      lore:
+        - "&7Drag & drop a muzzle modifier"
+        - "&7here to install"
+      material: GRAY_STAINED_GLASS_PANE
+      custom_model_data: 0
+    
+    slot_14:
+      type: modifier
+      modifier-class: stock
+      name: "&aStock Slot"
+      lore:
+        - "&7Drag & drop a stock modifier"
+        - "&7here to install"
+      material: GRAY_STAINED_GLASS_PANE
+      custom_model_data: 0
+    
+    # Filler slots
+    slot_9:
+      type: filler
+      material: BLACK_STAINED_GLASS_PANE
+      custom_model_data: 0
+      name: " "
+    
+    slot_17:
+      type: filler
+      material: BLACK_STAINED_GLASS_PANE
+      custom_model_data: 0
+      name: " "
+    
+    slot_26:
+      type: filler
+      material: BLACK_STAINED_GLASS_PANE
+      custom_model_data: 0
+      name: " "
