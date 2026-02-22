@@ -30,6 +30,12 @@ reload-key: swap
 # Command /cgun modifiers works in any game mode
 open-modifiers-key: RIGHT_CLICK_INVENTORY
 
+# AMMO SWAP | СМЕНА ТИПА ПАТРОНОВ
+# Available values: LEFT, SNEAK_LEFT, RIGHT, SNEAK_RIGHT, SWAP, SNEAK_SWAP, DROP, SNEAK_DROP, COMMAND_ONLY
+# COMMAND_ONLY - ammo swap only via /cgun ammoswap command
+# LEFT/RIGHT/etc - open ammo menu when pressing the key while holding weapon
+ammo-swap-key: COMMAND_ONLY
+
 # =====================================================
 # RESTRICTIONS
 # =====================================================
@@ -47,6 +53,13 @@ unswapable: true
 # If false: modifier menus won't open, modifiers won't apply
 # Если false: меню модификаторов не откроются, модификаторы не применяются
 modifiers-enabled: true
+
+# MORE AMMO | НЕСКОЛЬКО ТИПОВ ПАТРОНОВ
+# Enable/disable multiple ammo types per weapon
+# Включить/выключить возможность использования нескольких типов патронов для оружия
+# If true: weapons can have multiple ammo types configured in ammo config
+# Если true: оружие может иметь несколько типов патронов в конфиге
+more-ammo: false
 
 # =====================================================
 # ПЛЕЙСХОЛДЕРЫ | PLACEHOLDERS

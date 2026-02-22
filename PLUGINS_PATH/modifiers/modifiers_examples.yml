@@ -1,0 +1,191 @@
+# =====================================================
+# MODIFIERS
+# =====================================================
+# Modifier files can be in this folder
+# or in subfolders for better organization
+
+# =====================================================
+# EXAMPLE: AK47 MODIFIERS
+# =====================================================
+
+# Red Dot Sight for AK47
+ak47_red_dot:
+  modifier-class: scope
+  name: "&cRed Dot Sight"
+  lore:
+    - "&7Increases accuracy"
+    - "&7Reduces recoil"
+  material: RED_DYE
+  custom_model_data: 100
+  
+  # Which weapons can use this modifier (empty = all weapons)
+  guns-allow:
+    - ak47
+  
+  # Stat modifications
+  modifiers:
+    modifier_1:
+      type: add
+      on: gun
+      line: spread
+      number: -0.02
+    
+    modifier_2:
+      type: multiplier
+      on: gun
+      line: recoil
+      number: 0.85
+
+# Extended Magazine for AK47
+ak47_extended_mag:
+  modifier-class: magazine
+  name: "&aExtended Magazine"
+  lore:
+    - "&7+15 rounds to magazine"
+  material: HOPPER
+  custom_model_data: 301
+  
+  guns-allow:
+    - ak47
+  
+  modifiers:
+    modifier_1:
+      type: add
+      on: ammo
+      line: max-ammo
+      number: 15
+
+# Compensator for AK47
+ak47_compensator:
+  modifier-class: muzzle
+  name: "&7Compensator"
+  lore:
+    - "&7Reduces vertical recoil"
+    - "&7Slightly increases horizontal recoil"
+  material: END_ROD
+  custom_model_data: 201
+  
+  guns-allow:
+    - ak47
+  
+  modifiers:
+    modifier_1:
+      type: multiplier
+      on: gun
+      line: recoil
+      number: 0.75
+
+# Wooden Stock for AK47
+ak47_wooden_stock:
+  modifier-class: stock
+  name: "&6Wooden Stock"
+  lore:
+    - "&7Classic AK47 stock"
+    - "&7No stat changes"
+  material: OAK_PLANKS
+  custom_model_data: 401
+  
+  guns-allow:
+    - ak47
+  
+  modifiers: []
+
+# Tactical Stock for AK47
+ak47_tactical_stock:
+  modifier-class: stock
+  name: "&aTactical Stock"
+  lore:
+    - "&7Improves weapon handling"
+    - "&7Faster aim"
+  material: IRON_INGOT
+  custom_model_data: 402
+  
+  guns-allow:
+    - ak47
+  
+  modifiers:
+    modifier_1:
+      type: multiplier
+      on: gun
+      line: spread
+      number: 0.9
+
+# Long Barrel for AK47
+ak47_long_barrel:
+  modifier-class: barrel
+  name: "&7Long Barrel"
+  lore:
+    - "&7Increases effective range"
+    - "&7Slightly increases recoil"
+  material: END_ROD
+  custom_model_data: 202
+  
+  guns-allow:
+    - ak47
+  
+  modifiers:
+    modifier_1:
+      type: add
+      on: gun
+      line: max-range
+      number: 15.0
+    
+    modifier_2:
+      type: multiplier
+      on: gun
+      line: recoil
+      number: 1.1
+
+# =====================================================
+# EXAMPLE: UNIVERSAL MODIFIERS (work on all weapons)
+# =====================================================
+
+# Universal Red Dot
+scope_red_dot:
+  modifier-class: scope
+  name: "&cRed Dot"
+  lore:
+    - "&7Increases accuracy"
+    - "&7Reduces recoil"
+  material: RED_DYE
+  custom_model_data: 100
+  
+  guns-allow: []  # empty = all weapons
+  
+  modifiers:
+    modifier_1:
+      type: add
+      on: gun
+      line: spread
+      number: -0.01
+    
+    modifier_2:
+      type: multiplier
+      on: gun
+      line: recoil
+      number: 0.9
+
+# Universal Silencer
+silencer:
+  modifier-class: silencer
+  name: "&8Silencer"
+  lore:
+    - "&7Reduces gunshot sound"
+    - "&7Reduces damage"
+  material: COAL
+  custom_model_data: 400
+  
+  guns-allow: []
+  
+  modifiers:
+    modifier_1:
+      type: multiplier
+      on: gun
+      line: damage
+      number: 0.9
+    
+    modifier_2:
+      type: add
+      on: gun
+      line: spread
+      number: -0.005

@@ -42,6 +42,8 @@ public class CgunCommand implements CommandExecutor, TabCompleter {
             return this.handleLangCommand(sender, args);
          } else if (subCommand.equals("modifiers")) {
             return this.handleModifiersCommand(sender, args);
+         } else if (subCommand.equals("ammoswap")) {
+            return this.handleAmmoSwapCommand(sender, args);
          } else if (!subCommand.equals("help") && !subCommand.equals("?")) {
             sender.sendMessage(this.plugin.getLangManager().getMessage("commands.error.unknown"));
             return true;
@@ -332,6 +334,44 @@ public class CgunCommand implements CommandExecutor, TabCompleter {
                      return true;
                   } else {
                      ModifierMenu menu = new ModifierMenu(this.plugin, player, gunId, weaponItem);
+                     menu.open();
+                     return true;
+                  }
+               }
+            } else {
+               sender.sendMessage("§cYou must hold a valid weapon!");
+               return true;
+            }
+         } else {
+            sender.sendMessage("§cYou must hold a weapon in your main hand!");
+            return true;
+         }
+      }
+   }
+
+   private boolean handleAmmoSwapCommand(CommandSender sender, String[] args) {
+      if (!(sender instanceof Player player)) {
+         sender.sendMessage("§cOnly players can use this command!");
+         return true;
+      } else {
+         ItemStack weaponItem = player.getInventory().getItemInMainHand();
+         if (weaponItem != null && weaponItem.hasItemMeta()) {
+            NamespacedKey key = new NamespacedKey(this.plugin, "gun_id");
+            String gunId = (String)weaponItem.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+            if (gunId != null && !gunId.isEmpty()) {
+               if (!this.plugin.getConfig().getBoolean("more-ammo", false)) {
+                  sender.sendMessage("§cAmmo swap is disabled!");
+                  return true;
+               } else {
+                  Weapon weapon = this.plugin.getWeaponManager().getWeapon(gunId);
+                  if (weapon == null) {
+                     sender.sendMessage("§cWeapon not found: " + gunId);
+                     return true;
+                  } else if (weapon.getAmmoConfig().getAmmoTypes().size() <= 1) {
+                     sender.sendMessage("§cThis weapon only supports one ammo type!");
+                     return true;
+                  } else {
+                     AmmoSwapMenu menu = new AmmoSwapMenu(this.plugin, player, gunId);
                      menu.open();
                      return true;
                   }

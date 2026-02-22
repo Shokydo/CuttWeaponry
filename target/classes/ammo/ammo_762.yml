@@ -1,28 +1,73 @@
 ammo_762:
-  name: "<#FFAA00>7.62x39mm"
+  name: "<#FFFFFF>7.62mm Ammo"
   lore:
-    - "<#AAAAAA>Стандартные боеприпасы"
-    - "<#FFAA00>Урон: <#FFFFFF>10"
-    - "<#FFAA00>Отдача: <#FFFFFF>0.25"
-  material: "PAPER"
+    - "<#AAAAAA>Standard rifle cartridge"
+    - "<#FF5555>Damage: <#FFFFFF>10"
+    - "<#55FF55>Range: <#FFFFFF>100 blocks"
+  material: "ARROW"
   custom_model_data: 2001
-  max-stack: 64
+  max-stack: 30
 
   shoot:
-    type: bullet
-    damage: 10
-    recoil: 0.25
-    spread: 0.05
-    zoom-recoil: 0.08
+    # Combat parameters
+    damage: 10.0
+    recoil: 0.28
+    spread: 0.06
+    
+    # Multi-shot parameters (for shotgun/fractional fire)
+    amount: 1          # Number of projectiles (1 = single bullet, >1 = shotgun spread)
+    amount-fov: 6.0    # Spread angle for multi-projectile
+    
+    # Zoom parameters
+    zoom-recoil: 0.09
     zoom-spread: 0.01
+    
+    # Movement modifiers
+    walk-recoil: 1.4
+    walk-spread: 1.6
+    sneak-recoil: 0.6
+    sneak-spread: 0.5
+    
+    # Sound
+    shoot-sound: "minecraft:entity.generic.explode"
+    
+    # Range configuration
+    max-range: 100.0
+    debuff-ranges:
+      - range: 20.0
+        multiplier: 1.0
+      - range: 50.0
+        multiplier: 0.8
+      - range: 100.0
+        multiplier: 0.5
 
   trace-particle:
     effect_1:
-      particle: "end_rod"
-      color: "FF5555"
-      size: 0.5
-      duration: 1
-      amount: 50
-      speed: 0.5
+      particle: "smoke"
+      color: "8B8B8B"
+      size: 0.3
+      duration: 0
+      amount: 30
+      speed: 0.8
       offset: "0,0,0"
+      delay: 0
+
+    effect_2:
+      particle: "dust"
+      color: "CC6600"
+      size: 0.8
+      duration: 0
+      amount: 16
+      speed: 1.2
+      offset: "0,0.05,0"
+      delay: 0
+
+    effect_3:
+      particle: "flame"
+      color: "FFA500"
+      size: 0.4
+      duration: 0
+      amount: 8
+      speed: 1.8
+      offset: "0,0.15,0"
       delay: 0

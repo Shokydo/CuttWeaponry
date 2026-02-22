@@ -1,0 +1,233 @@
+package ru.shokydo.cuttguns;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class AmmoSwapMenu implements InventoryHolder {
+    private final CuttGuns plugin;
+    private final Player player;
+    private final String weaponId;
+    private Inventory inventory;
+    private AmmoMenuConfig menuConfig;
+
+    public AmmoSwapMenu(CuttGuns plugin, Player player, String weaponId) {
+        this.plugin = plugin;
+        this.player = player;
+        this.weaponId = weaponId;
+        this.menuConfig = plugin.getAmmoMenuConfig(weaponId);
+    }
+
+    public void open() {
+        if (menuConfig == null) {
+            player.sendMessage("§cNo ammo menu configured for this weapon!");
+            plugin.debug("No ammo menu config found for weapon: " + weaponId);
+            return;
+        }
+
+        inventory = Bukkit.createInventory(this, menuConfig.getSize(), menuConfig.getTitle());
+        fillInventory();
+        player.openInventory(inventory);
+    }
+
+    private void fillInventory() {
+        // Fill with filler items first
+        for (int i = 0; i < inventory.getSize(); i++) {
+            if (menuConfig.getFillerItem(i) != null) {
+                inventory.setItem(i, menuConfig.getFillerItem(i));
+            }
+        }
+
+        // Place ammo items
+        for (AmmoSlotConfig slotConfig : menuConfig.getAmmoSlots()) {
+            ItemStack item = createAmmoItem(slotConfig);
+            if (item != null) {
+                inventory.setItem(slotConfig.getSlot(), item);
+            }
+        }
+    }
+
+    private ItemStack createAmmoItem(AmmoSlotConfig slotConfig) {
+        AmmoType ammo = plugin.getWeaponManager().getAmmoType(slotConfig.getAmmoId());
+        if (ammo == null) {
+            plugin.debug("Ammo type not found: " + slotConfig.getAmmoId());
+            return null;
+        }
+
+        ItemStack item = ammo.toItemStack();
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            // Set custom name and lore from config
+            if (!slotConfig.getName().isEmpty()) {
+                meta.setDisplayName(slotConfig.getName());
+            }
+            if (!slotConfig.getLore().isEmpty()) {
+                meta.setLore(slotConfig.getLore());
+            }
+
+            // Store ammo ID in PersistentDataContainer
+            NamespacedKey key = new NamespacedKey(plugin, "ammo_id");
+            meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, slotConfig.getAmmoId());
+
+            item.setItemMeta(meta);
+        }
+
+        return item;
+    }
+
+    public void handleClick(InventoryClickEvent e) {
+        e.setCancelled(true);
+        ItemStack clicked = e.getCurrentItem();
+        if (clicked == null || !clicked.hasItemMeta()) return;
+
+        ItemMeta meta = clicked.getItemMeta();
+        NamespacedKey key = new NamespacedKey(plugin, "ammo_id");
+        String ammoId = meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        if (ammoId == null) return;
+
+        // Validate ammo type for this weapon
+        Weapon weapon = plugin.getWeaponManager().getWeapon(weaponId);
+        if (weapon == null || !weapon.isAmmoTypeValid(ammoId)) {
+            player.sendMessage("§cThis ammo is not compatible with your weapon!");
+            return;
+        }
+
+        // Set selected ammo for this weapon
+        plugin.getPlayerDataManager().setSelectedAmmoType(player, weaponId, ammoId);
+        player.sendMessage("§aSelected ammo type: " + ammoId);
+        player.closeInventory();
+    }
+
+    @Override
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    public static class AmmoMenuConfig {
+        private final int size;
+        private final String title;
+        private final Map<Integer, ItemStack> fillerItems = new HashMap<>();
+        private final List<AmmoSlotConfig> ammoSlots = new ArrayList<>();
+
+        public AmmoMenuConfig(int size, String title) {
+            this.size = size;
+            this.title = title;
+        }
+
+        public int getSize() {
+            return size;
+        }
+
+        public String getTitle() {
+            return title;
+        }
+
+        public void setFillerItem(int slot, ItemStack item) {
+            fillerItems.put(slot, item);
+        }
+
+        public ItemStack getFillerItem(int slot) {
+            return fillerItems.get(slot);
+        }
+
+        public void addAmmoSlot(AmmoSlotConfig config) {
+            ammoSlots.add(config);
+        }
+
+        public List<AmmoSlotConfig> getAmmoSlots() {
+            return ammoSlots;
+        }
+    }
+
+    public static class AmmoSlotConfig {
+        private final int slot;
+        private final String ammoId;
+        private final String name;
+        private final List<String> lore;
+
+        public AmmoSlotConfig(int slot, String ammoId, String name, List<String> lore) {
+            this.slot = slot;
+            this.ammoId = ammoId;
+            this.name = name;
+            this.lore = lore;
+        }
+
+        public int getSlot() {
+            return slot;
+        }
+
+        public String getAmmoId() {
+            return ammoId;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public List<String> getLore() {
+            return lore;
+        }
+    }
+
+    public static class SlotConfig {
+        private final String type; // "filler" or "ammo"
+        private final int slot;
+        private final String ammoId;
+        private final String name;
+        private final List<String> lore;
+        private final Material material;
+        private final int customModelData;
+
+        public SlotConfig(String type, int slot, String ammoId, String name, List<String> lore, Material material, int customModelData) {
+            this.type = type;
+            this.slot = slot;
+            this.ammoId = ammoId;
+            this.name = name;
+            this.lore = lore;
+            this.material = material;
+            this.customModelData = customModelData;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public int getSlot() {
+            return slot;
+        }
+
+        public String getAmmoId() {
+            return ammoId;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public List<String> getLore() {
+            return lore;
+        }
+
+        public Material getMaterial() {
+            return material;
+        }
+
+        public int getCustomModelData() {
+            return customModelData;
+        }
+    }
+}

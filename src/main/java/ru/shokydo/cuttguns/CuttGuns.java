@@ -29,6 +29,7 @@ public class CuttGuns extends JavaPlugin {
    private DamageConfig damageConfig;
    private String emptyPlaceholder;
    private boolean debugMode;
+   private AmmoMenuManager ammoMenuManager;
 
    public CuttGuns() {
    }
@@ -43,6 +44,8 @@ public class CuttGuns extends JavaPlugin {
       this.weaponManager = new WeaponManager(this);
       this.weaponManager.loadWeapons();
       this.modifierManager = new ModifierManager(this);
+      this.ammoMenuManager = new AmmoMenuManager(this);
+      this.ammoMenuManager.loadMenus();
       this.shootHandler = new ShootHandler(this);
       this.movementListener = new MovementListener(this);
       this.crossbowAnimationHandler = new CrossbowAnimationHandler(this);
@@ -52,6 +55,7 @@ public class CuttGuns extends JavaPlugin {
       this.getServer().getPluginManager().registerEvents(this.protectionHandler, this);
       this.getServer().getPluginManager().registerEvents(new WeaponUpdateHandler(this), this);
       this.getServer().getPluginManager().registerEvents(new ModifierMenuListener(this), this);
+      this.getServer().getPluginManager().registerEvents(new AmmoSwapMenuListener(this), this);
       new KeyBindManager(this);
       this.getCommand("cgun").setExecutor(new CgunCommand(this));
       this.registerPlaceholders();
@@ -342,5 +346,13 @@ public class CuttGuns extends JavaPlugin {
 
    public ModifierManager getModifierManager() {
       return this.modifierManager;
+   }
+
+   public AmmoMenuManager getAmmoMenuManager() {
+      return this.ammoMenuManager;
+   }
+
+   public AmmoSwapMenu.AmmoMenuConfig getAmmoMenuConfig(String gunId) {
+      return this.ammoMenuManager != null ? this.ammoMenuManager.getMenuConfig(gunId) : null;
    }
 }

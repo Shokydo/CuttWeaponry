@@ -17,6 +17,7 @@ public class PlayerDataManager {
    private final CuttGuns plugin;
    private final Map<String, Integer> weaponAmmoMap = new HashMap();
    private final Map<UUID, String> playerCurrentWeaponUuid = new HashMap();
+   private final Map<UUID, Map<String, String>> playerSelectedAmmoTypes = new HashMap();
 
    public PlayerDataManager(CuttGuns plugin) {
       this.plugin = plugin;
@@ -316,5 +317,28 @@ public class PlayerDataManager {
 
    private String stripHexTags(String input) {
       return input == null ? "" : input.replaceAll("<#([A-Fa-f0-9]{6})>", "");
+   }
+
+   public void setSelectedAmmoType(Player player, String weaponId, String ammoId) {
+      UUID uuid = player.getUniqueId();
+      playerSelectedAmmoTypes.computeIfAbsent(uuid, k -> new HashMap()).put(weaponId, ammoId);
+      plugin.debug("Set selected ammo type " + ammoId + " for weapon " + weaponId + " (player: " + player.getName() + ")");
+   }
+
+   public String getSelectedAmmoType(Player player, String weaponId) {
+      UUID uuid = player.getUniqueId();
+      Map<String, String> weaponAmmoMap = playerSelectedAmmoTypes.get(uuid);
+      if (weaponAmmoMap == null) {
+         return null;
+      }
+      return weaponAmmoMap.get(weaponId);
+   }
+
+   public void clearSelectedAmmoType(Player player, String weaponId) {
+      UUID uuid = player.getUniqueId();
+      Map<String, String> weaponAmmoMap = playerSelectedAmmoTypes.get(uuid);
+      if (weaponAmmoMap != null) {
+         weaponAmmoMap.remove(weaponId);
+      }
    }
 }

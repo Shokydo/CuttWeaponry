@@ -1,0 +1,102 @@
+# Ammo Swap Menu Configuration for AK47
+# This menu allows players to select different ammo types for their weapon
+# Menu is opened via /cgun ammoswap command or by pressing the configured ammo-swap-key
+
+# Menu size (must be multiple of 9: 9, 18, 27, 36, 45, 54)
+size: 27
+
+# Menu title (shown at the top)
+title: "Select Ammo Type"
+
+# Filler items (optional decorative items)
+filler:
+  filler_1:
+    slot: 0
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+    custom_model_data: 0
+  filler_2:
+    slot: 1
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+    custom_model_data: 0
+  filler_3:
+    slot: 2
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+    custom_model_data: 0
+  filler_4:
+    slot: 3
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+    custom_model_data: 0
+  filler_5:
+    slot: 4
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+    custom_model_data: 0
+  filler_6:
+    slot: 5
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+    custom_model_data: 0
+  filler_7:
+    slot: 6
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+    custom_model_data: 0
+  filler_8:
+    slot: 7
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+    custom_model_data: 0
+  filler_9:
+    slot: 8
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+    custom_model_data: 0
+
+# Ammo slots - define which ammo types can be selected
+ammo-slots:
+  # Standard ammo
+  standard:
+    slot: 10
+    ammo: "ammo_762"
+    name: "&f7.62x39mm Standard"
+    lore:
+      - "&7Standard rifle ammunition"
+      - "&aDamage: 10"
+      - "&aRange: 100 blocks"
+  
+  # Armor-piercing ammo
+  armor_piercing:
+    slot: 12
+    ammo: "ammo_762_ap"
+    name: "&f7.62x39mm AP"
+    lore:
+      - "&7Armor-piercing ammunition"
+      - "&aDamage: 12"
+      - "&aRange: 120 blocks"
+      - "&cIgnores armor"
+  
+  # Tracer ammo
+  tracer:
+    slot: 14
+    ammo: "ammo_762_tracer"
+    name: "&f7.62x39mm Tracer"
+    lore:
+      - "&7Tracer ammunition"
+      - "&aDamage: 9"
+      - "&aRange: 100 blocks"
+      - "&eVisible trajectory"
+  
+  # Incendiary ammo
+  incendiary:
+    slot: 16
+    ammo: "ammo_762_incendiary"
+    name: "&f7.62x39mm Incendiary"
+    lore:
+      - "&7Incendiary ammunition"
+      - "&aDamage: 8"
+      - "&aRange: 90 blocks"
+      - "&cSets targets on fire"
