@@ -184,6 +184,7 @@ public class CgunCommand implements CommandExecutor, TabCompleter {
       sender.sendMessage(this.plugin.getLangManager().getMessage("commands.help.give_ammo"));
       sender.sendMessage("§6/cgun give modifier §7<class> <modifier_id> <player> §8- §7Give modifier to player");
       sender.sendMessage("§6/cgun modifiers §8- §7Open modifier menu for weapon in hand");
+      sender.sendMessage("§6/cgun ammoswap §8- §7Open ammo selection menu for weapon in hand");
       sender.sendMessage(this.plugin.getLangManager().getMessage("commands.help.reload"));
       sender.sendMessage(this.plugin.getLangManager().getMessage("commands.help.lang"));
       sender.sendMessage(this.plugin.getLangManager().getMessage("commands.help.help"));
@@ -196,6 +197,7 @@ public class CgunCommand implements CommandExecutor, TabCompleter {
          completions.add("reload");
          completions.add("lang");
          completions.add("modifiers");
+         completions.add("ammoswap");
          completions.add("help");
          return this.filter(completions, args[0]);
       } else if (args.length == 2 && "give".equalsIgnoreCase(args[0])) {

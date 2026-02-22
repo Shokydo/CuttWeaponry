@@ -34,7 +34,7 @@ open-modifiers-key: RIGHT_CLICK_INVENTORY
 # Available values: LEFT, SNEAK_LEFT, RIGHT, SNEAK_RIGHT, SWAP, SNEAK_SWAP, DROP, SNEAK_DROP, COMMAND_ONLY
 # COMMAND_ONLY - ammo swap only via /cgun ammoswap command
 # LEFT/RIGHT/etc - open ammo menu when pressing the key while holding weapon
-ammo-swap-key: COMMAND_ONLY
+ammo-swap-key: SNEAK_SWAP
 
 # =====================================================
 # RESTRICTIONS
