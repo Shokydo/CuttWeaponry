@@ -14,7 +14,6 @@ charge_shotgun:
     reload: charge_reload
     zoom: charge_zoom
     walk: charge_walk
-    jump: charge_jump
 
   # Weapon shooting parameters
   shoot:

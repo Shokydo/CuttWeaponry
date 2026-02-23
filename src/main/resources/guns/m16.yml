@@ -13,7 +13,6 @@ m16:
     reload: m16_reload
     zoom: m16_zoom
     walk: m16_walk
-    jump: m16_jump
 
   # Weapon shooting parameters
   shoot:

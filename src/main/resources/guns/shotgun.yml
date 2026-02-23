@@ -13,7 +13,6 @@ shotgun:
     reload: shotgun_reload
     zoom: shotgun_zoom
     walk: shotgun_walk
-    jump: shotgun_jump
 
   # Weapon shooting parameters
   shoot:

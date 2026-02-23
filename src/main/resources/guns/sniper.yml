@@ -13,7 +13,6 @@ sniper:
     reload: sniper_reload
     zoom: sniper_zoom
     walk: sniper_walk
-    jump: sniper_jump
 
   # Weapon shooting parameters
   shoot:

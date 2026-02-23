@@ -28,7 +28,6 @@ dual_pistol:
     reload: dual_pistols_reload
     zoom: dual_pistols_zoom
     walk: dual_pistols_walk
-    jump: dual_pistols_jump
 
   # Weapon shooting parameters
   shoot:
