@@ -162,14 +162,17 @@ public class ModifierMenuListener implements Listener {
                this.plugin.debug("handlePickupItem: modifierId=" + modifierId);
                String modifierClass = slotConfig.getModifierClass();
                if (modifierClass != null && !modifierClass.isEmpty()) {
+                  // Remove modifier from NBT immediately
                   menu.setInstalledModifier(modifierClass, (String)null);
                   this.applyVisualPreset(player, menu.getGunId());
                   this.plugin.debug("handlePickupItem: removed modifier from NBT");
+                  
+                  // Wait for Minecraft to process the pickup, then reopen menu
                   Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
                      this.plugin.debug("handlePickupItem: reopening menu now");
                      menu.open();
-                  }, 1L);
-                  this.plugin.debug("handlePickupItem: done, reopening menu");
+                  }, 3L);
+                  this.plugin.debug("handlePickupItem: done, reopening menu in 3 ticks");
                } else {
                   this.plugin.debug("handlePickupItem: no modifier class for slot");
                }
