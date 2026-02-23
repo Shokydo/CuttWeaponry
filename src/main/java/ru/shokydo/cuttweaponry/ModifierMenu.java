@@ -48,14 +48,7 @@ public class ModifierMenu implements InventoryHolder {
       String title = this.parsePlaceholders(menuConfig.getName(), this.gunId);
       this.inventory = Bukkit.createInventory(this, menuConfig.getSize(), title);
       this.fillSlots(menuConfig);
-      
-      // Clear cursor before opening menu to prevent phantom item
-      ItemStack cursor = this.player.getItemOnCursor();
-      if (cursor != null && !cursor.getType().isAir()) {
-         this.player.setItemOnCursor(null);
-         this.plugin.debug("open: cleared cursor before opening menu");
-      }
-      
+
       Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
          this.player.openInventory(this.inventory);
       }, 1L);
