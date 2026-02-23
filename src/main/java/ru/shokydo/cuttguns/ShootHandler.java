@@ -283,7 +283,7 @@ public class ShootHandler {
    private void fireChargedShot(Player player, Weapon weapon, PlayerWeaponData pwd) {
       this.plugin.debug("Firing charged shot");
       Weapon.ShootConfig shootConfig = weapon.getShootConfig();
-      AmmoType ammo = this.getSelectedAmmo(pwd, weapon);
+      AmmoType ammo = this.getSelectedAmmo(player, pwd, weapon);
       if (ammo == null) {
          this.plugin.debug("No ammo selected");
       } else {
@@ -403,7 +403,7 @@ public class ShootHandler {
       if (pwd.isReloading()) {
          this.plugin.debug("Cannot fire fraction shot while reloading");
       } else {
-         AmmoType ammo = this.getSelectedAmmo(pwd, weapon);
+         AmmoType ammo = this.getSelectedAmmo(player, pwd, weapon);
          if (ammo == null) {
             this.plugin.debug("No ammo selected for fraction shot");
          } else if (!this.hasAmmo(player)) {
@@ -483,7 +483,7 @@ public class ShootHandler {
                this.plugin.debug("No ammo to fire multi shot");
             } else {
                this.plugin.debug("Handling multi shoot (" + shotsToFire + " shots)");
-               AmmoType ammo = this.getSelectedAmmo(pwd, weapon);
+               AmmoType ammo = this.getSelectedAmmo(player, pwd, weapon);
                if (ammo == null) {
                   this.plugin.debug("No ammo selected for multi shoot");
                } else {
@@ -539,7 +539,7 @@ public class ShootHandler {
             this.plugin.debug("Too soon to shoot after release");
          } else {
             this.lastClickRelease.put(uuid, currentTick);
-            AmmoType ammo = this.getSelectedAmmo(pwd, weapon);
+            AmmoType ammo = this.getSelectedAmmo(player, pwd, weapon);
             if (ammo == null) {
                this.plugin.debug("No ammo selected for single shoot");
             } else if (!this.hasAmmo(player)) {
@@ -1098,8 +1098,22 @@ public class ShootHandler {
       player.playSound(player.getLocation(), sound, SoundCategory.PLAYERS, 1.0F, 1.0F);
    }
 
-   private AmmoType getSelectedAmmo(PlayerWeaponData pwd, Weapon weapon) {
-      this.plugin.debug("Getting selected ammo");
+   private AmmoType getSelectedAmmo(Player player, PlayerWeaponData pwd, Weapon weapon) {
+      this.plugin.debug("Getting selected ammo for weapon: " + weapon.getId());
+      
+      // Try to get player's selected ammo type first
+      String selectedAmmoId = this.plugin.getPlayerDataManager().getSelectedAmmoType(player, weapon.getId());
+      this.plugin.debug("Player selected ammo: " + selectedAmmoId);
+      
+      if (selectedAmmoId != null && weapon.isAmmoTypeValid(selectedAmmoId)) {
+         AmmoType selectedAmmo = this.plugin.getWeaponManager().getAmmoType(selectedAmmoId);
+         if (selectedAmmo != null) {
+            this.plugin.debug("Using selected ammo: " + selectedAmmoId);
+            return selectedAmmo;
+         }
+      }
+      
+      // Fallback to first available ammo type
       Iterator var3 = weapon.getAmmoConfig().getAmmoTypes().iterator();
 
       AmmoType ammo;
@@ -1112,7 +1126,7 @@ public class ShootHandler {
          ammo = this.plugin.getWeaponManager().getAmmoType(ammoType);
       } while(ammo == null);
 
-      this.plugin.debug("Found ammo type: " + ammo.getId());
+      this.plugin.debug("Using default ammo: " + ammo.getId());
       return ammo;
    }
 
