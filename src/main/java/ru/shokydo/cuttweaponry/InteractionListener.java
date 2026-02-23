@@ -26,14 +26,17 @@ public class InteractionListener implements Listener {
          GameMode gameMode = player.getGameMode();
          if (gameMode != GameMode.CREATIVE && gameMode != GameMode.SPECTATOR) {
             String openModifiersKey = this.plugin.getConfig().getString("open-modifiers-key", "RIGHT_CLICK_INVENTORY");
-            boolean isInventoryClick = false;
-            if ("LEFT_CLICK_INVENTORY".equalsIgnoreCase(openModifiersKey) && e.isLeftClick()) {
-               isInventoryClick = true;
-            } else if ("RIGHT_CLICK_INVENTORY".equalsIgnoreCase(openModifiersKey) && e.isRightClick()) {
-               isInventoryClick = true;
+            boolean isLeftClick = e.getClick().name().contains("LEFT");
+            boolean isRightClick = e.getClick().name().contains("RIGHT");
+            
+            boolean shouldOpen = false;
+            if ("LEFT_CLICK_INVENTORY".equalsIgnoreCase(openModifiersKey) && isLeftClick) {
+               shouldOpen = true;
+            } else if ("RIGHT_CLICK_INVENTORY".equalsIgnoreCase(openModifiersKey) && isRightClick) {
+               shouldOpen = true;
             }
 
-            if (isInventoryClick) {
+            if (shouldOpen) {
                // Check only the item in the clicked slot, not the cursor
                ItemStack current = e.getCurrentItem();
                if (current != null && current.hasItemMeta()) {
@@ -46,7 +49,15 @@ public class InteractionListener implements Listener {
                         return;
                      }
 
-                     this.plugin.debug("Opening modifier menu for gun: " + gunId);
+                     this.plugin.debug("Opening modifier menu for gun: " + gunId + " (click=" + e.getClick() + ")");
+                     
+                     // Clear cursor BEFORE opening menu to prevent phantom item
+                     ItemStack cursor = player.getItemOnCursor();
+                     if (cursor != null && !cursor.getType().isAir()) {
+                        player.setItemOnCursor(null);
+                        this.plugin.debug("Cleared cursor item: " + cursor.getType());
+                     }
+                     
                      ModifierMenu menu = new ModifierMenu(this.plugin, player, gunId, current);
                      menu.open();
                      e.setCancelled(true);
