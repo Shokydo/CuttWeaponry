@@ -12,7 +12,6 @@ language: en_US
 # =====================================================
 # УПРАВЛЕНИЕ | CONTROLS
 # =====================================================
-# Доступные значения | Available values: LEFT | SNEAK_LEFT | RIGHT | SNEAK_RIGHT | SWAP | SNEAK_SWAP | DROP | SNEAK_DROP
 
 # SHOOT | ВЫСТРЕЛ
 shoot-key: right
@@ -20,21 +19,22 @@ shoot-key: right
 # ZOOM | ПРИЦЕЛ
 zoom-key: left
 
-# RELOAD | RELOAD
-reload-key: SNEAK_RIGHT
+# RELOAD | ПЕРЕЗАРЯДКА
+reload-key: swap
 
 # OPEN MODIFIERS | OPEN MODIFIERS MENU
-# Available values: LEFT_CLICK_INVENTORY, RIGHT_CLICK_INVENTORY, SNEAK, SNEAK_SWAP, SNEAK_LEFT, SNEAK_RIGHT, DROP, SNEAK_DROP, SWAP
-# RIGHT_CLICK_INVENTORY - open modifier menu when right-clicking weapon in inventory (SURVIVAL/ADVENTURE only)
+# Available values: LEFT_CLICK_INVENTORY, RIGHT_CLICK_INVENTORY
 # LEFT_CLICK_INVENTORY - open modifier menu when left-clicking weapon in inventory (SURVIVAL/ADVENTURE only)
+# RIGHT_CLICK_INVENTORY - open modifier menu when right-clicking weapon in inventory (SURVIVAL/ADVENTURE only)
 # Command /cgun modifiers works in any game mode
 open-modifiers-key: RIGHT_CLICK_INVENTORY
 
 # AMMO SWAP | СМЕНА ТИПА ПАТРОНОВ
-# Available values: LEFT, SNEAK_LEFT, RIGHT, SNEAK_RIGHT, SWAP, SNEAK_SWAP, DROP, SNEAK_DROP, COMMAND_ONLY
+# Available values: LEFT_CLICK_INVENTORY, RIGHT_CLICK_INVENTORY, COMMAND_ONLY
+# LEFT_CLICK_INVENTORY - open ammo menu when left-clicking weapon in inventory (SURVIVAL/ADVENTURE only)
+# RIGHT_CLICK_INVENTORY - open ammo menu when right-clicking weapon in inventory (SURVIVAL/ADVENTURE only)
 # COMMAND_ONLY - ammo swap only via /cgun ammoswap command
-# LEFT/RIGHT/etc - open ammo menu when pressing the key while holding weapon
-ammo-swap-key: SNEAK_SWAP
+ammo-swap-key: LEFT_CLICK_INVENTORY
 
 # =====================================================
 # RESTRICTIONS

@@ -79,7 +79,6 @@ public class KeyBindManager implements Listener {
       Action action = e.getAction();
       boolean isLeftClick = action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK;
       boolean isRightClick = action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK;
-      boolean isSneaking = e.getPlayer().isSneaking();
 
       if (isLeftClick) {
          PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
@@ -90,38 +89,15 @@ public class KeyBindManager implements Listener {
          Weapon weapon = this.plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
          boolean isChargeAuto = weapon != null && weapon.getShootConfig().getType() == ShootType.CHARGE_AUTO;
 
-         // If sneaking, only process sneak_ keys
-         if (isSneaking) {
-            if ("sneak_left".equals(this.shootKey)) {
-               if (isChargeAuto) {
-                  return;
-               }
-               this.handleShoot(e.getPlayer(), true);
+         if ("left".equals(this.shootKey)) {
+            if (isChargeAuto) {
+               return;
             }
+            this.plugin.getShootHandler().handleClick(e.getPlayer());
+         }
 
-            if ("sneak_left".equals(this.zoomKey)) {
-               this.handleZoom(e.getPlayer());
-            }
-
-            if ("sneak_left".equals(this.ammoSwapKey)) {
-               this.handleAmmoSwap(e.getPlayer());
-            }
-         } else {
-            // If not sneaking, only process non-sneak keys
-            if ("left".equals(this.shootKey)) {
-               if (isChargeAuto) {
-                  return;
-               }
-               this.plugin.getShootHandler().handleClick(e.getPlayer());
-            }
-
-            if ("left".equals(this.zoomKey)) {
-               this.handleZoom(e.getPlayer());
-            }
-
-            if ("left".equals(this.ammoSwapKey)) {
-               this.handleAmmoSwap(e.getPlayer());
-            }
+         if ("left".equals(this.zoomKey)) {
+            this.handleZoom(e.getPlayer());
          }
       }
 
@@ -136,39 +112,18 @@ public class KeyBindManager implements Listener {
          boolean isChargeSolo = weapon != null && weapon.getShootConfig().getType() == ShootType.CHARGE_SOLO;
          boolean isChargeMulti = weapon != null && weapon.getShootConfig().getType() == ShootType.CHARGE_MULTI;
          this.plugin.debug("onInteract: weapon=" + (weapon != null ? weapon.getId() : "null") + ", isChargeAuto=" + isChargeAuto + ", isChargeSolo=" + isChargeSolo + ", isChargeMulti=" + isChargeMulti);
-         
-         // If sneaking, only process sneak_ keys
-         if (isSneaking) {
-            if ("sneak_right".equals(this.shootKey)) {
-               this.handleShoot(e.getPlayer(), true);
+         if ("right".equals(this.shootKey)) {
+            if (!isChargeAuto && !isChargeSolo && !isChargeMulti) {
+               this.plugin.debug("Not CHARGE: calling handleClick");
+               this.plugin.getShootHandler().handleClick(e.getPlayer());
+            } else {
+               this.plugin.debug("CHARGE weapon: calling handleClick");
+               this.plugin.getShootHandler().handleClick(e.getPlayer());
             }
+         }
 
-            if ("sneak_right".equals(this.zoomKey)) {
-               this.handleZoom(e.getPlayer());
-            }
-
-            if ("sneak_right".equals(this.ammoSwapKey)) {
-               this.handleAmmoSwap(e.getPlayer());
-            }
-         } else {
-            // If not sneaking, only process non-sneak keys
-            if ("right".equals(this.shootKey)) {
-               if (!isChargeAuto && !isChargeSolo && !isChargeMulti) {
-                  this.plugin.debug("Not CHARGE: calling handleClick");
-                  this.plugin.getShootHandler().handleClick(e.getPlayer());
-               } else {
-                  this.plugin.debug("CHARGE weapon: calling handleClick");
-                  this.plugin.getShootHandler().handleClick(e.getPlayer());
-               }
-            }
-
-            if ("right".equals(this.zoomKey)) {
-               this.handleZoom(e.getPlayer());
-            }
-
-            if ("right".equals(this.ammoSwapKey)) {
-               this.handleAmmoSwap(e.getPlayer());
-            }
+         if ("right".equals(this.zoomKey)) {
+            this.handleZoom(e.getPlayer());
          }
       }
 
@@ -206,29 +161,14 @@ public class KeyBindManager implements Listener {
 
    @EventHandler
    public void onSwap(PlayerSwapHandItemsEvent e) {
-      boolean isSneaking = e.getPlayer().isSneaking();
-      
-      // Handle SNEAK_SWAP for ammo swap (only when sneaking)
-      if ("sneak_swap".equals(this.ammoSwapKey) && isSneaking) {
-         this.handleAmmoSwap(e.getPlayer());
-         return;
-      }
-
-      // Handle SNEAK_SWAP for reload (only when sneaking)
-      if ("sneak_swap".equals(this.reloadKey) && isSneaking) {
+      // Handle regular SWAP for reload
+      if ("swap".equals(this.reloadKey)) {
          this.handleReload(e.getPlayer());
-         return;
       }
 
-      // Handle regular SWAP (only when NOT sneaking)
-      if (!isSneaking) {
-         if ("swap".equals(this.reloadKey)) {
-            this.handleReload(e.getPlayer());
-         }
-
-         if ("swap".equals(this.ammoSwapKey)) {
-            this.handleAmmoSwap(e.getPlayer());
-         }
+      // Handle regular SWAP for ammo swap
+      if ("swap".equals(this.ammoSwapKey)) {
+         this.handleAmmoSwap(e.getPlayer());
       }
 
    }
@@ -239,23 +179,6 @@ public class KeyBindManager implements Listener {
          this.handleReload(e.getPlayer());
       }
 
-      if ("sneak_drop".equals(this.reloadKey) && e.getPlayer().isSneaking()) {
-         this.handleReload(e.getPlayer());
-      }
-
-   }
-
-   @EventHandler
-   public void onSneak(PlayerToggleSneakEvent e) {
-      if (!e.isSneaking()) {
-         if ("sneak_left".equals(this.zoomKey) || "sneak_right".equals(this.zoomKey) || "sneak_drop".equals(this.reloadKey)) {
-            PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
-            if (pwd.isZoomed()) {
-               this.handleZoom(e.getPlayer());
-            }
-         }
-
-      }
    }
 
    @EventHandler
