@@ -168,12 +168,12 @@ public class ModifierMenuListener implements Listener {
                   this.applyVisualPreset(player, menu.getGunId());
                   this.plugin.debug("handlePickupItem: removed modifier from NBT");
 
-                  // Wait for Minecraft to process the pickup, then reopen menu
+                  // Wait for Minecraft to process the pickup (item goes to cursor/inventory), then reopen menu
                   Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
                      this.plugin.debug("handlePickupItem: reopening menu now");
                      menu.open();
-                  }, 3L);
-                  this.plugin.debug("handlePickupItem: done, reopening menu in 3 ticks");
+                  }, 5L);
+                  this.plugin.debug("handlePickupItem: done, reopening menu in 5 ticks");
                } else {
                   this.plugin.debug("handlePickupItem: no modifier class for slot");
                }
