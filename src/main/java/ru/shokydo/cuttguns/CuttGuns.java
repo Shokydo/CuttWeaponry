@@ -98,8 +98,8 @@ public class CuttGuns extends JavaPlugin {
       (new File(dataFolder, "animations/reload")).mkdirs();
       (new File(dataFolder, "animations/shoot")).mkdirs();
       (new File(dataFolder, "animations/walk")).mkdirs();
-      (new File(dataFolder, "animations/jump")).mkdirs();
       (new File(dataFolder, "animations/zoom")).mkdirs();
+      (new File(dataFolder, "animations/preview")).mkdirs();
       (new File(dataFolder, "lang")).mkdirs();
       (new File(dataFolder, "modifiers")).mkdirs();
       (new File(dataFolder, "modifiers/modifiers_guns")).mkdirs();
@@ -160,16 +160,6 @@ public class CuttGuns extends JavaPlugin {
          this.copyResource("animations/walk/dual_pistols_walk.yml", new File(walkFolder, "dual_pistols_walk.yml"));
       }
 
-      File jumpFolder = new File(dataFolder, "animations/jump");
-      if (jumpFolder.exists() && jumpFolder.list().length == 0) {
-         this.copyResource("animations/jump/ak47_jump.yml", new File(jumpFolder, "ak47_jump.yml"));
-         this.copyResource("animations/jump/m16_jump.yml", new File(jumpFolder, "m16_jump.yml"));
-         this.copyResource("animations/jump/shotgun_jump.yml", new File(jumpFolder, "shotgun_jump.yml"));
-         this.copyResource("animations/jump/sniper_jump.yml", new File(jumpFolder, "sniper_jump.yml"));
-         this.copyResource("animations/jump/charge_jump.yml", new File(jumpFolder, "charge_jump.yml"));
-         this.copyResource("animations/jump/dual_pistols_jump.yml", new File(jumpFolder, "dual_pistols_jump.yml"));
-      }
-
       File zoomFolder = new File(dataFolder, "animations/zoom");
       if (zoomFolder.exists() && zoomFolder.list().length == 0) {
          this.copyResource("animations/zoom/ak47_zoom.yml", new File(zoomFolder, "ak47_zoom.yml"));
@@ -183,6 +173,11 @@ public class CuttGuns extends JavaPlugin {
       File modifiersFolder = new File(dataFolder, "modifiers");
       if (!modifiersFolder.exists()) {
          modifiersFolder.mkdirs();
+      }
+
+      File previewFolder = new File(dataFolder, "animations/preview");
+      if (previewFolder.exists() && previewFolder.list().length == 0) {
+         this.copyResource("animations/preview/ak47_preview.yml", new File(previewFolder, "ak47_preview.yml"));
       }
 
       File modifiersExamplesFile = new File(modifiersFolder, "modifiers_examples.yml");
