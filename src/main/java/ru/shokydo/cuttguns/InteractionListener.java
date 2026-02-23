@@ -96,6 +96,12 @@ public class InteractionListener implements Listener {
             if (pwd.isZoomed()) {
                (new ZoomHandler(this.plugin)).forceCloseZoom(e.getPlayer());
             }
+
+            // Play preview animation
+            Weapon weapon = this.plugin.getWeaponManager().getWeapon(detectedWeaponId);
+            if (weapon != null) {
+               this.plugin.getPreviewAnimationHandler().playPreview(e.getPlayer(), weapon);
+            }
          }
       } else if (!pwd.getCurrentWeaponId().isEmpty()) {
          pwd.setCurrentWeaponId("");

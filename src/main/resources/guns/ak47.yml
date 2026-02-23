@@ -18,26 +18,26 @@ ak47:
     reload: ak47_reload
     zoom: ak47_zoom
     walk: ak47_walk
-    jump: ak47_jump
+    preview: ak47_preview
 
   # Weapon shooting parameters
   shoot:
     type: auto
     shoot-delay: 4          # Delay between shots (ticks)
-    
+
     # Reload parameters
     reload-delay: 40
     reload-sound: "minecraft:item.crossbow.loading_start"
-    
+
     # Zoom parameters
     zoom-effect: 2
     zoom-reload: false
     zoom-sound: "minecraft:item.spyglass.use"
-    
+
     # Multi-shot parameters (not used for auto)
     multi-delay: 0
     multi-shots: 1
-    
+
     # Charge parameters (not used for auto)
     charge-size: 100
     charge-per-tick: 1
@@ -45,6 +45,9 @@ ak47:
     charge-decay-per-tick: 1
     charge-auto-shoot: false
     charge-shoot-delay: 1
+
+    # Preview parameters
+    preview-duration: 20
 
   ammo:
     max-ammo: 30

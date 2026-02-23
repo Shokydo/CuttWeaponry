@@ -30,6 +30,7 @@ public class CuttGuns extends JavaPlugin {
    private String emptyPlaceholder;
    private boolean debugMode;
    private AmmoMenuManager ammoMenuManager;
+   private PreviewAnimationHandler previewAnimationHandler;
 
    public CuttGuns() {
    }
@@ -46,6 +47,7 @@ public class CuttGuns extends JavaPlugin {
       this.modifierManager = new ModifierManager(this);
       this.ammoMenuManager = new AmmoMenuManager(this);
       this.ammoMenuManager.loadMenus();
+      this.previewAnimationHandler = new PreviewAnimationHandler(this);
       this.shootHandler = new ShootHandler(this);
       this.movementListener = new MovementListener(this);
       this.crossbowAnimationHandler = new CrossbowAnimationHandler(this);
@@ -363,5 +365,9 @@ public class CuttGuns extends JavaPlugin {
 
    public AmmoSwapMenu.AmmoMenuConfig getAmmoMenuConfig(String gunId) {
       return this.ammoMenuManager != null ? this.ammoMenuManager.getMenuConfig(gunId) : null;
+   }
+
+   public PreviewAnimationHandler getPreviewAnimationHandler() {
+      return this.previewAnimationHandler;
    }
 }

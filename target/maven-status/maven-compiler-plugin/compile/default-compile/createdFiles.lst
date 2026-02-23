@@ -12,6 +12,7 @@ ru\shokydo\cuttguns\HitboxConfig$Hitbox.class
 ru\shokydo\cuttguns\placeholder\CuttGunsExpansion.class
 ru\shokydo\cuttguns\CgunCommand.class
 ru\shokydo\cuttguns\ModifierMenu$SlotConfig.class
+ru\shokydo\cuttguns\PreviewAnimationHandler$1.class
 ru\shokydo\cuttguns\LangManager.class
 ru\shokydo\cuttguns\WalkAnimation.class
 ru\shokydo\cuttguns\AmmoType$TraceParticle.class
@@ -62,6 +63,7 @@ ru\shokydo\cuttguns\ShootHandler$2.class
 ru\shokydo\cuttguns\JumpAnimation.class
 ru\shokydo\cuttguns\ReloadHandler$1.class
 ru\shokydo\cuttguns\AmmoSwapMenuListener.class
+ru\shokydo\cuttguns\PreviewAnimationHandler.class
 ru\shokydo\cuttguns\AmmoSwapMenu$AmmoMenuConfig.class
 ru\shokydo\cuttguns\ModifierMenu$ModifierMenuConfig.class
 ru\shokydo\cuttguns\ModifierMenu.class

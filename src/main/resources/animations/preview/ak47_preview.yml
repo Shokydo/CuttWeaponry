@@ -1,0 +1,32 @@
+# AK47 Preview Animation
+# Plays when player equips the weapon
+ak47_preview:
+  off-hand-toggle: false
+  
+  # Main Hand - Preview animation
+  main-hand:
+    frames:
+      frame_1:
+        material: WOODEN_SWORD
+        custom_model_data: 100500
+        duration: 2
+      frame_2:
+        material: WOODEN_SWORD
+        custom_model_data: 100501
+        duration: 2
+      frame_3:
+        material: WOODEN_SWORD
+        custom_model_data: 100502
+        duration: 2
+      frame_4:
+        material: WOODEN_SWORD
+        custom_model_data: 100503
+        duration: 2
+      frame_5:
+        material: WOODEN_SWORD
+        custom_model_data: 100504
+        duration: 2
+      frame_6:
+        material: WOODEN_SWORD
+        custom_model_data: 100500
+        duration: 2

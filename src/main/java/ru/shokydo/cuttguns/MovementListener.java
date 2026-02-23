@@ -14,7 +14,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 public class MovementListener {
    private final CuttGuns plugin;
-   private final Map<UUID, Boolean> movingPlayers = new ConcurrentHashMap();
+   private final Map<UUID, Boolean> movingForwardPlayers = new ConcurrentHashMap();
    private static final int MOVEMENT_TIMEOUT = 5;
 
    public MovementListener(CuttGuns plugin) {
@@ -28,33 +28,42 @@ public class MovementListener {
          public void onPacketReceiving(PacketEvent event) {
             Player player = event.getPlayer();
             if (player != null) {
-               MovementListener.this.setPlayerMoving(player.getUniqueId(), true);
+               // Check if player is moving forward
+               boolean isMovingForward = MovementListener.this.isPlayerMovingForward(player);
+               MovementListener.this.setPlayerMoving(player.getUniqueId(), isMovingForward);
             }
          }
       };
       ProtocolLibrary.getProtocolManager().addPacketListener(packetAdapter);
    }
 
+   private boolean isPlayerMovingForward(Player player) {
+      // Check if player is pressing W (forward)
+      return player.isSprinting() || 
+             (player.getVelocity().length() > 0.1 && 
+              player.getLocation().getDirection().dot(player.getVelocity()) > 0);
+   }
+
    private void startCleanupTask() {
       (new BukkitRunnable() {
          public void run() {
-            MovementListener.this.movingPlayers.clear();
+            MovementListener.this.movingForwardPlayers.clear();
          }
       }).runTaskTimer(this.plugin, 10L, 10L);
    }
 
-   public void setPlayerMoving(UUID playerUuid, boolean moving) {
-      if (moving) {
-         this.movingPlayers.put(playerUuid, true);
+   public void setPlayerMoving(UUID playerUuid, boolean movingForward) {
+      if (movingForward) {
+         this.movingForwardPlayers.put(playerUuid, true);
       }
 
    }
 
    public boolean isPlayerMoving(UUID playerUuid) {
-      return (Boolean)this.movingPlayers.getOrDefault(playerUuid, false);
+      return (Boolean)this.movingForwardPlayers.getOrDefault(playerUuid, false);
    }
 
    public void clearAll() {
-      this.movingPlayers.clear();
+      this.movingForwardPlayers.clear();
    }
 }
