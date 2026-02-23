@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -142,11 +143,37 @@ public class AmmoSwapMenu implements InventoryHolder {
             return;
         }
 
+        // Check if selected ammo is the same as current
+        String currentSelectedAmmo = plugin.getPlayerDataManager().getSelectedAmmoType(player, weaponId);
+        if (ammoId.equals(currentSelectedAmmo)) {
+            player.sendMessage("§eThis ammo type is already selected!");
+            return;
+        }
+
+        // Get current ammo count before changing type
+        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+        int currentAmmo = pwd.getCurrentAmmo();
+        
+        // Give player the remaining ammo from the magazine
+        if (currentAmmo > 0) {
+            AmmoType currentAmmoType = weapon.getAmmoConfig().getAmmoTypes().stream()
+                .map(id -> plugin.getWeaponManager().getAmmoType(id))
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+            
+            if (currentAmmoType != null) {
+                ItemStack ammoStack = currentAmmoType.toItemStack();
+                ammoStack.setAmount(currentAmmo);
+                player.getInventory().addItem(ammoStack);
+                player.sendMessage("§7Returned " + currentAmmo + " rounds to inventory");
+            }
+        }
+
         // Set selected ammo for this weapon
         plugin.getPlayerDataManager().setSelectedAmmoType(player, weaponId, ammoId);
         
-        // Get weapon data and unload weapon
-        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+        // Unload weapon (set ammo to 0)
         pwd.setCurrentAmmo(0);
         pwd.setReloading(false);
         
