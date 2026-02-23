@@ -200,9 +200,17 @@ public class CuttWeaponry extends JavaPlugin {
          menusFolder.mkdirs();
       }
 
-      File ak47MenuFile = new File(menusFolder, "ak47.yml");
-      if (!ak47MenuFile.exists()) {
-         this.copyResource("modifiers/menus/ak47.yml", ak47MenuFile);
+      // Copy all modifier menu files from resources
+      String[] menuFiles = new String[]{"ak47.yml", "m16.yml", "sniper.yml", "shotgun.yml", "dual_pistol.yml", "charge_rifle_auto.yml", "charge_rifle_solo.yml", "charge_shotgun.yml"};
+      String[] var6 = menuFiles;
+      int var7 = menuFiles.length;
+
+      for(int var8 = 0; var8 < var7; ++var8) {
+         String menuFile = var6[var8];
+         File target = new File(menusFolder, menuFile);
+         if (!target.exists()) {
+            this.copyResource("modifiers/menus/" + menuFile, target);
+         }
       }
 
       File ammoMenusFolder = new File(dataFolder, "ammo/menus");
@@ -210,11 +218,6 @@ public class CuttWeaponry extends JavaPlugin {
          ammoMenusFolder.mkdirs();
          this.getLogger().info("Created ammo/menus folder");
          this.copyResource("ammo/menus/ak47.yml", new File(ammoMenusFolder, "ak47.yml"));
-      }
-
-      File chargeRifleMenuFile = new File(menusFolder, "charge_rifle_auto.yml");
-      if (!chargeRifleMenuFile.exists()) {
-         this.copyResource("modifiers/menus/charge_rifle_auto.yml", chargeRifleMenuFile);
       }
 
    }
