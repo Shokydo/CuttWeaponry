@@ -566,15 +566,24 @@ public class Weapon {
             this.ammoTypes = Collections.singletonList("default");
          } else {
             this.maxAmmo = section.getInt("max-ammo", 1);
-            String types = section.getString("ammo-type", "default");
             this.ammoTypes = new ArrayList();
-            if (!"false".equalsIgnoreCase(types)) {
-               String[] var3 = types.split(",");
-               int var4 = var3.length;
+            
+            // Support both string and list format
+            if (section.isList("ammo-type")) {
+               List<String> typesList = section.getStringList("ammo-type");
+               if (typesList != null && !typesList.isEmpty()) {
+                  this.ammoTypes.addAll(typesList);
+               }
+            } else {
+               String types = section.getString("ammo-type", "default");
+               if (!"false".equalsIgnoreCase(types)) {
+                  String[] var3 = types.split(",");
+                  int var4 = var3.length;
 
-               for(int var5 = 0; var5 < var4; ++var5) {
-                  String type = var3[var5];
-                  this.ammoTypes.add(type.trim());
+                  for(int var5 = 0; var5 < var4; ++var5) {
+                     String type = var3[var5];
+                     this.ammoTypes.add(type.trim());
+                  }
                }
             }
 

@@ -238,6 +238,14 @@ public class KeyBindManager implements Listener {
          this.handleReload(e.getPlayer());
       }
 
+      if ("swap".equals(this.ammoSwapKey)) {
+         this.handleAmmoSwap(e.getPlayer());
+      }
+
+      if ("sneak_swap".equals(this.ammoSwapKey) && e.getPlayer().isSneaking()) {
+         this.handleAmmoSwap(e.getPlayer());
+      }
+
    }
 
    @EventHandler
@@ -255,7 +263,7 @@ public class KeyBindManager implements Listener {
    @EventHandler
    public void onSneak(PlayerToggleSneakEvent e) {
       if (!e.isSneaking()) {
-         if ("sneak_left".equals(this.zoomKey) || "sneak_right".equals(this.zoomKey) || "sneak_swap".equals(this.reloadKey) || "sneak_drop".equals(this.reloadKey)) {
+         if ("sneak_left".equals(this.zoomKey) || "sneak_right".equals(this.zoomKey) || "sneak_drop".equals(this.reloadKey)) {
             PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
             if (pwd.isZoomed()) {
                this.handleZoom(e.getPlayer());

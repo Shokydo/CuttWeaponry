@@ -11,7 +11,7 @@ ammo_762:
   shoot:
     # Combat parameters
     damage: 10.0
-    recoil: 0.28
+    recoil: 0.1
     spread: 0.06
     
     # Multi-shot parameters (for shotgun/fractional fire)
@@ -23,10 +23,10 @@ ammo_762:
     zoom-spread: 0.01
     
     # Movement modifiers
-    walk-recoil: 1.4
-    walk-spread: 1.6
-    sneak-recoil: 0.6
-    sneak-spread: 0.5
+    walk-recoil: 0.1
+    walk-spread: 0.15
+    sneak-recoil: 0.1
+    sneak-spread: 0.15
     
     # Sound
     shoot-sound: "minecraft:entity.generic.explode"
