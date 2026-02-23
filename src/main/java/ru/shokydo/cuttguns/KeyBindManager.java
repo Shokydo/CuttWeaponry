@@ -16,6 +16,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -129,6 +130,30 @@ public class KeyBindManager implements Listener {
 
    }
 
+   @EventHandler
+   public void onInventoryClick(InventoryClickEvent e) {
+      if (!(e.getWhoClicked() instanceof Player)) return;
+      if (e.getClickedInventory() == null) return;
+      if (e.getClickedInventory().getType() != org.bukkit.event.inventory.InventoryType.PLAYER) return;
+
+      Player player = (Player) e.getWhoClicked();
+      boolean isLeftClick = e.isLeftClick();
+      boolean isRightClick = e.isRightClick();
+
+      // Handle ammo swap via inventory click
+      if ("LEFT_CLICK_INVENTORY".equals(this.ammoSwapKey) && isLeftClick) {
+         this.handleAmmoSwap(player);
+         e.setCancelled(true);
+         return;
+      }
+      if ("RIGHT_CLICK_INVENTORY".equals(this.ammoSwapKey) && isRightClick) {
+         this.handleAmmoSwap(player);
+         e.setCancelled(true);
+         return;
+      }
+   }
+
+
    private void handleAmmoSwap(Player player) {
       PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
       if (pwd.isReloading()) {
@@ -161,12 +186,12 @@ public class KeyBindManager implements Listener {
 
    @EventHandler
    public void onSwap(PlayerSwapHandItemsEvent e) {
-      // Handle regular SWAP for reload
+      // Handle regular SWAP for reload (not COMMAND_ONLY)
       if ("swap".equals(this.reloadKey)) {
          this.handleReload(e.getPlayer());
       }
 
-      // Handle regular SWAP for ammo swap
+      // Handle regular SWAP for ammo swap (not COMMAND_ONLY)
       if ("swap".equals(this.ammoSwapKey)) {
          this.handleAmmoSwap(e.getPlayer());
       }
