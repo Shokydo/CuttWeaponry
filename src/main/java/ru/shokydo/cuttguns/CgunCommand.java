@@ -356,6 +356,13 @@ public class CgunCommand implements CommandExecutor, TabCompleter {
          sender.sendMessage("§cOnly players can use this command!");
          return true;
       } else {
+         // Only allow ammo swap in SURVIVAL and ADVENTURE mode
+         if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL && 
+             player.getGameMode() != org.bukkit.GameMode.ADVENTURE) {
+            sender.sendMessage("§cAmmo swap is only available in Survival and Adventure mode!");
+            return true;
+         }
+         
          ItemStack weaponItem = player.getInventory().getItemInMainHand();
          if (weaponItem != null && weaponItem.hasItemMeta()) {
             NamespacedKey key = new NamespacedKey(this.plugin, "gun_id");

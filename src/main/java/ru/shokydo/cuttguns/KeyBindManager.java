@@ -137,6 +137,13 @@ public class KeyBindManager implements Listener {
       if (e.getClickedInventory().getType() != org.bukkit.event.inventory.InventoryType.PLAYER) return;
 
       Player player = (Player) e.getWhoClicked();
+      
+      // Only allow ammo swap in SURVIVAL and ADVENTURE mode
+      if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL && 
+          player.getGameMode() != org.bukkit.GameMode.ADVENTURE) {
+         return;
+      }
+      
       boolean isLeftClick = e.isLeftClick();
       boolean isRightClick = e.isRightClick();
 
@@ -155,6 +162,12 @@ public class KeyBindManager implements Listener {
 
 
    private void handleAmmoSwap(Player player) {
+      // Only allow ammo swap in SURVIVAL and ADVENTURE mode
+      if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL && 
+          player.getGameMode() != org.bukkit.GameMode.ADVENTURE) {
+         return;
+      }
+      
       PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
       if (pwd.isReloading()) {
          return;
