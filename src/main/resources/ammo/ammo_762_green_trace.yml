@@ -1,0 +1,74 @@
+ammo_762_green_trace:
+  name: "<#55FF55>7.62mm Green Trace"
+  lore:
+    - "<#AAAAAA>7.62mm cartridge with green tracer"
+    - "<#FF5555>Damage: <#FFFFFF>9"
+    - "<#55FF55>Range: <#FFFFFF>100 blocks"
+    - "<#FFFF55>Visible green trajectory"
+  material: "ARROW"
+  custom_model_data: 2003
+  max-stack: 30
+
+  shoot:
+    # Combat parameters
+    damage: 9.0
+    recoil: 0.28
+    spread: 0.06
+    
+    # Multi-shot parameters
+    amount: 1
+    amount-fov: 6.0
+    
+    # Zoom parameters
+    zoom-recoil: 0.09
+    zoom-spread: 0.01
+    
+    # Movement modifiers
+    walk-recoil: 1.4
+    walk-spread: 1.6
+    sneak-recoil: 0.6
+    sneak-spread: 0.5
+    
+    # Sound
+    shoot-sound: "minecraft:entity.generic.explode"
+    
+    # Range configuration
+    max-range: 100.0
+    debuff-ranges:
+      - range: 20.0
+        multiplier: 1.0
+      - range: 50.0
+        multiplier: 0.8
+      - range: 100.0
+        multiplier: 0.5
+
+  trace-particle:
+    effect_1:
+      particle: "smoke"
+      color: "8B8B8B"
+      size: 0.3
+      duration: 0
+      amount: 30
+      speed: 0.8
+      offset: "0,0,0"
+      delay: 0
+
+    effect_2:
+      particle: "dust"
+      color: "00FF00"
+      size: 0.8
+      duration: 0
+      amount: 16
+      speed: 1.2
+      offset: "0,0.05,0"
+      delay: 0
+
+    effect_3:
+      particle: "flame"
+      color: "00FF00"
+      size: 0.4
+      duration: 0
+      amount: 8
+      speed: 1.8
+      offset: "0,0.15,0"
+      delay: 0

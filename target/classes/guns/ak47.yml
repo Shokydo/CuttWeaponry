@@ -48,4 +48,7 @@ ak47:
 
   ammo:
     max-ammo: 30
-    ammo-type: ammo_762
+    ammo-type:
+      - ammo_762
+      - ammo_762_red_trace
+      - ammo_762_green_trace

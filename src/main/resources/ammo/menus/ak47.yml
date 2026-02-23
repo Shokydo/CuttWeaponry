@@ -68,35 +68,24 @@ ammo-slots:
       - "&aDamage: 10"
       - "&aRange: 100 blocks"
   
-  # Armor-piercing ammo
-  armor_piercing:
+  # Red tracer ammo
+  red_trace:
     slot: 12
-    ammo: "ammo_762_ap"
-    name: "&f7.62x39mm AP"
+    ammo: "ammo_762_red_trace"
+    name: "&f7.62x39mm Red Trace"
     lore:
-      - "&7Armor-piercing ammunition"
-      - "&aDamage: 12"
-      - "&aRange: 120 blocks"
-      - "&cIgnores armor"
-  
-  # Tracer ammo
-  tracer:
-    slot: 14
-    ammo: "ammo_762_tracer"
-    name: "&f7.62x39mm Tracer"
-    lore:
-      - "&7Tracer ammunition"
+      - "&7Red tracer ammunition"
       - "&aDamage: 9"
       - "&aRange: 100 blocks"
-      - "&eVisible trajectory"
+      - "&cVisible red trajectory"
   
-  # Incendiary ammo
-  incendiary:
-    slot: 16
-    ammo: "ammo_762_incendiary"
-    name: "&f7.62x39mm Incendiary"
+  # Green tracer ammo
+  green_trace:
+    slot: 14
+    ammo: "ammo_762_green_trace"
+    name: "&f7.62x39mm Green Trace"
     lore:
-      - "&7Incendiary ammunition"
-      - "&aDamage: 8"
-      - "&aRange: 90 blocks"
-      - "&cSets targets on fire"
+      - "&7Green tracer ammunition"
+      - "&aDamage: 9"
+      - "&aRange: 100 blocks"
+      - "&aVisible green trajectory"
