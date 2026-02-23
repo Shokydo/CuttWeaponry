@@ -352,11 +352,11 @@ public class ModifierMenu implements InventoryHolder {
             this.clearInventory = true;
             this.slots = new HashMap();
          } else {
-            this.name = section.getString("name", "&8Modifications");
+            this.name = section.getString("title", section.getString("name", "&8Modifications"));
             this.size = section.getInt("size", 27);
             this.clearInventory = section.getBoolean("clear-inventory", true);
             this.slots = new HashMap();
-            ConfigurationSection slotsSection = section.getConfigurationSection("menu_slots");
+            ConfigurationSection slotsSection = section.getConfigurationSection("slots");
             if (slotsSection != null) {
                Iterator var3 = slotsSection.getKeys(false).iterator();
 
@@ -364,7 +364,7 @@ public class ModifierMenu implements InventoryHolder {
                   String key = (String)var3.next();
                   ConfigurationSection slotSection = slotsSection.getConfigurationSection(key);
                   if (slotSection != null) {
-                     int slotNumber = this.parseSlotNumber(key);
+                     int slotNumber = slotSection.getInt("slot", -1);
                      if (slotNumber >= 0 && slotNumber < 54) {
                         SlotConfig slotConfig = new SlotConfig(slotSection.getString("type", "filler"), slotSection.getString("modifier-class", ""), slotSection.getString("name", ""), slotSection.getStringList("lore"), Material.getMaterial(slotSection.getString("material", "GRAY_STAINED_GLASS_PANE").toUpperCase()), slotSection.getInt("custom_model_data", 0));
                         this.slots.put(slotNumber, slotConfig);
@@ -373,14 +373,6 @@ public class ModifierMenu implements InventoryHolder {
                }
             }
 
-         }
-      }
-
-      private int parseSlotNumber(String key) {
-         try {
-            return Integer.parseInt(key.replace("slot_", ""));
-         } catch (NumberFormatException var3) {
-            return -1;
          }
       }
 

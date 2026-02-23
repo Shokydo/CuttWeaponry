@@ -59,7 +59,7 @@ modifiers-enabled: true
 # Включить/выключить возможность использования нескольких типов патронов для оружия
 # If true: weapons can have multiple ammo types configured in ammo config
 # Если true: оружие может иметь несколько типов патронов в конфиге
-more-ammo: false
+more-ammo: true
 
 # =====================================================
 # ПЛЕЙСХОЛДЕРЫ | PLACEHOLDERS
