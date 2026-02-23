@@ -152,23 +152,47 @@ public class AmmoSwapMenu implements InventoryHolder {
         // Get current ammo count before changing type
         PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
         int currentAmmo = pwd.getCurrentAmmo();
-        String weaponUuid = plugin.getPlayerDataManager().getCurrentWeaponUuid(player);
+        
+        // If no selected ammo, try to determine from inventory
+        if (currentSelectedAmmo == null && currentAmmo > 0) {
+            for (String ammoTypeId : weapon.getAmmoConfig().getAmmoTypes()) {
+                AmmoType ammoType = plugin.getWeaponManager().getAmmoType(ammoTypeId);
+                if (ammoType != null) {
+                    for (ItemStack item : player.getInventory().getContents()) {
+                        if (item != null && item.hasItemMeta() && 
+                            item.getType() == ammoType.getMaterial() &&
+                            item.getItemMeta().hasCustomModelData() &&
+                            item.getItemMeta().getCustomModelData() == ammoType.getCustomModelData()) {
+                            currentSelectedAmmo = ammoTypeId;
+                            plugin.debug("AmmoSwap: Detected current ammo type from inventory: " + currentSelectedAmmo);
+                            break;
+                        }
+                    }
+                }
+                if (currentSelectedAmmo != null) break;
+            }
+        }
+        
+        String finalCurrentSelectedAmmo = currentSelectedAmmo;
         
         plugin.debug("AmmoSwap: player=" + player.getName() + ", weaponId=" + weaponId);
-        plugin.debug("AmmoSwap: currentAmmo=" + currentAmmo + ", weaponUuid=" + weaponUuid);
-        plugin.debug("AmmoSwap: currentSelectedAmmo=" + currentSelectedAmmo);
+        plugin.debug("AmmoSwap: currentAmmo=" + currentAmmo + ", currentSelectedAmmo=" + finalCurrentSelectedAmmo);
         
         // Give player the remaining ammo from the magazine (using currently selected ammo type)
-        if (currentAmmo > 0 && currentSelectedAmmo != null) {
-            AmmoType currentAmmoType = plugin.getWeaponManager().getAmmoType(currentSelectedAmmo);
+        if (currentAmmo > 0 && finalCurrentSelectedAmmo != null) {
+            AmmoType currentAmmoType = plugin.getWeaponManager().getAmmoType(finalCurrentSelectedAmmo);
             
             if (currentAmmoType != null) {
                 ItemStack ammoStack = currentAmmoType.toItemStack();
                 ammoStack.setAmount(currentAmmo);
                 player.getInventory().addItem(ammoStack);
                 player.sendMessage("§7Returned " + currentAmmo + " rounds to inventory");
-                plugin.debug("AmmoSwap: Returned " + currentAmmo + " rounds of " + currentSelectedAmmo);
+                plugin.debug("AmmoSwap: Returned " + currentAmmo + " rounds of " + finalCurrentSelectedAmmo);
+            } else {
+                plugin.debug("AmmoSwap: AmmoType not found for " + finalCurrentSelectedAmmo);
             }
+        } else {
+            plugin.debug("AmmoSwap: Not returning ammo (currentAmmo=" + currentAmmo + ", selectedAmmo=" + finalCurrentSelectedAmmo + ")");
         }
 
         // Set selected ammo for this weapon
