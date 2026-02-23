@@ -173,6 +173,16 @@ public class PlayerDataManager {
    }
 
    public String getCurrentAmmoName(Player player, Weapon weapon) {
+      // First check if player has selected a specific ammo type for this weapon
+      String selectedAmmoId = getSelectedAmmoType(player, weapon.getId());
+      if (selectedAmmoId != null && !selectedAmmoId.isEmpty()) {
+         AmmoType selectedAmmo = this.plugin.getWeaponManager().getAmmoType(selectedAmmoId);
+         if (selectedAmmo != null) {
+            return selectedAmmo.getName();
+         }
+      }
+      
+      // Fallback: find any compatible ammo type in inventory
       Iterator var3 = weapon.getAmmoConfig().getAmmoTypes().iterator();
 
       while(true) {

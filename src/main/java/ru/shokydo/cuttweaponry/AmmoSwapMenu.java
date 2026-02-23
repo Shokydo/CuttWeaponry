@@ -144,6 +144,19 @@ public class AmmoSwapMenu implements InventoryHolder {
 
         // Set selected ammo for this weapon
         plugin.getPlayerDataManager().setSelectedAmmoType(player, weaponId, ammoId);
+        
+        // Get weapon data and unload weapon
+        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+        pwd.setCurrentAmmo(0);
+        pwd.setReloading(false);
+        
+        // Update weapon NBT to clear current ammo UUID
+        ItemStack weaponItem = player.getInventory().getItemInMainHand();
+        if (weaponItem != null && weaponItem.hasItemMeta()) {
+            NamespacedKey uuidKey = new NamespacedKey(plugin, "ammo_uuid");
+            weaponItem.getItemMeta().getPersistentDataContainer().remove(uuidKey);
+        }
+        
         player.sendMessage("§aSelected ammo type: " + ammoId);
         player.closeInventory();
     }
