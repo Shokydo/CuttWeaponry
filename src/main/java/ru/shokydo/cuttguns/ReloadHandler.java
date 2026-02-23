@@ -51,13 +51,18 @@ public class ReloadHandler {
                }
 
                String reloadAnimId = weapon.getAnimationConfig().getReload();
+               this.plugin.debug("Reload animation ID: " + reloadAnimId);
                if (reloadAnimId != null && !reloadAnimId.isEmpty()) {
                   final ReloadAnimation anim = this.plugin.getWeaponManager().getReloadAnimation(reloadAnimId);
+                  this.plugin.debug("Reload animation found: " + (anim != null));
                   if (anim != null && !anim.getFrames().isEmpty()) {
+                     this.plugin.debug("Reload animation frames: " + anim.getFrames().size());
                      final ItemStack hand = player.getInventory().getItemInMainHand();
+                     this.plugin.debug("Hand item: " + (hand != null));
                      if (hand != null && hand.hasItemMeta()) {
                         final ItemMeta meta = hand.getItemMeta();
                         if (meta != null) {
+                           this.plugin.debug("Starting reload animation task");
                            (new BukkitRunnable() {
                               int frameIndex = 0;
                               final int totalFrames = anim.getFrames().size();

@@ -1,19 +1,28 @@
+# Shotgun Shoot Animation
+# Changes material during shooting
 shotgun_shoot:
-  type: custom_model_data
-  duration: 15
-  frames:
-    frame_1:
-      custom_model_data: 120100
-      duration: 3
-    frame_2:
-      custom_model_data: 120101
-      duration: 3
-    frame_3:
-      custom_model_data: 120102
-      duration: 3
-    frame_4:
-      custom_model_data: 120103
-      duration: 3
-    frame_5:
-      custom_model_data: 120104
-      duration: 3
+  off-hand-toggle: false
+  
+  # Main Hand - Shoot animation
+  main-hand:
+    frames:
+      frame_1:
+        material: WOODEN_SWORD
+        custom_model_data: 120100
+        duration: 3
+      frame_2:
+        material: WOODEN_SWORD
+        custom_model_data: 120101
+        duration: 3
+      frame_3:
+        material: WOODEN_SWORD
+        custom_model_data: 120102
+        duration: 3
+      frame_4:
+        material: WOODEN_SWORD
+        custom_model_data: 120103
+        duration: 3
+      frame_5:
+        material: WOODEN_SWORD
+        custom_model_data: 120104
+        duration: 3

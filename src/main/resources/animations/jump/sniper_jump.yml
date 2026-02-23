@@ -1,19 +1,28 @@
+# Sniper Jump Animation
+# Changes material while jumping
 sniper_jump:
-  type: custom_model_data
-  duration: 15
-  frames:
-    frame_1:
-      custom_model_data: 130300
-      duration: 3
-    frame_2:
-      custom_model_data: 130301
-      duration: 3
-    frame_3:
-      custom_model_data: 130302
-      duration: 3
-    frame_4:
-      custom_model_data: 130303
-      duration: 3
-    frame_5:
-      custom_model_data: 130304
-      duration: 3
+  off-hand-toggle: false
+  
+  # Main Hand - Jump animation
+  main-hand:
+    frames:
+      frame_1:
+        material: WOODEN_SWORD
+        custom_model_data: 130300
+        duration: 3
+      frame_2:
+        material: WOODEN_SWORD
+        custom_model_data: 130301
+        duration: 3
+      frame_3:
+        material: WOODEN_SWORD
+        custom_model_data: 130302
+        duration: 3
+      frame_4:
+        material: WOODEN_SWORD
+        custom_model_data: 130303
+        duration: 3
+      frame_5:
+        material: WOODEN_SWORD
+        custom_model_data: 130304
+        duration: 3

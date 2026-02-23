@@ -8,29 +8,165 @@ dual_pistols_reload:
     frames:
       frame_1:
         material: IRON_SWORD
-        custom_model_data: 20010
-        duration: 5
+        custom_model_data: 20000
+        duration: 2
       frame_2:
-        material: STONE_SWORD  # Different material during reload
-        custom_model_data: 20011
-        duration: 5
+        material: IRON_SWORD
+        custom_model_data: 20001
+        duration: 2
       frame_3:
-        material: IRON_SWORD  # Back to original
+        material: IRON_SWORD
+        custom_model_data: 20002
+        duration: 2
+      frame_4:
+        material: IRON_SWORD
+        custom_model_data: 20003
+        duration: 2
+      frame_5:
+        material: IRON_SWORD
+        custom_model_data: 20004
+        duration: 2
+      frame_6:
+        material: IRON_SWORD
+        custom_model_data: 20005
+        duration: 2
+      frame_7:
+        material: IRON_SWORD
+        custom_model_data: 20006
+        duration: 2
+      frame_8:
+        material: IRON_SWORD
+        custom_model_data: 20007
+        duration: 2
+      frame_9:
+        material: IRON_SWORD
+        custom_model_data: 20008
+        duration: 2
+      frame_10:
+        material: IRON_SWORD
+        custom_model_data: 20009
+        duration: 2
+      frame_11:
+        material: IRON_SWORD
         custom_model_data: 20010
-        duration: 5
+        duration: 2
+      frame_12:
+        material: IRON_SWORD
+        custom_model_data: 20011
+        duration: 2
+      frame_13:
+        material: IRON_SWORD
+        custom_model_data: 20012
+        duration: 2
+      frame_14:
+        material: IRON_SWORD
+        custom_model_data: 20013
+        duration: 2
+      frame_15:
+        material: IRON_SWORD
+        custom_model_data: 20014
+        duration: 2
+      frame_16:
+        material: IRON_SWORD
+        custom_model_data: 20015
+        duration: 2
+      frame_17:
+        material: IRON_SWORD
+        custom_model_data: 20016
+        duration: 2
+      frame_18:
+        material: IRON_SWORD
+        custom_model_data: 20017
+        duration: 2
+      frame_19:
+        material: IRON_SWORD
+        custom_model_data: 20018
+        duration: 2
+      frame_20:
+        material: IRON_SWORD
+        custom_model_data: 20019
+        duration: 2
   
   # Off Hand - Reload animation
   off-hand:
     frames:
       frame_1:
         material: GOLDEN_SWORD
-        custom_model_data: 20030
-        duration: 5
+        custom_model_data: 20020
+        duration: 2
       frame_2:
         material: GOLDEN_SWORD
-        custom_model_data: 20031
-        duration: 5
+        custom_model_data: 20021
+        duration: 2
       frame_3:
         material: GOLDEN_SWORD
+        custom_model_data: 20022
+        duration: 2
+      frame_4:
+        material: GOLDEN_SWORD
+        custom_model_data: 20023
+        duration: 2
+      frame_5:
+        material: GOLDEN_SWORD
+        custom_model_data: 20024
+        duration: 2
+      frame_6:
+        material: GOLDEN_SWORD
+        custom_model_data: 20025
+        duration: 2
+      frame_7:
+        material: GOLDEN_SWORD
+        custom_model_data: 20026
+        duration: 2
+      frame_8:
+        material: GOLDEN_SWORD
+        custom_model_data: 20027
+        duration: 2
+      frame_9:
+        material: GOLDEN_SWORD
+        custom_model_data: 20028
+        duration: 2
+      frame_10:
+        material: GOLDEN_SWORD
+        custom_model_data: 20029
+        duration: 2
+      frame_11:
+        material: GOLDEN_SWORD
         custom_model_data: 20030
-        duration: 5
+        duration: 2
+      frame_12:
+        material: GOLDEN_SWORD
+        custom_model_data: 20031
+        duration: 2
+      frame_13:
+        material: GOLDEN_SWORD
+        custom_model_data: 20032
+        duration: 2
+      frame_14:
+        material: GOLDEN_SWORD
+        custom_model_data: 20033
+        duration: 2
+      frame_15:
+        material: GOLDEN_SWORD
+        custom_model_data: 20034
+        duration: 2
+      frame_16:
+        material: GOLDEN_SWORD
+        custom_model_data: 20035
+        duration: 2
+      frame_17:
+        material: GOLDEN_SWORD
+        custom_model_data: 20036
+        duration: 2
+      frame_18:
+        material: GOLDEN_SWORD
+        custom_model_data: 20037
+        duration: 2
+      frame_19:
+        material: GOLDEN_SWORD
+        custom_model_data: 20038
+        duration: 2
+      frame_20:
+        material: GOLDEN_SWORD
+        custom_model_data: 20039
+        duration: 2

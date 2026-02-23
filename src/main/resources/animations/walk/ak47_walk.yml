@@ -1,16 +1,24 @@
+# AK47 Walk Animation
+# Changes material while walking
 ak47_walk:
-  type: custom_model_data
-  duration: 20
-  frames:
-    frame_1:
-      custom_model_data: 100200
-      duration: 5
-    frame_2:
-      custom_model_data: 100201
-      duration: 5
-    frame_3:
-      custom_model_data: 100202
-      duration: 5
-    frame_4:
-      custom_model_data: 100203
-      duration: 5
+  off-hand-toggle: false
+  
+  # Main Hand - Walk animation
+  main-hand:
+    frames:
+      frame_1:
+        material: WOODEN_SWORD
+        custom_model_data: 100200
+        duration: 5
+      frame_2:
+        material: WOODEN_SWORD
+        custom_model_data: 100201
+        duration: 5
+      frame_3:
+        material: WOODEN_SWORD
+        custom_model_data: 100202
+        duration: 5
+      frame_4:
+        material: WOODEN_SWORD
+        custom_model_data: 100203
+        duration: 5
