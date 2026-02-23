@@ -147,12 +147,16 @@ public class PlayerDataManager {
 
    public void setCurrentAmmo(Player player, int ammo) {
       String weaponUuid = this.getCurrentWeaponUuid(player);
+      this.plugin.debug("setCurrentAmmo: player=" + player.getName() + ", ammo=" + ammo + ", weaponUuid=" + weaponUuid);
       if (weaponUuid != null) {
          int oldAmmo = this.getAmmoForWeapon(weaponUuid);
          this.setAmmoForWeapon(weaponUuid, ammo);
+         this.plugin.debug("setCurrentAmmo: ammo changed for " + player.getName() + " (UUID: " + weaponUuid + "): " + oldAmmo + " -> " + ammo);
          if (oldAmmo != ammo) {
             this.plugin.debug("Ammo changed for " + player.getName() + " (UUID: " + weaponUuid + "): " + oldAmmo + " -> " + ammo);
          }
+      } else {
+         this.plugin.debug("setCurrentAmmo: weaponUuid is NULL for " + player.getName());
       }
 
    }

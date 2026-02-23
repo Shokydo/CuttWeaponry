@@ -152,6 +152,11 @@ public class AmmoSwapMenu implements InventoryHolder {
         // Get current ammo count before changing type
         PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
         int currentAmmo = pwd.getCurrentAmmo();
+        String weaponUuid = plugin.getPlayerDataManager().getCurrentWeaponUuid(player);
+        
+        plugin.debug("AmmoSwap: player=" + player.getName() + ", weaponId=" + weaponId);
+        plugin.debug("AmmoSwap: currentAmmo=" + currentAmmo + ", weaponUuid=" + weaponUuid);
+        plugin.debug("AmmoSwap: currentSelectedAmmo=" + currentSelectedAmmo);
         
         // Give player the remaining ammo from the magazine (using currently selected ammo type)
         if (currentAmmo > 0 && currentSelectedAmmo != null) {
@@ -162,6 +167,7 @@ public class AmmoSwapMenu implements InventoryHolder {
                 ammoStack.setAmount(currentAmmo);
                 player.getInventory().addItem(ammoStack);
                 player.sendMessage("§7Returned " + currentAmmo + " rounds to inventory");
+                plugin.debug("AmmoSwap: Returned " + currentAmmo + " rounds of " + currentSelectedAmmo);
             }
         }
 
@@ -169,8 +175,9 @@ public class AmmoSwapMenu implements InventoryHolder {
         plugin.getPlayerDataManager().setSelectedAmmoType(player, weaponId, ammoId);
         
         // Unload weapon (set ammo to 0)
-        plugin.debug("Unloading weapon: setting ammo from " + currentAmmo + " to 0");
+        plugin.debug("AmmoSwap: Unloading weapon: setting ammo from " + currentAmmo + " to 0");
         pwd.setCurrentAmmo(0);
+        plugin.debug("AmmoSwap: After setCurrentAmmo(0), currentAmmo=" + pwd.getCurrentAmmo());
         pwd.setReloading(false);
         
         // Update weapon NBT to clear current ammo UUID
