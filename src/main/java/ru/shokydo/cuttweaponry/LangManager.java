@@ -1,4 +1,4 @@
-﻿package ru.shokydo.cuttweaponry;
+package ru.shokydo.cuttweaponry;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -309,7 +309,7 @@ public class LangManager {
       if (message == null) {
          return "&cTranslation not found: " + path;
       } else {
-         message = message.replace("&", "В§");
+         message = message.replace("&", "§");
 
          Map.Entry entry;
          for(Iterator var5 = placeholders.entrySet().iterator(); var5.hasNext(); message = message.replace((CharSequence)entry.getKey(), (CharSequence)entry.getValue())) {

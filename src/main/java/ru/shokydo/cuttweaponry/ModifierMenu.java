@@ -128,13 +128,13 @@ public class ModifierMenu implements InventoryHolder {
 
       while(hexMatcher.find()) {
          String hex = hexMatcher.group(1) != null ? hexMatcher.group(1) : hexMatcher.group(2);
-         String minecraftHex = "В§x";
+         String minecraftHex = "§x";
          char[] var7 = hex.toCharArray();
          int var8 = var7.length;
 
          for(int var9 = 0; var9 < var8; ++var9) {
             char c = var7[var9];
-            minecraftHex = minecraftHex + "В§" + c;
+            minecraftHex = minecraftHex + "§" + c;
          }
 
          hexMatcher.appendReplacement(sb, minecraftHex);

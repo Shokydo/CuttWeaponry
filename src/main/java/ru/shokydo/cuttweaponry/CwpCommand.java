@@ -1,4 +1,4 @@
-﻿package ru.shokydo.cuttweaponry;
+package ru.shokydo.cuttweaponry;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -182,9 +182,9 @@ public class CwpCommand implements CommandExecutor, TabCompleter {
       sender.sendMessage(this.plugin.getLangManager().getMessage("commands.help.give"));
       sender.sendMessage(this.plugin.getLangManager().getMessage("commands.help.give_gun"));
       sender.sendMessage(this.plugin.getLangManager().getMessage("commands.help.give_ammo"));
-      sender.sendMessage("В§6/cwp give modifier В§7<class> <modifier_id> <player> В§8- В§7Give modifier to player");
-      sender.sendMessage("В§6/cwp modifiers В§8- В§7Open modifier menu for weapon in hand");
-      sender.sendMessage("В§6/cwp ammoswap В§8- В§7Open ammo selection menu for weapon in hand");
+      sender.sendMessage("§6/cwp give modifier §7<class> <modifier_id> <player> §8- §7Give modifier to player");
+      sender.sendMessage("§6/cwp modifiers §8- §7Open modifier menu for weapon in hand");
+      sender.sendMessage("§6/cwp ammoswap §8- §7Open ammo selection menu for weapon in hand");
       sender.sendMessage(this.plugin.getLangManager().getMessage("commands.help.reload"));
       sender.sendMessage(this.plugin.getLangManager().getMessage("commands.help.lang"));
       sender.sendMessage(this.plugin.getLangManager().getMessage("commands.help.help"));
@@ -285,8 +285,8 @@ public class CwpCommand implements CommandExecutor, TabCompleter {
 
    private boolean handleGiveModifier(CommandSender sender, String[] args) {
       if (args.length < 5) {
-         sender.sendMessage("В§cUsage: /cwp give modifier <class> <modifier_id> <player>");
-         sender.sendMessage("В§eAvailable modifiers: " + String.join(", ", this.plugin.getModifierManager().getModifiers().keySet()));
+         sender.sendMessage("§cUsage: /cwp give modifier <class> <modifier_id> <player>");
+         sender.sendMessage("§eAvailable modifiers: " + String.join(", ", this.plugin.getModifierManager().getModifiers().keySet()));
          return true;
       } else {
          String modifierClass = args[2];
@@ -294,22 +294,22 @@ public class CwpCommand implements CommandExecutor, TabCompleter {
          String playerName = args[4];
          Player target = Bukkit.getPlayer(playerName);
          if (target == null) {
-            sender.sendMessage("В§cPlayer not found: " + playerName);
+            sender.sendMessage("§cPlayer not found: " + playerName);
             return true;
          } else {
             Modifier modifier = this.plugin.getModifierManager().getModifier(modifierId);
             if (modifier == null) {
-               sender.sendMessage("В§cModifier not found: " + modifierId);
-               sender.sendMessage("В§eAvailable modifiers: " + String.join(", ", this.plugin.getModifierManager().getModifiers().keySet()));
+               sender.sendMessage("§cModifier not found: " + modifierId);
+               sender.sendMessage("§eAvailable modifiers: " + String.join(", ", this.plugin.getModifierManager().getModifiers().keySet()));
                return true;
             } else if (!modifier.getModifierClass().equalsIgnoreCase(modifierClass)) {
                String var10001 = modifier.getModifierClass();
-               sender.sendMessage("В§cModifier class mismatch! Expected: " + var10001 + ", got: " + modifierClass);
+               sender.sendMessage("§cModifier class mismatch! Expected: " + var10001 + ", got: " + modifierClass);
                return true;
             } else {
                target.getInventory().addItem(new ItemStack[]{modifier.toItemStack()});
-               sender.sendMessage("В§aGiven modifier В§6" + modifierId + " В§ato В§6" + playerName);
-               target.sendMessage("В§aYou received modifier: В§6" + modifier.getName());
+               sender.sendMessage("§aGiven modifier §6" + modifierId + " §ato §6" + playerName);
+               target.sendMessage("§aYou received modifier: §6" + modifier.getName());
                return true;
             }
          }
@@ -318,7 +318,7 @@ public class CwpCommand implements CommandExecutor, TabCompleter {
 
    private boolean handleModifiersCommand(CommandSender sender, String[] args) {
       if (!(sender instanceof Player player)) {
-         sender.sendMessage("В§cOnly players can use this command!");
+         sender.sendMessage("§cOnly players can use this command!");
          return true;
       } else {
          ItemStack weaponItem = player.getInventory().getItemInMainHand();
@@ -327,12 +327,12 @@ public class CwpCommand implements CommandExecutor, TabCompleter {
             String gunId = (String)weaponItem.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
             if (gunId != null && !gunId.isEmpty()) {
                if (!this.plugin.getConfig().getBoolean("modifiers-enabled", true)) {
-                  sender.sendMessage("В§cModifiers are disabled!");
+                  sender.sendMessage("§cModifiers are disabled!");
                   return true;
                } else {
                   Weapon weapon = this.plugin.getWeaponManager().getWeapon(gunId);
                   if (weapon == null) {
-                     sender.sendMessage("В§cWeapon not found: " + gunId);
+                     sender.sendMessage("§cWeapon not found: " + gunId);
                      return true;
                   } else {
                      ModifierMenu menu = new ModifierMenu(this.plugin, player, gunId, weaponItem);
@@ -341,11 +341,11 @@ public class CwpCommand implements CommandExecutor, TabCompleter {
                   }
                }
             } else {
-               sender.sendMessage("В§cYou must hold a valid weapon!");
+               sender.sendMessage("§cYou must hold a valid weapon!");
                return true;
             }
          } else {
-            sender.sendMessage("В§cYou must hold a weapon in your main hand!");
+            sender.sendMessage("§cYou must hold a weapon in your main hand!");
             return true;
          }
       }
@@ -353,13 +353,13 @@ public class CwpCommand implements CommandExecutor, TabCompleter {
 
    private boolean handleAmmoSwapCommand(CommandSender sender, String[] args) {
       if (!(sender instanceof Player player)) {
-         sender.sendMessage("В§cOnly players can use this command!");
+         sender.sendMessage("§cOnly players can use this command!");
          return true;
       } else {
          // Only allow ammo swap in SURVIVAL and ADVENTURE mode
          if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL && 
              player.getGameMode() != org.bukkit.GameMode.ADVENTURE) {
-            sender.sendMessage("В§cAmmo swap is only available in Survival and Adventure mode!");
+            sender.sendMessage("§cAmmo swap is only available in Survival and Adventure mode!");
             return true;
          }
          
@@ -369,15 +369,15 @@ public class CwpCommand implements CommandExecutor, TabCompleter {
             String gunId = (String)weaponItem.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
             if (gunId != null && !gunId.isEmpty()) {
                if (!this.plugin.getConfig().getBoolean("more-ammo", false)) {
-                  sender.sendMessage("В§cAmmo swap is disabled!");
+                  sender.sendMessage("§cAmmo swap is disabled!");
                   return true;
                } else {
                   Weapon weapon = this.plugin.getWeaponManager().getWeapon(gunId);
                   if (weapon == null) {
-                     sender.sendMessage("В§cWeapon not found: " + gunId);
+                     sender.sendMessage("§cWeapon not found: " + gunId);
                      return true;
                   } else if (weapon.getAmmoConfig().getAmmoTypes().size() <= 1) {
-                     sender.sendMessage("В§cThis weapon only supports one ammo type!");
+                     sender.sendMessage("§cThis weapon only supports one ammo type!");
                      return true;
                   } else {
                      AmmoSwapMenu menu = new AmmoSwapMenu(this.plugin, player, gunId);
@@ -386,11 +386,11 @@ public class CwpCommand implements CommandExecutor, TabCompleter {
                   }
                }
             } else {
-               sender.sendMessage("В§cYou must hold a valid weapon!");
+               sender.sendMessage("§cYou must hold a valid weapon!");
                return true;
             }
          } else {
-            sender.sendMessage("В§cYou must hold a weapon in your main hand!");
+            sender.sendMessage("§cYou must hold a weapon in your main hand!");
             return true;
          }
       }
