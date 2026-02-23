@@ -138,42 +138,46 @@ public class KeyBindManager implements Listener {
       if (e.getClickedInventory().getType() != org.bukkit.event.inventory.InventoryType.PLAYER) return;
 
       Player player = (Player) e.getWhoClicked();
-      
+
       // Only allow ammo swap in SURVIVAL and ADVENTURE mode
-      if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL && 
+      if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL &&
           player.getGameMode() != org.bukkit.GameMode.ADVENTURE) {
          return;
       }
-      
-      boolean isLeftClick = e.isLeftClick();
-      boolean isRightClick = e.isRightClick();
 
-      // Handle ammo swap via inventory click
+      boolean isLeftClick = e.getClick().name().contains("LEFT");
+      boolean isRightClick = e.getClick().name().contains("RIGHT");
+
+      // Handle ammo swap via inventory click - ONLY when clicking on a weapon
       if ("LEFT_CLICK_INVENTORY".equals(this.ammoSwapKey) && isLeftClick) {
-         this.handleAmmoSwap(player);
-         e.setCancelled(true);
-         return;
+         ItemStack clickedItem = e.getCurrentItem();
+         if (clickedItem != null && clickedItem.hasItemMeta()) {
+            NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttWeaponry.class), "gun_id");
+            String gunId = (String)clickedItem.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+            if (gunId != null && !gunId.isEmpty()) {
+               this.handleAmmoSwap(player, gunId);
+               e.setCancelled(true);
+               return;
+            }
+         }
       }
       if ("RIGHT_CLICK_INVENTORY".equals(this.ammoSwapKey) && isRightClick) {
-         this.handleAmmoSwap(player);
-         e.setCancelled(true);
-         return;
+         ItemStack clickedItem = e.getCurrentItem();
+         if (clickedItem != null && clickedItem.hasItemMeta()) {
+            NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttWeaponry.class), "gun_id");
+            String gunId = (String)clickedItem.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+            if (gunId != null && !gunId.isEmpty()) {
+               this.handleAmmoSwap(player, gunId);
+               e.setCancelled(true);
+               return;
+            }
+         }
       }
    }
 
 
    private void handleAmmoSwap(Player player) {
-      // Only allow ammo swap in SURVIVAL and ADVENTURE mode
-      if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL && 
-          player.getGameMode() != org.bukkit.GameMode.ADVENTURE) {
-         return;
-      }
-      
-      PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
-      if (pwd.isReloading()) {
-         return;
-      }
-
+      // Get gun from main hand
       ItemStack hand = player.getInventory().getItemInMainHand();
       if (hand == null || !hand.hasItemMeta()) {
          return;
@@ -182,6 +186,21 @@ public class KeyBindManager implements Listener {
       NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttWeaponry.class), "gun_id");
       String gunId = (String)hand.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
       if (gunId == null || gunId.isEmpty()) {
+         return;
+      }
+
+      this.handleAmmoSwap(player, gunId);
+   }
+
+   private void handleAmmoSwap(Player player, String gunId) {
+      // Only allow ammo swap in SURVIVAL and ADVENTURE mode
+      if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL &&
+          player.getGameMode() != org.bukkit.GameMode.ADVENTURE) {
+         return;
+      }
+
+      PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+      if (pwd.isReloading()) {
          return;
       }
 
