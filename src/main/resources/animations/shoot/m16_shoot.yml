@@ -2,27 +2,22 @@
 # Changes material during shooting
 m16_shoot:
   off-hand-toggle: false
-  
-  # Main Hand - Shoot animation
+
+  # Main Hand - Shoot animation with material changes
   main-hand:
     frames:
       frame_1:
         material: WOODEN_SWORD
-        custom_model_data: 110100
         duration: 2
       frame_2:
-        material: WOODEN_SWORD
-        custom_model_data: 110101
+        material: STONE_SWORD
         duration: 2
       frame_3:
-        material: WOODEN_SWORD
-        custom_model_data: 110102
+        material: IRON_SWORD
         duration: 2
       frame_4:
-        material: WOODEN_SWORD
-        custom_model_data: 110103
+        material: GOLDEN_SWORD
         duration: 2
       frame_5:
-        material: WOODEN_SWORD
-        custom_model_data: 110104
+        material: DIAMOND_SWORD
         duration: 2

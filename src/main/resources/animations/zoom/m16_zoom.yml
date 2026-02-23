@@ -2,27 +2,22 @@
 # Changes material while zooming
 m16_zoom:
   off-hand-toggle: false
-  
-  # Main Hand - Zoom animation
+
+  # Main Hand - Zoom animation with material changes
   main-hand:
     frames:
       frame_1:
         material: WOODEN_SWORD
-        custom_model_data: 110400
         duration: 2
       frame_2:
-        material: WOODEN_SWORD
-        custom_model_data: 110401
+        material: STONE_SWORD
         duration: 2
       frame_3:
-        material: WOODEN_SWORD
-        custom_model_data: 110402
+        material: IRON_SWORD
         duration: 2
       frame_4:
-        material: WOODEN_SWORD
-        custom_model_data: 110403
+        material: GOLDEN_SWORD
         duration: 2
       frame_5:
-        material: WOODEN_SWORD
-        custom_model_data: 110404
+        material: DIAMOND_SWORD
         duration: 2

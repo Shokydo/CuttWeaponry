@@ -2,27 +2,22 @@
 # Changes material during shooting
 shotgun_shoot:
   off-hand-toggle: false
-  
-  # Main Hand - Shoot animation
+
+  # Main Hand - Shoot animation with material changes
   main-hand:
     frames:
       frame_1:
         material: WOODEN_SWORD
-        custom_model_data: 120100
         duration: 3
       frame_2:
-        material: WOODEN_SWORD
-        custom_model_data: 120101
+        material: STONE_SWORD
         duration: 3
       frame_3:
-        material: WOODEN_SWORD
-        custom_model_data: 120102
+        material: IRON_SWORD
         duration: 3
       frame_4:
-        material: WOODEN_SWORD
-        custom_model_data: 120103
+        material: GOLDEN_SWORD
         duration: 3
       frame_5:
-        material: WOODEN_SWORD
-        custom_model_data: 120104
+        material: DIAMOND_SWORD
         duration: 3

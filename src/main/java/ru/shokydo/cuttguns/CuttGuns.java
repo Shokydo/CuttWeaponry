@@ -30,7 +30,7 @@ public class CuttGuns extends JavaPlugin {
    private String emptyPlaceholder;
    private boolean debugMode;
    private AmmoMenuManager ammoMenuManager;
-   private PreviewAnimationHandler previewAnimationHandler;
+   private EquipAnimationHandler equipAnimationHandler;
 
    public CuttGuns() {
    }
@@ -47,7 +47,7 @@ public class CuttGuns extends JavaPlugin {
       this.modifierManager = new ModifierManager(this);
       this.ammoMenuManager = new AmmoMenuManager(this);
       this.ammoMenuManager.loadMenus();
-      this.previewAnimationHandler = new PreviewAnimationHandler(this);
+      this.equipAnimationHandler = new EquipAnimationHandler(this);
       this.shootHandler = new ShootHandler(this);
       this.movementListener = new MovementListener(this);
       this.crossbowAnimationHandler = new CrossbowAnimationHandler(this);
@@ -99,7 +99,7 @@ public class CuttGuns extends JavaPlugin {
       (new File(dataFolder, "animations/shoot")).mkdirs();
       (new File(dataFolder, "animations/walk")).mkdirs();
       (new File(dataFolder, "animations/zoom")).mkdirs();
-      (new File(dataFolder, "animations/preview")).mkdirs();
+      (new File(dataFolder, "animations/equip")).mkdirs();
       (new File(dataFolder, "lang")).mkdirs();
       (new File(dataFolder, "modifiers")).mkdirs();
       (new File(dataFolder, "modifiers/modifiers_guns")).mkdirs();
@@ -175,9 +175,9 @@ public class CuttGuns extends JavaPlugin {
          modifiersFolder.mkdirs();
       }
 
-      File previewFolder = new File(dataFolder, "animations/preview");
-      if (previewFolder.exists() && previewFolder.list().length == 0) {
-         this.copyResource("animations/preview/ak47_preview.yml", new File(previewFolder, "ak47_preview.yml"));
+      File equipFolder = new File(dataFolder, "animations/equip");
+      if (equipFolder.exists() && equipFolder.list().length == 0) {
+         this.copyResource("animations/equip/ak47_equip.yml", new File(equipFolder, "ak47_equip.yml"));
       }
 
       File modifiersExamplesFile = new File(modifiersFolder, "modifiers_examples.yml");
@@ -362,7 +362,7 @@ public class CuttGuns extends JavaPlugin {
       return this.ammoMenuManager != null ? this.ammoMenuManager.getMenuConfig(gunId) : null;
    }
 
-   public PreviewAnimationHandler getPreviewAnimationHandler() {
-      return this.previewAnimationHandler;
+   public EquipAnimationHandler getEquipAnimationHandler() {
+      return this.equipAnimationHandler;
    }
 }

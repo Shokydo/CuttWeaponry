@@ -178,7 +178,7 @@ public class Weapon {
       private final Material material;
       private final int customModelData;
       private final Integer zoomCustomModelData;
-      private final int previewDuration;
+      private final int equipDuration;
 
       public WeaponHandConfig(ConfigurationSection section) {
          this.name = this.parseColors(section.getString("name", ""));
@@ -186,7 +186,7 @@ public class Weapon {
          this.material = Material.getMaterial(section.getString("material", "STICK").toUpperCase());
          this.customModelData = section.getInt("custom_model_data", 0);
          this.zoomCustomModelData = section.contains("zoom_custom_model_data") ? section.getInt("zoom_custom_model_data") : null;
-         this.previewDuration = section.getInt("preview-duration", 20);
+         this.equipDuration = section.getInt("equip-duration", 20);
       }
 
       private List<String> parseLore(List<String> lore) {
@@ -240,8 +240,8 @@ public class Weapon {
          return this.zoomCustomModelData;
       }
 
-      public int getPreviewDuration() {
-         return this.previewDuration;
+      public int getEquipDuration() {
+         return this.equipDuration;
       }
    }
 
@@ -251,8 +251,8 @@ public class Weapon {
       private final String zoom;
       private final String walk;
       private final String jump;
-      private final String preview;
-      private final int previewDuration;
+      private final String equip;
+      private final int equipDuration;
 
       public AnimationConfig(ConfigurationSection section) {
          if (section == null) {
@@ -261,16 +261,16 @@ public class Weapon {
             this.zoom = "";
             this.walk = "";
             this.jump = "";
-            this.preview = "";
-            this.previewDuration = 20;
+            this.equip = "";
+            this.equipDuration = 20;
          } else {
             this.shoot = section.getString("shoot", "");
             this.reload = section.getString("reload", "");
             this.zoom = section.getString("zoom", "");
             this.walk = section.getString("walk", "");
             this.jump = section.getString("jump", "");
-            this.preview = section.getString("preview", "");
-            this.previewDuration = section.getInt("preview-duration", 20);
+            this.equip = section.getString("equip", "");
+            this.equipDuration = section.getInt("equip-duration", 20);
          }
       }
 
@@ -294,12 +294,12 @@ public class Weapon {
          return this.jump;
       }
 
-      public String getPreview() {
-         return this.preview;
+      public String getEquip() {
+         return this.equip;
       }
 
-      public int getPreviewDuration() {
-         return this.previewDuration;
+      public int getEquipDuration() {
+         return this.equipDuration;
       }
    }
 

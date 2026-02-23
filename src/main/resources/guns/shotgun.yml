@@ -1,18 +1,24 @@
 shotgun:
-  name: "<#FFFF55>Shotgun"
-  lore:
-    - "<#AAAAAA>Combat shotgun"
-    - "<#FFFF55>Damage: <#FFFFFF>8 (x8 pellets)"
-    - "<#FFFF55>Effective at close range"
-  material: "WOODEN_SWORD"
-  custom_model_data: 1201
-  zoom_custom_model_data: 1202
+  # Off-hand toggle (false = off-hand отключен)
+  off-hand-toggle: false
+
+  # Main Hand Configuration
+  main-hand:
+    name: "<#FFFF55>Shotgun"
+    lore:
+      - "<#AAAAAA>Combat shotgun"
+      - "<#FFFF55>Damage: <#FFFFFF>8 (x8 pellets)"
+      - "<#FFFF55>Effective at close range"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1201
+    zoom_custom_model_data: 1202
 
   animations:
     shoot: shotgun_shoot
     reload: shotgun_reload
     zoom: shotgun_zoom
     walk: shotgun_walk
+    equip: shotgun_equip
 
   # Weapon shooting parameters
   shoot:
@@ -20,16 +26,16 @@ shotgun:
     shoot-delay: 20
     multi-delay: 0
     multi-shots: 1
-    
+
     # Reload parameters
     reload-delay: 60
     reload-sound: "minecraft:item.crossbow.loading_start"
-    
+
     # Zoom parameters
     zoom-effect: 1
     zoom-reload: false
     zoom-sound: "minecraft:item.spyglass.use"
-    
+
     # Charge parameters (not used for multi)
     charge-size: 100
     charge-per-tick: 1
@@ -37,6 +43,9 @@ shotgun:
     charge-decay-per-tick: 1
     charge-auto-shoot: false
     charge-shoot-delay: 1
+
+    # Equip parameters
+    equip-duration: 20
 
   ammo:
     max-ammo: 8

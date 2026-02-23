@@ -2,87 +2,40 @@
 # Changes material during reload
 ak47_reload:
   off-hand-toggle: false
-  
-  # Main Hand - Reload animation
+
+  # Main Hand - Reload animation with material changes
   main-hand:
     frames:
       frame_1:
         material: WOODEN_SWORD
-        custom_model_data: 100000
         duration: 2
       frame_2:
-        material: WOODEN_SWORD
-        custom_model_data: 100001
+        material: STONE_SWORD
         duration: 2
       frame_3:
-        material: WOODEN_SWORD
-        custom_model_data: 100002
+        material: IRON_SWORD
         duration: 2
       frame_4:
-        material: WOODEN_SWORD
-        custom_model_data: 100003
+        material: GOLDEN_SWORD
         duration: 2
       frame_5:
-        material: WOODEN_SWORD
-        custom_model_data: 100004
+        material: DIAMOND_SWORD
         duration: 2
       frame_6:
-        material: WOODEN_SWORD
-        custom_model_data: 100005
+        material: NETHERITE_SWORD
         duration: 2
       frame_7:
-        material: WOODEN_SWORD
-        custom_model_data: 100006
+        material: DIAMOND_SWORD
         duration: 2
       frame_8:
-        material: WOODEN_SWORD
-        custom_model_data: 100007
+        material: GOLDEN_SWORD
         duration: 2
       frame_9:
-        material: WOODEN_SWORD
-        custom_model_data: 100008
+        material: IRON_SWORD
         duration: 2
       frame_10:
-        material: WOODEN_SWORD
-        custom_model_data: 100009
+        material: STONE_SWORD
         duration: 2
       frame_11:
         material: WOODEN_SWORD
-        custom_model_data: 100010
-        duration: 2
-      frame_12:
-        material: WOODEN_SWORD
-        custom_model_data: 100011
-        duration: 2
-      frame_13:
-        material: WOODEN_SWORD
-        custom_model_data: 100012
-        duration: 2
-      frame_14:
-        material: WOODEN_SWORD
-        custom_model_data: 100013
-        duration: 2
-      frame_15:
-        material: WOODEN_SWORD
-        custom_model_data: 100014
-        duration: 2
-      frame_16:
-        material: WOODEN_SWORD
-        custom_model_data: 100015
-        duration: 2
-      frame_17:
-        material: WOODEN_SWORD
-        custom_model_data: 100016
-        duration: 2
-      frame_18:
-        material: WOODEN_SWORD
-        custom_model_data: 100017
-        duration: 2
-      frame_19:
-        material: WOODEN_SWORD
-        custom_model_data: 100018
-        duration: 2
-      frame_20:
-        material: WOODEN_SWORD
-        custom_model_data: 100019
         duration: 2

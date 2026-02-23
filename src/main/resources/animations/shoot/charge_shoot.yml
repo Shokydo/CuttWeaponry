@@ -1,28 +1,26 @@
 # Charge Rifle Shoot Animation
-# Changes material during shooting
+# Changes material during shooting (charge effect)
 charge_shoot:
   off-hand-toggle: false
-  
-  # Main Hand - Shoot animation
+
+  # Main Hand - Shoot animation with material changes
   main-hand:
     frames:
       frame_1:
         material: WOODEN_SWORD
-        custom_model_data: 140100
         duration: 5
       frame_2:
-        material: WOODEN_SWORD
-        custom_model_data: 140101
+        material: STONE_SWORD
         duration: 5
       frame_3:
-        material: WOODEN_SWORD
-        custom_model_data: 140102
+        material: IRON_SWORD
         duration: 5
       frame_4:
-        material: WOODEN_SWORD
-        custom_model_data: 140103
+        material: GOLDEN_SWORD
         duration: 5
       frame_5:
-        material: WOODEN_SWORD
-        custom_model_data: 140104
+        material: DIAMOND_SWORD
+        duration: 5
+      frame_6:
+        material: NETHERITE_SWORD
         duration: 5

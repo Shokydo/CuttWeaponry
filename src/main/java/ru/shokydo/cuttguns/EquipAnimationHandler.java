@@ -5,25 +5,25 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 
-public class PreviewAnimationHandler {
+public class EquipAnimationHandler {
     private final CuttGuns plugin;
 
-    public PreviewAnimationHandler(CuttGuns plugin) {
+    public EquipAnimationHandler(CuttGuns plugin) {
         this.plugin = plugin;
     }
 
-    public void playPreview(Player player, Weapon weapon) {
-        String previewAnimId = weapon.getAnimationConfig().getPreview();
-        if (previewAnimId == null || previewAnimId.isEmpty()) {
+    public void playEquip(Player player, Weapon weapon) {
+        String equipAnimId = weapon.getAnimationConfig().getEquip();
+        if (equipAnimId == null || equipAnimId.isEmpty()) {
             return;
         }
 
-        WalkAnimation previewAnim = plugin.getWeaponManager().getWalkAnimation(previewAnimId);
-        if (previewAnim == null || previewAnim.getFrames().isEmpty()) {
+        WalkAnimation equipAnim = plugin.getWeaponManager().getWalkAnimation(equipAnimId);
+        if (equipAnim == null || equipAnim.getFrames().isEmpty()) {
             return;
         }
 
-        int previewDuration = weapon.getAnimationConfig().getPreviewDuration();
+        int equipDuration = weapon.getAnimationConfig().getEquipDuration();
         ItemStack hand = player.getInventory().getItemInMainHand();
         if (hand == null || !hand.hasItemMeta()) {
             return;
@@ -31,16 +31,16 @@ public class PreviewAnimationHandler {
 
         ItemMeta meta = hand.getItemMeta();
         int originalCMD = meta.hasCustomModelData() ? meta.getCustomModelData() : 0;
-        
-        // Set preview cooldown - player cannot shoot during this time
+
+        // Set equip cooldown - player cannot shoot during this time
         PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
         long currentTick = plugin.getServer().getCurrentTick();
-        pwd.setPreviewCooldownTick(currentTick + previewDuration);
+        pwd.setEquipCooldownTick(currentTick + equipDuration);
 
         new BukkitRunnable() {
             int frameIndex = 0;
             int ticksPlayed = 0;
-            final int totalFrames = previewAnim.getFrames().size();
+            final int totalFrames = equipAnim.getFrames().size();
 
             @Override
             public void run() {
@@ -50,7 +50,7 @@ public class PreviewAnimationHandler {
                 }
 
                 if (frameIndex < totalFrames) {
-                    AnimationFrame frame = previewAnim.getFrames().get(frameIndex);
+                    AnimationFrame frame = equipAnim.getFrames().get(frameIndex);
                     if (frame.getMaterial() != null) {
                         hand.setType(frame.getMaterial());
                     }
@@ -61,7 +61,7 @@ public class PreviewAnimationHandler {
                 }
 
                 ticksPlayed++;
-                if (ticksPlayed >= previewDuration) {
+                if (ticksPlayed >= equipDuration) {
                     // Restore original model
                     meta.setCustomModelData(originalCMD);
                     hand.setItemMeta(meta);

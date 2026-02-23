@@ -1,48 +1,50 @@
 # =====================================================
 # MODIFIERS - ПОЛНЫЙ СПИСОК ПОДДЕРЖИВАЕМЫХ ХАРАКТЕРИСТИК
+# MODIFIERS - COMPLETE LIST OF SUPPORTED CHARACTERISTICS
 # =====================================================
 #
-# Типы модификаторов:
-#   - add       : Базовое значение + number
-#   - multiplier: Базовое значение × number
-#   - set       : Установить значение (для boolean и string)
+# Типы модификаторов / Modifier Types:
+#   - add       : Базовое значение + number / Base value + number
+#   - multiplier: Базовое значение × number / Base value × number
+#   - set       : Установить значение (для boolean и string) / Set value (for boolean and string)
 #
-# Характеристики для патронов (ammo):
-#   - recoil               : Отдача
-#   - spread               : Разброс
-#   - zoom-recoil          : Отдача в зуме
-#   - zoom-spread          : Разброс в зуме
-#   - walk-recoil          : Множитель отдачи при движении
-#   - walk-spread          : Множитель разброса при движении
-#   - sneak-recoil         : Множитель отдачи при приседании
-#   - sneak-spread         : Множитель разброса при приседании
-#   - damage               : Урон
-#   - max-range            : Максимальная дальность
-#   - max-ammo             : Размер магазина
-#   - amount               : Количество пуль за выстрел (дробь)
-#   - amount-fov           : Угол разброса для дроби
-#   - shoot-sound          : Звук выстрела (type: set, value: "звук")
-#   - zoom-effect          : Эффект зума (число)
-#   - zoom-reload          : Перезарядка в зуме (type: set, number: 1/0)
-#   - zoom-sound           : Звук зума (type: set, value: "звук")
-#   - shoot-delay          : Задержка между выстрелами
-#   - multi-delay          : Задержка между выстрелами в мульти-режиме
-#   - multi-shots          : Количество выстрелов в мульти-режиме
-#   - charge-size          : Размер заряда
-#   - charge-per-tick      : Зарядка за тик
-#   - charge-delay-to-decay: Задержка до спада заряда
-#   - charge-decay-per-tick: Спад заряда за тик
-#   - charge-auto-shoot    : Автовыстрел при полном заряде (type: set, number: 1/0)
-#   - charge-shoot-delay   : Задержка автовыстрела заряда
-#   - reload-delay         : Задержка перезарядки
-#   - reload-sound         : Звук перезарядки (type: set, value: "звук")
+# Характеристики для патронов / Ammo Characteristics:
+#   - recoil               : Отдача / Recoil
+#   - spread               : Разброс / Spread
+#   - zoom-recoil          : Отдача в зуме / Recoil while zoomed
+#   - zoom-spread          : Разброс в зуме / Spread while zoomed
+#   - walk-recoil          : Множитель отдачи при движении / Recoil multiplier while walking
+#   - walk-spread          : Множитель разброса при движении / Spread multiplier while walking
+#   - sneak-recoil         : Множитель отдачи при приседании / Recoil multiplier while sneaking
+#   - sneak-spread         : Множитель разброса при приседании / Spread multiplier while sneaking
+#   - damage               : Урон / Damage
+#   - max-range            : Максимальная дальность / Maximum range
+#   - max-ammo             : Размер магазина / Magazine size
+#   - amount               : Количество пуль за выстрел (дробь) / Projectiles per shot (shotgun)
+#   - amount-fov           : Угол разброса для дроби / Spread angle for projectiles
+#   - shoot-sound          : Звук выстрела (type: set, value: "звук") / Shoot sound (type: set, value: "sound")
+#   - zoom-effect          : Эффект зума (число) / Zoom effect (number)
+#   - zoom-reload          : Перезарядка в зуме (type: set, number: 1/0) / Reload while zoomed (type: set, number: 1/0)
+#   - zoom-sound           : Звук зума (type: set, value: "звук") / Zoom sound (type: set, value: "sound")
+#   - shoot-delay          : Задержка между выстрелами / Delay between shots
+#   - multi-delay          : Задержка между выстрелами в мульти-режиме / Delay between shots in multi-mode
+#   - multi-shots          : Количество выстрелов в мульти-режиме / Number of shots in multi-mode
+#   - charge-size          : Размер заряда / Charge size
+#   - charge-per-tick      : Зарядка за тик / Charge per tick
+#   - charge-delay-to-decay: Задержка до спада заряда / Delay until charge decay
+#   - charge-decay-per-tick: Спад заряда за тик / Charge decay per tick
+#   - charge-auto-shoot    : Автовыстрел при полном заряде (type: set, number: 1/0) / Auto-shoot at full charge (type: set, number: 1/0)
+#   - charge-shoot-delay   : Задержка автовыстрела заряда / Auto-shoot delay for charge
+#   - reload-delay         : Задержка перезарядки / Reload delay
+#   - reload-sound         : Звук перезарядки (type: set, value: "звук") / Reload sound (type: set, value: "sound")
+#   - equip-duration       : Длительность анимации экипировки (ticks) / Equip animation duration (ticks)
 #
-# Формат модификатора:
+# Формат модификатора / Modifier Format:
 #   modifier_X:
 #     type: add/multiplier/set
-#     line: характеристика
-#     number: числовое значение (для add/multiplier)
-#     value: строковое значение (для set со звуками)
+#     line: характеристика / characteristic
+#     number: числовое значение (для add/multiplier) / numeric value (for add/multiplier)
+#     value: строковое значение (для set со звуками) / string value (for set with sounds)
 #
 # =====================================================
 
@@ -336,6 +338,24 @@ module_quick_reload:
       type: set
       line: reload-sound
       value: "minecraft:block.wool.place"
+
+# Quick Equip Module
+module_quick_equip:
+  modifier-class: module
+  name: "&bQuick Equip Module"
+  lore:
+    - "&7Faster equip animation"
+    - "&7Reduce equip time by 30%"
+  material: RABBIT_FOOT
+  custom_model_data: 860
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: multiplier
+      line: equip-duration
+      number: 0.7
 
 # Shotgun Slug
 shotgun_slug:

@@ -1,19 +1,25 @@
 charge_rifle_auto:
-  name: "<#55FFFF>Charge Rifle (Auto)"
-  lore:
-    - "<#AAAAAA>Energy rifle with automatic fire"
-    - "<#55FFFF>Damage: <#FFFFFF>30 (charged)"
-    - "<#55FFFF>Hold RMB to charge and fire"
-    - "<#55FFFF>Release for 30 tick cooldown"
-  material: "WOODEN_SWORD"
-  custom_model_data: 1411
-  zoom_custom_model_data: 1412
+  # Off-hand toggle (false = off-hand отключен)
+  off-hand-toggle: false
+
+  # Main Hand Configuration
+  main-hand:
+    name: "<#55FFFF>Charge Rifle (Auto)"
+    lore:
+      - "<#AAAAAA>Energy rifle with automatic fire"
+      - "<#55FFFF>Damage: <#FFFFFF>30 (charged)"
+      - "<#55FFFF>Hold RMB to charge and fire"
+      - "<#55FFFF>Release for 30 tick cooldown"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1411
+    zoom_custom_model_data: 1412
 
   animations:
     shoot: charge_shoot
     reload: charge_reload
     zoom: charge_zoom
     walk: charge_walk
+    equip: charge_equip
 
   # Weapon shooting parameters
   shoot:
@@ -28,20 +34,23 @@ charge_rifle_auto:
     charge-shoot-delay: 5
     recoil: 0.2
     spread: 0.05
-    
+
     # Reload parameters
     reload-delay: 80
     reload-sound: "minecraft:block.respawn_anchor.charge"
-    
+
     # Zoom parameters
     zoom-effect: 2
     zoom-reload: true
     zoom-sound: "minecraft:block.respawn_anchor.charge"
-    
+
     # Multi-shot parameters (not used for charge-auto)
     multi-delay: 0
     multi-shots: 1
-    
+
+    # Equip parameters
+    equip-duration: 20
+
     charge-effect:
       effect_1:
         min-charge: 0

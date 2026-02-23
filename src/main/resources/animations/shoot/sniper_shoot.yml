@@ -2,27 +2,22 @@
 # Changes material during shooting
 sniper_shoot:
   off-hand-toggle: false
-  
-  # Main Hand - Shoot animation
+
+  # Main Hand - Shoot animation with material changes
   main-hand:
     frames:
       frame_1:
         material: WOODEN_SWORD
-        custom_model_data: 130100
         duration: 4
       frame_2:
-        material: WOODEN_SWORD
-        custom_model_data: 130101
+        material: STONE_SWORD
         duration: 4
       frame_3:
-        material: WOODEN_SWORD
-        custom_model_data: 130102
+        material: IRON_SWORD
         duration: 4
       frame_4:
-        material: WOODEN_SWORD
-        custom_model_data: 130103
+        material: GOLDEN_SWORD
         duration: 4
       frame_5:
-        material: WOODEN_SWORD
-        custom_model_data: 130104
+        material: DIAMOND_SWORD
         duration: 4

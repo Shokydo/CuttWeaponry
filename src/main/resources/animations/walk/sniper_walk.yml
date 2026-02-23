@@ -2,23 +2,19 @@
 # Changes material while walking
 sniper_walk:
   off-hand-toggle: false
-  
-  # Main Hand - Walk animation
+
+  # Main Hand - Walk animation with material changes
   main-hand:
     frames:
       frame_1:
         material: WOODEN_SWORD
-        custom_model_data: 130200
         duration: 5
       frame_2:
-        material: WOODEN_SWORD
-        custom_model_data: 130201
+        material: STONE_SWORD
         duration: 5
       frame_3:
-        material: WOODEN_SWORD
-        custom_model_data: 130202
+        material: IRON_SWORD
         duration: 5
       frame_4:
-        material: WOODEN_SWORD
-        custom_model_data: 130203
+        material: STONE_SWORD
         duration: 5

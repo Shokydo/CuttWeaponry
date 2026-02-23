@@ -99,13 +99,13 @@ public class ShootHandler {
          this.plugin.debug("Weapon in hand is not valid");
          this.resetPlayerState(pwd, player);
       } else {
-         // Check preview cooldown - cannot shoot during preview animation
+         // Check equip cooldown - cannot shoot during equip animation
          long currentTick = (long)this.plugin.getServer().getCurrentTick();
-         if (currentTick < pwd.getPreviewCooldownTick()) {
-            this.plugin.debug("Cannot shoot during preview animation (cooldown: " + (pwd.getPreviewCooldownTick() - currentTick) + " ticks)");
+         if (currentTick < pwd.getEquipCooldownTick()) {
+            this.plugin.debug("Cannot shoot during equip animation (cooldown: " + (pwd.getEquipCooldownTick() - currentTick) + " ticks)");
             return;
          }
-         
+
          this.plugin.debug("Weapon type: " + String.valueOf(weapon.getShootConfig().getType()));
          if (weapon.getShootConfig().getType() == ShootType.MULTI) {
             if (isHeld) {
@@ -434,13 +434,13 @@ public class ShootHandler {
       } else if (pwd.isReloading()) {
          this.plugin.debug("Cannot shoot while reloading");
       } else {
-         // Check preview cooldown - cannot shoot during preview animation
+         // Check equip cooldown - cannot shoot during equip animation
          long currentTick = (long)this.plugin.getServer().getCurrentTick();
-         if (currentTick < pwd.getPreviewCooldownTick()) {
-            this.plugin.debug("Cannot shoot during preview animation (cooldown: " + (pwd.getPreviewCooldownTick() - currentTick) + " ticks)");
+         if (currentTick < pwd.getEquipCooldownTick()) {
+            this.plugin.debug("Cannot shoot during equip animation (cooldown: " + (pwd.getEquipCooldownTick() - currentTick) + " ticks)");
             return;
          }
-         
+
          Weapon weapon = this.plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
          if (weapon == null) {
             this.plugin.debug("Weapon is null");

@@ -1,18 +1,24 @@
 sniper:
-  name: "<#5555FF>AWP"
-  lore:
-    - "<#AAAAAA>Sniper rifle"
-    - "<#5555FF>Damage: <#FFFFFF>100"
-    - "<#5555FF>One shot, one kill"
-  material: "WOODEN_SWORD"
-  custom_model_data: 1301
-  zoom_custom_model_data: 1302
+  # Off-hand toggle (false = off-hand отключен)
+  off-hand-toggle: false
+
+  # Main Hand Configuration
+  main-hand:
+    name: "<#5555FF>AWP"
+    lore:
+      - "<#AAAAAA>Sniper rifle"
+      - "<#5555FF>Damage: <#FFFFFF>100"
+      - "<#5555FF>One shot, one kill"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1301
+    zoom_custom_model_data: 1302
 
   animations:
     shoot: sniper_shoot
     reload: sniper_reload
     zoom: sniper_zoom
     walk: sniper_walk
+    equip: sniper_equip
 
   # Weapon shooting parameters
   shoot:
@@ -39,6 +45,9 @@ sniper:
     charge-decay-per-tick: 1
     charge-auto-shoot: false
     charge-shoot-delay: 1
+
+    # Equip parameters
+    equip-duration: 20
 
   ammo:
     max-ammo: 5

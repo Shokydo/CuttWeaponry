@@ -1,26 +1,23 @@
 # AK47 Shoot Animation
-# off-hand-toggle: false (по умолчанию) - off-hand анимация отключена
+# Changes material during shooting
 ak47_shoot:
-  # Main Hand Animation Frames
+  off-hand-toggle: false
+
+  # Main Hand - Shoot animation with material changes
   main-hand:
     frames:
       frame_1:
         material: WOODEN_SWORD
-        custom_model_data: 100100
         duration: 2
       frame_2:
-        material: WOODEN_SWORD
-        custom_model_data: 100101
+        material: STONE_SWORD
         duration: 2
       frame_3:
-        material: WOODEN_SWORD
-        custom_model_data: 100102
+        material: IRON_SWORD
         duration: 2
       frame_4:
-        material: WOODEN_SWORD
-        custom_model_data: 100103
+        material: GOLDEN_SWORD
         duration: 2
       frame_5:
-        material: WOODEN_SWORD
-        custom_model_data: 100104
+        material: DIAMOND_SWORD
         duration: 2

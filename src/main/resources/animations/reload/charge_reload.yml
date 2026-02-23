@@ -1,88 +1,41 @@
 # Charge Rifle Reload Animation
-# Changes material during reload
+# Changes material during reload (energy charge effect)
 charge_reload:
   off-hand-toggle: false
-  
-  # Main Hand - Reload animation
+
+  # Main Hand - Reload animation with material changes
   main-hand:
     frames:
       frame_1:
         material: WOODEN_SWORD
-        custom_model_data: 140000
-        duration: 2
+        duration: 4
       frame_2:
-        material: WOODEN_SWORD
-        custom_model_data: 140001
-        duration: 2
+        material: STONE_SWORD
+        duration: 4
       frame_3:
-        material: WOODEN_SWORD
-        custom_model_data: 140002
-        duration: 2
+        material: IRON_SWORD
+        duration: 4
       frame_4:
-        material: WOODEN_SWORD
-        custom_model_data: 140003
-        duration: 2
+        material: GOLDEN_SWORD
+        duration: 4
       frame_5:
-        material: WOODEN_SWORD
-        custom_model_data: 140004
-        duration: 2
+        material: DIAMOND_SWORD
+        duration: 4
       frame_6:
-        material: WOODEN_SWORD
-        custom_model_data: 140005
-        duration: 2
+        material: NETHERITE_SWORD
+        duration: 4
       frame_7:
-        material: WOODEN_SWORD
-        custom_model_data: 140006
-        duration: 2
+        material: DIAMOND_SWORD
+        duration: 4
       frame_8:
-        material: WOODEN_SWORD
-        custom_model_data: 140007
-        duration: 2
+        material: GOLDEN_SWORD
+        duration: 4
       frame_9:
-        material: WOODEN_SWORD
-        custom_model_data: 140008
-        duration: 2
+        material: IRON_SWORD
+        duration: 4
       frame_10:
-        material: WOODEN_SWORD
-        custom_model_data: 140009
-        duration: 2
+        material: STONE_SWORD
+        duration: 4
       frame_11:
         material: WOODEN_SWORD
-        custom_model_data: 140010
-        duration: 2
-      frame_12:
-        material: WOODEN_SWORD
-        custom_model_data: 140011
-        duration: 2
-      frame_13:
-        material: WOODEN_SWORD
-        custom_model_data: 140012
-        duration: 2
-      frame_14:
-        material: WOODEN_SWORD
-        custom_model_data: 140013
-        duration: 2
-      frame_15:
-        material: WOODEN_SWORD
-        custom_model_data: 140014
-        duration: 2
-      frame_16:
-        material: WOODEN_SWORD
-        custom_model_data: 140015
-        duration: 2
-      frame_17:
-        material: WOODEN_SWORD
-        custom_model_data: 140016
-        duration: 2
-      frame_18:
-        material: WOODEN_SWORD
-        custom_model_data: 140017
-        duration: 2
-      frame_19:
-        material: WOODEN_SWORD
-        custom_model_data: 140018
-        duration: 2
-      frame_20:
-        material: WOODEN_SWORD
-        custom_model_data: 140019
-        duration: 2
+        duration: 4

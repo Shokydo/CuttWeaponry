@@ -1,0 +1,29 @@
+# Sniper (AWP) Equip Animation
+# Plays when player equips the weapon
+sniper_equip:
+  off-hand-toggle: false
+
+  # Main Hand - Equip animation with material changes
+  main-hand:
+    frames:
+      frame_1:
+        material: WOODEN_SWORD
+        duration: 3
+      frame_2:
+        material: STONE_SWORD
+        duration: 3
+      frame_3:
+        material: IRON_SWORD
+        duration: 3
+      frame_4:
+        material: GOLDEN_SWORD
+        duration: 3
+      frame_5:
+        material: DIAMOND_SWORD
+        duration: 3
+      frame_6:
+        material: NETHERITE_SWORD
+        duration: 3
+      frame_7:
+        material: WOODEN_SWORD
+        duration: 3

@@ -66,9 +66,14 @@ public class ModifierMenu implements InventoryHolder {
          return this.createDefaultMenuConfig();
       } else {
          FileConfiguration menuConfig = YamlConfiguration.loadConfiguration(menuFile);
+         // Try to get "menu" section first (old format), otherwise use root section (new format)
          ConfigurationSection section = menuConfig.getConfigurationSection("menu");
          if (section == null) {
-            this.plugin.debug("menu section not found in " + menuFile.getName());
+            this.plugin.debug("menu section not found, using root section (new format)");
+            section = menuConfig;
+         }
+         if (section == null) {
+            this.plugin.debug("No configuration found in " + menuFile.getName());
             return this.createDefaultMenuConfig();
          } else {
             return new ModifierMenuConfig(section);

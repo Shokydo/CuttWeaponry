@@ -1,19 +1,25 @@
 charge_rifle_solo:
-  name: "<#FF55FF>Charge Rifle (Solo)"
-  lore:
-    - "<#AAAAAA>Energy rifle with single shot"
-    - "<#FF55FF>Damage: <#FFFFFF>50 (charged)"
-    - "<#FF55FF>Hold RMB to charge"
-    - "<#FF55FF>Full charge: fire or auto-fire"
-  material: "WOODEN_SWORD"
-  custom_model_data: 1401
-  zoom_custom_model_data: 1402
+  # Off-hand toggle (false = off-hand отключен)
+  off-hand-toggle: false
+
+  # Main Hand Configuration
+  main-hand:
+    name: "<#FF55FF>Charge Rifle (Solo)"
+    lore:
+      - "<#AAAAAA>Energy rifle with single shot"
+      - "<#FF55FF>Damage: <#FFFFFF>50 (charged)"
+      - "<#FF55FF>Hold RMB to charge"
+      - "<#FF55FF>Full charge: fire or auto-fire"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1401
+    zoom_custom_model_data: 1402
 
   animations:
     shoot: charge_shoot
     reload: charge_reload
     zoom: charge_zoom
     walk: charge_walk
+    equip: charge_equip
 
   # Weapon shooting parameters
   shoot:
@@ -24,24 +30,27 @@ charge_rifle_solo:
     charge-delay-to-decay: 10
     charge-decay-per-tick: 3
     auto-shoot: false
-    
+
     # Reload parameters
     reload-delay: 80
     reload-sound: "minecraft:block.respawn_anchor.charge"
-    
+
     # Zoom parameters
     zoom-effect: 3
     zoom-reload: true
     zoom-sound: "minecraft:block.respawn_anchor.charge"
-    
+
     # Multi-shot parameters (not used for charge-solo)
     multi-delay: 0
     multi-shots: 1
-    
+
     # shoot-delay (not used for charge-solo)
     shoot-delay: 10
     charge-shoot-delay: 5
-    
+
+    # Equip parameters
+    equip-duration: 20
+
     charge-effect:
       effect_1:
         min-charge: 0

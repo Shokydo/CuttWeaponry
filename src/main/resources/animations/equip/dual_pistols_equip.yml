@@ -1,0 +1,36 @@
+# Dual Pistols Equip Animation
+# Plays when player equips the weapon
+dual_pistols_equip:
+  off-hand-toggle: true
+
+  # Main Hand - Equip animation with material changes
+  main-hand:
+    frames:
+      frame_1:
+        material: IRON_SWORD
+        duration: 2
+      frame_2:
+        material: GOLDEN_SWORD
+        duration: 2
+      frame_3:
+        material: DIAMOND_SWORD
+        duration: 2
+      frame_4:
+        material: IRON_SWORD
+        duration: 2
+
+  # Off Hand - Equip animation with material changes
+  off-hand:
+    frames:
+      frame_1:
+        material: GOLDEN_SWORD
+        duration: 2
+      frame_2:
+        material: IRON_SWORD
+        duration: 2
+      frame_3:
+        material: DIAMOND_SWORD
+        duration: 2
+      frame_4:
+        material: GOLDEN_SWORD
+        duration: 2

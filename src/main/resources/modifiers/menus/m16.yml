@@ -1,0 +1,93 @@
+# =====================================================
+# M16 MODIFIER MENU CONFIGURATION
+# =====================================================
+
+title: "&8M16<shift:2> Modifications: %cgun_current_name%"
+size: 27
+
+slots:
+  info:
+    slot: 0
+    type: info
+    name: "&6Information"
+    lore:
+      - "&7Weapon: %cgun_current_name%"
+      - "&7Modifiers: %cgun_modifier_count%/5"
+    material: PAPER
+    custom_model_data: 0
+
+  scope:
+    slot: 10
+    type: modifier
+    modifier-class: scope
+    name: "&aScope Slot"
+    lore:
+      - "&7Drag & drop a scope modifier"
+      - "&7here to install"
+    material: GRAY_STAINED_GLASS_PANE
+    custom_model_data: 0
+
+  barrel:
+    slot: 11
+    type: modifier
+    modifier-class: barrel
+    name: "&aBarrel Slot"
+    lore:
+      - "&7Drag & drop a barrel modifier"
+      - "&7here to install"
+    material: GRAY_STAINED_GLASS_PANE
+    custom_model_data: 0
+
+  magazine:
+    slot: 12
+    type: modifier
+    modifier-class: magazine
+    name: "&aMagazine Slot"
+    lore:
+      - "&7Drag & drop a magazine modifier"
+      - "&7here to install"
+    material: GRAY_STAINED_GLASS_PANE
+    custom_model_data: 0
+
+  muzzle:
+    slot: 13
+    type: modifier
+    modifier-class: muzzle
+    name: "&aMuzzle Slot"
+    lore:
+      - "&7Drag & drop a muzzle modifier"
+      - "&7here to install"
+    material: GRAY_STAINED_GLASS_PANE
+    custom_model_data: 0
+
+  stock:
+    slot: 14
+    type: modifier
+    modifier-class: stock
+    name: "&aStock Slot"
+    lore:
+      - "&7Drag & drop a stock modifier"
+      - "&7here to install"
+    material: GRAY_STAINED_GLASS_PANE
+    custom_model_data: 0
+
+  filler_1:
+    slot: 9
+    type: filler
+    material: BLACK_STAINED_GLASS_PANE
+    custom_model_data: 0
+    name: " "
+
+  filler_2:
+    slot: 17
+    type: filler
+    material: BLACK_STAINED_GLASS_PANE
+    custom_model_data: 0
+    name: " "
+
+  filler_3:
+    slot: 26
+    type: filler
+    material: BLACK_STAINED_GLASS_PANE
+    custom_model_data: 0
+    name: " "

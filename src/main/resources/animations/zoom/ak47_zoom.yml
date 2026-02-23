@@ -2,27 +2,22 @@
 # Changes material while zooming
 ak47_zoom:
   off-hand-toggle: false
-  
-  # Main Hand - Zoom animation
+
+  # Main Hand - Zoom animation with material changes
   main-hand:
     frames:
       frame_1:
         material: WOODEN_SWORD
-        custom_model_data: 100400
         duration: 2
       frame_2:
-        material: WOODEN_SWORD
-        custom_model_data: 100401
+        material: STONE_SWORD
         duration: 2
       frame_3:
-        material: WOODEN_SWORD
-        custom_model_data: 100402
+        material: IRON_SWORD
         duration: 2
       frame_4:
-        material: WOODEN_SWORD
-        custom_model_data: 100403
+        material: GOLDEN_SWORD
         duration: 2
       frame_5:
-        material: WOODEN_SWORD
-        custom_model_data: 100404
+        material: DIAMOND_SWORD
         duration: 2
