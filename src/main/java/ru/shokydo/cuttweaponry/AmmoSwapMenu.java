@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class AmmoSwapMenu implements InventoryHolder {
     private final CuttWeaponry plugin;
@@ -71,12 +73,16 @@ public class AmmoSwapMenu implements InventoryHolder {
         ItemStack item = ammo.toItemStack();
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            // Set custom name and lore from config
+            // Set custom name and lore from config with color parsing
             if (!slotConfig.getName().isEmpty()) {
-                meta.setDisplayName(slotConfig.getName());
+                meta.setDisplayName(parseColors(slotConfig.getName()));
             }
             if (!slotConfig.getLore().isEmpty()) {
-                meta.setLore(slotConfig.getLore());
+                List<String> parsedLore = new ArrayList<>();
+                for (String line : slotConfig.getLore()) {
+                    parsedLore.add(parseColors(line));
+                }
+                meta.setLore(parsedLore);
             }
 
             // Store ammo ID in PersistentDataContainer
@@ -87,6 +93,36 @@ public class AmmoSwapMenu implements InventoryHolder {
         }
 
         return item;
+    }
+
+    // Parse color codes (&, <#RRGGBB>, &#RRGGBB)
+    private String parseColors(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        
+        // Replace & color codes
+        text = text.replace('&', '§');
+        
+        // Replace hex colors <#RRGGBB> or &#RRGGBB
+        Pattern hexPattern = Pattern.compile("<#([A-Fa-f0-9]{6})>|&#([A-Fa-f0-9]{6})>");
+        Matcher hexMatcher = hexPattern.matcher(text);
+        StringBuffer sb = new StringBuffer();
+
+        while(hexMatcher.find()) {
+            String hex = hexMatcher.group(1) != null ? hexMatcher.group(1) : hexMatcher.group(2);
+            String minecraftHex = "§x";
+            char[] hexChars = hex.toCharArray();
+            
+            for (char c : hexChars) {
+                minecraftHex = minecraftHex + "§" + c;
+            }
+
+            hexMatcher.appendReplacement(sb, minecraftHex);
+        }
+
+        hexMatcher.appendTail(sb);
+        return sb.toString();
     }
 
     public void handleClick(InventoryClickEvent e) {

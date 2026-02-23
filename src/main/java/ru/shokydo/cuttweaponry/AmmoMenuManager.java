@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class AmmoMenuManager {
     private final CuttWeaponry plugin;
@@ -75,10 +77,14 @@ public class AmmoMenuManager {
                         ItemMeta meta = item.getItemMeta();
                         if (meta != null) {
                             if (!name.isEmpty()) {
-                                meta.setDisplayName(name);
+                                meta.setDisplayName(parseColors(name));
                             }
                             if (!lore.isEmpty()) {
-                                meta.setLore(lore);
+                                List<String> parsedLore = new ArrayList<>();
+                                for (String line : lore) {
+                                    parsedLore.add(parseColors(line));
+                                }
+                                meta.setLore(parsedLore);
                             }
                             if (cmd > 0) {
                                 meta.setCustomModelData(cmd);
@@ -118,5 +124,35 @@ public class AmmoMenuManager {
 
     public boolean hasMenuConfig(String gunId) {
         return menuConfigs.containsKey(gunId);
+    }
+
+    // Parse color codes (&, <#RRGGBB>, &#RRGGBB)
+    private String parseColors(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        
+        // Replace & color codes
+        text = text.replace('&', '§');
+        
+        // Replace hex colors <#RRGGBB> or &#RRGGBB
+        Pattern hexPattern = Pattern.compile("<#([A-Fa-f0-9]{6})>|&#([A-Fa-f0-9]{6})>");
+        Matcher hexMatcher = hexPattern.matcher(text);
+        StringBuffer sb = new StringBuffer();
+
+        while(hexMatcher.find()) {
+            String hex = hexMatcher.group(1) != null ? hexMatcher.group(1) : hexMatcher.group(2);
+            String minecraftHex = "§x";
+            char[] hexChars = hex.toCharArray();
+            
+            for (char c : hexChars) {
+                minecraftHex = minecraftHex + "§" + c;
+            }
+
+            hexMatcher.appendReplacement(sb, minecraftHex);
+        }
+
+        hexMatcher.appendTail(sb);
+        return sb.toString();
     }
 }
