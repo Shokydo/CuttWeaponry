@@ -1,4 +1,4 @@
-# Sniper Zoom Animation
+﻿# Sniper Zoom Animation
 # Changes material while zooming
 sniper_zoom:
   off-hand-toggle: false

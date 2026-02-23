@@ -1,4 +1,4 @@
-# Shotgun Shoot Animation
+﻿# Shotgun Shoot Animation
 # Changes material during shooting
 shotgun_shoot:
   off-hand-toggle: false

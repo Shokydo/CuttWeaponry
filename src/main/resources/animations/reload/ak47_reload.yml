@@ -1,4 +1,4 @@
-# AK47 Reload Animation
+﻿# AK47 Reload Animation
 # Changes material during reload
 ak47_reload:
   off-hand-toggle: false

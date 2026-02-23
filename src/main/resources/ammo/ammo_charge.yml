@@ -1,4 +1,4 @@
-ammo_charge:
+﻿ammo_charge:
   name: "<#FF55FF>Energy Cell"
   lore:
     - "<#AAAAAA>Energy storage device"

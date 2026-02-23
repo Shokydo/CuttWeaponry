@@ -1,5 +1,5 @@
-dual_pistol:
-  # Off-hand toggle (true = второй пистолет в off-hand)
+﻿dual_pistol:
+  # Off-hand toggle (true = РІС‚РѕСЂРѕР№ РїРёСЃС‚РѕР»РµС‚ РІ off-hand)
   off-hand-toggle: true
 
   # Main Hand Configuration
@@ -13,7 +13,7 @@ dual_pistol:
     custom_model_data: 2000
     zoom_custom_model_data: 2001
 
-  # Off Hand Configuration (второй пистолет)
+  # Off Hand Configuration (РІС‚РѕСЂРѕР№ РїРёСЃС‚РѕР»РµС‚)
   off-hand:
     name: "<#FFFF55>Dual Pistol"
     lore:

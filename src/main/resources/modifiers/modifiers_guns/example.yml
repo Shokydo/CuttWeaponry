@@ -1,51 +1,88 @@
-# =====================================================
+﻿# =====================================================
 # GUN MODIFIER CONFIGURATIONS (Visual Presets)
 # =====================================================
-# This folder stores visual presets for each weapon
+# This folder stores visual presets for each weapon.
 # When the player's modifiers match a preset, the weapon
-# changes its model/name/lore to match the preset
-# Format: <gun_id>_<preset_name>.yml
+# changes its model/name/lore to match the preset.
 #
-# NEW: Off-hand support with off-hand-toggle option
-# - off-hand-toggle: false (default) - off-hand disabled
-# - off-hand-toggle: true - off-hand enabled with separate config
+# File naming: <gun_id>_<preset_name>.yml
+# Example: ak47_red_dot.yml, ak47_full_mods.yml
 #
-# NEW: zoom_custom_model_data - model when zooming
+# =====================================================
+# KEY FEATURES:
+# =====================================================
+#
+# 1. EMPTY SLOTS (""):
+#    - barrel: ""  means this slot MUST be empty (no modifier)
+#    - If player has a modifier in this slot, preset won't match
+#
+# 2. PRIORITY SYSTEM:
+#    - Multiple presets can exist for the same weapon
+#    - The preset with MOST matching slots wins
+#    - Example:
+#      * Preset A requires: scope + magazine (2 slots) = score 2
+#      * Preset B requires: scope + magazine + muzzle (3 slots) = score 3
+#      * If player has all 3 modifiers, Preset B wins
+#
+# 3. OFF-HAND SUPPORT:
+#    - off-hand-toggle: false (default) - off-hand disabled
+#    - off-hand-toggle: true - off-hand enabled with separate config
+#
+# 4. ZOOM MODEL:
+#    - zoom_custom_model_data: different model when zooming
+#    - null or 0: same model as normal
+#
+# =====================================================
+# MODIFIER SLOT TYPES:
+# =====================================================
+# - scope    : Scopes, red dots, ACOG, etc.
+# - barrel   : Barrels, grips, etc.
+# - magazine : Magazines, drums, etc.
+# - muzzle   : Muzzle brakes, compensators, etc.
+# - stock    : Stocks, cheek rests, etc.
+# - battery  : Charge batteries (for energy weapons)
+# - cooling  : Cooling systems (for energy weapons)
+#
+# =====================================================
 
 # =====================================================
-# EXAMPLE: AK47 with Red Dot Sight
+# EXAMPLE 1: AK47 with Red Dot Sight ONLY
 # =====================================================
+# This preset activates when:
+# - scope_red_dot IS installed
+# - ALL other slots are EMPTY
 ak47_red_dot:
   parent: ak47
   off-hand-toggle: false
 
-  # Main Hand
+  # Main Hand Configuration
   main-hand:
     name: "AK-47 (Red Dot)"
     lore:
-      - "AK-47 with Red Dot Sight"
-      - "Improved accuracy"
+      - "&7AK-47 with Red Dot Sight"
+      - "&7Improved accuracy"
     material: "WOODEN_SWORD"
     custom_model_data: 1001
     zoom_custom_model_data: 1002  # Different model when zooming
 
-  # Off Hand (only if off-hand-toggle: true)
+  # Off Hand (only used if off-hand-toggle: true)
   off-hand:
     name: "AK-47 (Red Dot)"
     lore:
-      - "AK-47 with Red Dot Sight"
+      - "&7AK-47 with Red Dot Sight"
     material: "WOODEN_SWORD"
     custom_model_data: 1001
     zoom_custom_model_data: 1002
 
-  # Required modifiers
+  # Required modifiers - EMPTY SLOTS mean "must be empty"
   modifiers:
-    scope: scope_red_dot
-    barrel: ""
-    magazine: ""
-    muzzle: ""
-    stock: ""
+    scope: scope_red_dot    # MUST have this modifier
+    barrel: ""              # MUST be empty
+    magazine: ""            # MUST be empty
+    muzzle: ""              # MUST be empty
+    stock: ""               # MUST be empty
 
+  # Custom animations (optional, empty = use weapon default)
   animations:
     shoot: ""
     reload: ""
@@ -54,37 +91,38 @@ ak47_red_dot:
     jump: ""
 
 # =====================================================
-# EXAMPLE: AK47 with Red Dot + Extended Mag
+# EXAMPLE 2: AK47 with Red Dot + Extended Mag
 # =====================================================
+# This preset has HIGHER PRIORITY than ak47_red_dot
+# when both scope and magazine are installed
 ak47_red_dot_mag:
   parent: ak47
   off-hand-toggle: false
-  
-  # Main Hand
+
   main-hand:
     name: "AK-47 (Red Dot + Ext. Mag)"
     lore:
-      - "AK-47 with Red Dot and Extended Magazine"
+      - "&7AK-47 with Red Dot and Extended Magazine"
+      - "&a+15 rounds capacity"
     material: "WOODEN_SWORD"
     custom_model_data: 1002
     zoom_custom_model_data: 1003
 
-  # Off Hand
   off-hand:
     name: "AK-47 (Red Dot + Ext. Mag)"
     lore:
-      - "AK-47 with Red Dot and Extended Magazine"
+      - "&7AK-47 with Red Dot and Extended Magazine"
     material: "WOODEN_SWORD"
     custom_model_data: 1002
     zoom_custom_model_data: 1003
 
-  # Both modifiers must be installed
+  # Two required modifiers = higher priority than single modifier
   modifiers:
-    scope: scope_red_dot
-    barrel: ""
-    magazine: magazine_extended
-    muzzle: ""
-    stock: ""
+    scope: scope_red_dot        # MUST have this
+    barrel: ""                  # MUST be empty
+    magazine: magazine_extended # MUST have this
+    muzzle: ""                  # MUST be empty
+    stock: ""                   # MUST be empty
 
   animations:
     shoot: ""
@@ -94,21 +132,64 @@ ak47_red_dot_mag:
     jump: ""
 
 # =====================================================
-# EXAMPLE: AK47 Base (no modifiers)
+# EXAMPLE 3: AK47 FULLY MODIFIED (Highest Priority)
 # =====================================================
+# This preset has the HIGHEST PRIORITY (5 matching slots)
+# Activates when ALL modifiers are installed
+ak47_fully_modified:
+  parent: ak47
+  off-hand-toggle: false
+
+  main-hand:
+    name: "&cAK-47 (Elite)"
+    lore:
+      - "&7Fully modified AK-47"
+      - "&a+20 rounds capacity"
+      - "&a-30% recoil"
+      - "&a+25% accuracy"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1003
+    zoom_custom_model_data: 1004
+
+  off-hand:
+    name: "&cAK-47 (Elite)"
+    lore:
+      - "&7Fully modified AK-47"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1003
+    zoom_custom_model_data: 1004
+
+  # All 5 slots filled = maximum priority
+  modifiers:
+    scope: scope_red_dot      # MUST have this
+    barrel: barrel_long       # MUST have this
+    magazine: magazine_extended # MUST have this
+    muzzle: compensator       # MUST have this
+    stock: tactical_stock     # MUST have this
+
+  animations:
+    shoot: ""
+    reload: ""
+    zoom: ""
+    walk: ""
+    jump: ""
+
+# =====================================================
+# EXAMPLE 4: AK47 BASE (No Modifiers)
+# =====================================================
+# This preset activates when ALL slots are empty
+# Priority: 5 (all 5 empty slots match)
 ak47_base:
   parent: ak47
   off-hand-toggle: false
-  
-  # Main Hand
+
   main-hand:
-    name: ""  # Empty = use original name
-    lore: []  # Empty = use original lore
+    name: ""  # Empty = use original weapon name
+    lore: []  # Empty = use original weapon lore
     material: ""
     custom_model_data: 0
     zoom_custom_model_data: null
 
-  # Off Hand
   off-hand:
     name: ""
     lore: []
@@ -116,13 +197,13 @@ ak47_base:
     custom_model_data: 0
     zoom_custom_model_data: null
 
-  # All slots must be empty
+  # All slots must be empty for this preset
   modifiers:
-    scope: ""
-    barrel: ""
-    magazine: ""
-    muzzle: ""
-    stock: ""
+    scope: ""     # MUST be empty
+    barrel: ""    # MUST be empty
+    magazine: ""  # MUST be empty
+    muzzle: ""    # MUST be empty
+    stock: ""     # MUST be empty
 
   animations:
     shoot: ""
@@ -132,37 +213,77 @@ ak47_base:
     jump: ""
 
 # =====================================================
-# EXAMPLE: Dual Pistols (Testing different materials)
+# EXAMPLE 5: AK47 with Scope + Muzzle (Partial)
 # =====================================================
-dual_pistols:
-  parent: pistol
+# Priority: 3 (scope + muzzle + empty barrel match)
+# This will show if player has scope + muzzle but NO magazine
+ak47_scope_muzzle:
+  parent: ak47
+  off-hand-toggle: false
+
+  main-hand:
+    name: "AK-47 (Tactical)"
+    lore:
+      - "&7AK-47 with tactical upgrades"
+      - "&aImproved accuracy"
+      - "&aReduced recoil"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1005
+    zoom_custom_model_data: 1006
+
+  off-hand:
+    name: "AK-47 (Tactical)"
+    lore:
+      - "&7AK-47 with tactical upgrades"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1005
+    zoom_custom_model_data: 1006
+
+  modifiers:
+    scope: scope_red_dot    # MUST have this
+    barrel: ""              # MUST be empty
+    magazine: ""            # MUST be empty (this makes it lower priority)
+    muzzle: silencer        # MUST have this
+    stock: ""               # MUST be empty
+
+  animations:
+    shoot: ""
+    reload: ""
+    zoom: ""
+    walk: ""
+    jump: ""
+
+# =====================================================
+# EXAMPLE 6: Dual Pistols (Off-hand Support)
+# =====================================================
+dual_pistols_dual_mag:
+  parent: dual_pistol
   off-hand-toggle: true  # Enable off-hand for dual wielding
-  
+
   # Main Hand - Primary pistol
   main-hand:
-    name: "Dual Pistol (Main)"
+    name: "Dual Pistol (Extended)"
     lore:
-      - "Dual wielding pistol"
-      - "Main hand"
+      - "&7Dual wielding pistols"
+      - "&a+8 rounds per pistol"
     material: "IRON_SWORD"
     custom_model_data: 2001
     zoom_custom_model_data: 2002
 
-  # Off Hand - Secondary pistol
+  # Off Hand - Secondary pistol (different model possible)
   off-hand:
-    name: "Dual Pistol (Off)"
+    name: "Dual Pistol (Extended)"
     lore:
-      - "Dual wielding pistol"
-      - "Off hand"
+      - "&7Dual wielding pistols"
+      - "&aOff hand"
     material: "GOLDEN_SWORD"
     custom_model_data: 2003
     zoom_custom_model_data: 2004
 
-  # Required modifiers
   modifiers:
     scope: ""
     barrel: ""
-    magazine: dual_magazine
+    magazine: dual_magazine  # MUST have this
     muzzle: ""
     stock: ""
 
@@ -172,3 +293,79 @@ dual_pistols:
     zoom: ""
     walk: dual_pistols_walk
     jump: dual_pistols_jump
+
+# =====================================================
+# EXAMPLE 7: Charge Rifle (Battery + Cooling)
+# =====================================================
+charge_rifle_full:
+  parent: charge_rifle_auto
+  off-hand-toggle: false
+
+  main-hand:
+    name: "&bCharge Rifle (Overcharged)"
+    lore:
+      - "&7Energy rifle with max upgrades"
+      - "&a+50 charge capacity"
+      - "&a+20% charge rate"
+      - "&aImproved cooling"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1411
+    zoom_custom_model_data: 1412
+
+  off-hand:
+    name: "&bCharge Rifle (Overcharged)"
+    lore:
+      - "&7Energy rifle with max upgrades"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1411
+    zoom_custom_model_data: 1412
+
+  # Energy weapons use battery and cooling slots
+  modifiers:
+    scope: scope_high_power   # MUST have this
+    barrel: ""
+    magazine: ""
+    muzzle: ""
+    stock: ""
+    battery: extended_battery # MUST have this
+    cooling: cooling_system   # MUST have this
+
+  animations:
+    shoot: ""
+    reload: ""
+    zoom: ""
+    walk: ""
+    jump: ""
+
+# =====================================================
+# PRIORITY EXAMPLES EXPLAINED:
+# =====================================================
+# Player has: scope_red_dot + magazine_extended
+#
+# Matching presets:
+# 1. ak47_red_dot_mag: score 3 (scope + magazine + empty barrel)
+# 2. ak47_red_dot: score 2 (scope + empty barrel) - loses because magazine doesn't match
+# 3. ak47_base: score 0 (no empty slots match)
+#
+# Result: ak47_red_dot_mag wins (highest score)
+#
+# ---
+#
+# Player has: scope_red_dot ONLY
+#
+# Matching presets:
+# 1. ak47_red_dot: score 5 (scope + 4 empty slots)
+# 2. ak47_base: score 4 (4 empty slots, but scope doesn't match)
+#
+# Result: ak47_red_dot wins (highest score)
+#
+# ---
+#
+# Player has: scope_red_dot + magazine_extended + silencer
+#
+# Matching presets:
+# 1. ak47_scope_muzzle: score 4 (scope + muzzle + 2 empty slots)
+# 2. ak47_red_dot_mag: score 3 (scope + magazine + 1 empty slot, but silencer doesn't match)
+#
+# Result: ak47_scope_muzzle wins (highest score)
+# =====================================================

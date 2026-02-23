@@ -1,18 +1,18 @@
-name: CuttGuns
+﻿name: CuttWeaponry
 version: '1.0'
-main: ru.shokydo.cuttguns.CuttGuns
+main: ru.shokydo.cuttweaponry.CuttWeaponry
 api-version: 1.13
 authors: [Shokydo]
 description: Advanced gun system for Minecraft
 
 commands:
-  cgun:
-    description: Main command for CuttGuns
-    usage: /cgun <give|reload|lang>
-    permission: cuttguns.admin
-    aliases: [guns]
+  cwp:
+    description: Main command for CuttWeaponry
+    usage: /cwp <give|reload|lang|modifiers|ammoswap>
+    permission: cuttweaponry.admin
+    aliases: [cweaponry, cuttweaponry, cuttwp, gun, cgun]
 
 permissions:
-  cuttguns.admin:
-    description: Allows access to CuttGuns commands
+  cuttweaponry.admin:
+    description: Allows access to CuttWeaponry commands
     default: op

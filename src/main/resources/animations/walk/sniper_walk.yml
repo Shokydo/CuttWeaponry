@@ -1,4 +1,4 @@
-# Sniper Walk Animation
+﻿# Sniper Walk Animation
 # Changes material while walking
 sniper_walk:
   off-hand-toggle: false

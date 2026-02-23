@@ -1,0 +1,152 @@
+﻿# =====================================================
+# AK47 VISUAL PRESETS
+# =====================================================
+# These presets define how the AK47 looks with different modifier combinations
+# Priority system: preset with MOST matching slots wins
+
+# =====================================================
+# BASE AK47 (No modifiers)
+# Priority: 5 (all 5 slots empty)
+# =====================================================
+ak47_base:
+  parent: ak47
+  off-hand-toggle: false
+
+  main-hand:
+    name: ""
+    lore: []
+    material: ""
+    custom_model_data: 0
+    zoom_custom_model_data: null
+
+  modifiers:
+    scope: ""
+    barrel: ""
+    magazine: ""
+    muzzle: ""
+    stock: ""
+
+# =====================================================
+# AK47 + Red Dot Only
+# Priority: 5 (1 modifier + 4 empty slots)
+# =====================================================
+ak47_red_dot:
+  parent: ak47
+  off-hand-toggle: false
+
+  main-hand:
+    name: "AK-47 (Red Dot)"
+    lore:
+      - "&7AK-47 with Red Dot Sight"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1001
+    zoom_custom_model_data: 1002
+
+  modifiers:
+    scope: scope_red_dot
+    barrel: ""
+    magazine: ""
+    muzzle: ""
+    stock: ""
+
+# =====================================================
+# AK47 + Red Dot + Extended Magazine
+# Priority: 5 (2 modifiers + 3 empty slots)
+# This beats ak47_red_dot when both modifiers are installed
+# =====================================================
+ak47_red_dot_mag:
+  parent: ak47
+  off-hand-toggle: false
+
+  main-hand:
+    name: "AK-47 (Red Dot + Mag)"
+    lore:
+      - "&7AK-47 with Red Dot and Extended Magazine"
+      - "&a+15 rounds"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1002
+    zoom_custom_model_data: 1003
+
+  modifiers:
+    scope: scope_red_dot
+    barrel: ""
+    magazine: magazine_extended
+    muzzle: ""
+    stock: ""
+
+# =====================================================
+# AK47 + Red Dot + Compensator
+# Priority: 5 (2 modifiers + 3 empty slots)
+# =====================================================
+ak47_red_dot_comp:
+  parent: ak47
+  off-hand-toggle: false
+
+  main-hand:
+    name: "AK-47 (Red Dot + Comp)"
+    lore:
+      - "&7AK-47 with Red Dot and Compensator"
+      - "&a-25% recoil"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1003
+    zoom_custom_model_data: 1004
+
+  modifiers:
+    scope: scope_red_dot
+    barrel: ""
+    magazine: ""
+    muzzle: compensator
+    stock: ""
+
+# =====================================================
+# AK47 + Red Dot + Extended Mag + Compensator
+# Priority: 5 (3 modifiers + 2 empty slots)
+# This beats all previous presets when all 3 modifiers are installed
+# =====================================================
+ak47_tactical:
+  parent: ak47
+  off-hand-toggle: false
+
+  main-hand:
+    name: "AK-47 (Tactical)"
+    lore:
+      - "&7Tactical AK-47 configuration"
+      - "&a+15 rounds"
+      - "&a-25% recoil"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1004
+    zoom_custom_model_data: 1005
+
+  modifiers:
+    scope: scope_red_dot
+    barrel: ""
+    magazine: magazine_extended
+    muzzle: compensator
+    stock: ""
+
+# =====================================================
+# AK47 FULLY MODIFIED (All slots filled)
+# Priority: 5 (5 modifiers)
+# Highest priority preset
+# =====================================================
+ak47_elite:
+  parent: ak47
+  off-hand-toggle: false
+
+  main-hand:
+    name: "&cAK-47 (Elite)"
+    lore:
+      - "&7Fully modified AK-47"
+      - "&a+20 rounds"
+      - "&a-40% recoil"
+      - "&a+30% accuracy"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1005
+    zoom_custom_model_data: 1006
+
+  modifiers:
+    scope: scope_red_dot
+    barrel: barrel_long
+    magazine: magazine_extended
+    muzzle: compensator
+    stock: tactical_stock

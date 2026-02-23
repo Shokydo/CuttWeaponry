@@ -1,4 +1,4 @@
-# Dual Pistols Reload Animation
+﻿# Dual Pistols Reload Animation
 # Changes material during reload
 dual_pistols_reload:
   off-hand-toggle: true

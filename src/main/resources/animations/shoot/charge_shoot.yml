@@ -1,4 +1,4 @@
-# Charge Rifle Shoot Animation
+﻿# Charge Rifle Shoot Animation
 # Changes material during shooting (charge effect)
 charge_shoot:
   off-hand-toggle: false

@@ -1,4 +1,4 @@
-# Charge Rifle Reload Animation
+﻿# Charge Rifle Reload Animation
 # Changes material during reload (energy charge effect)
 charge_reload:
   off-hand-toggle: false

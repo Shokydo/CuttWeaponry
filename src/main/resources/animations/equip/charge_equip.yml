@@ -1,4 +1,4 @@
-# Charge Rifle Equip Animation
+﻿# Charge Rifle Equip Animation
 # Plays when player equips the weapon (energy charge effect)
 charge_equip:
   off-hand-toggle: false

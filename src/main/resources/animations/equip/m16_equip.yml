@@ -1,4 +1,4 @@
-# M16 Equip Animation
+﻿# M16 Equip Animation
 # Plays when player equips the weapon
 m16_equip:
   off-hand-toggle: false

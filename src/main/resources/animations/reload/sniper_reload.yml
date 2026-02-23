@@ -1,4 +1,4 @@
-# Sniper Reload Animation
+﻿# Sniper Reload Animation
 # Changes material during reload
 sniper_reload:
   off-hand-toggle: false

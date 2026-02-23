@@ -1,4 +1,4 @@
-# M16 Shoot Animation
+﻿# M16 Shoot Animation
 # Changes material during shooting
 m16_shoot:
   off-hand-toggle: false

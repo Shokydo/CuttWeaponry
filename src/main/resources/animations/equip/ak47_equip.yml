@@ -1,4 +1,4 @@
-# AK47 Equip Animation
+﻿# AK47 Equip Animation
 # Plays when player equips the weapon
 ak47_equip:
   off-hand-toggle: false

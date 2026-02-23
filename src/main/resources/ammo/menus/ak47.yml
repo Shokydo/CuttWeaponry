@@ -1,6 +1,6 @@
-# Ammo Swap Menu Configuration for AK47
+﻿# Ammo Swap Menu Configuration for AK47
 # This menu allows players to select different ammo types for their weapon
-# Menu is opened via /cgun ammoswap command or by pressing the configured ammo-swap-key
+# Menu is opened via /cwp ammoswap command or by pressing the configured ammo-swap-key
 
 # Menu size (must be multiple of 9: 9, 18, 27, 36, 45, 54)
 size: 27

@@ -1,4 +1,4 @@
-# Charge Rifle Walk Animation
+﻿# Charge Rifle Walk Animation
 # Changes material while walking
 charge_walk:
   off-hand-toggle: false

@@ -1,4 +1,4 @@
-# Dual Pistols Shoot Animation
+﻿# Dual Pistols Shoot Animation
 # Changes material during shooting
 dual_pistols_shoot:
   off-hand-toggle: true

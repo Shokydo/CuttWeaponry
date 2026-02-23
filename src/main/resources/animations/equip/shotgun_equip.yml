@@ -1,4 +1,4 @@
-# Shotgun Equip Animation
+﻿# Shotgun Equip Animation
 # Plays when player equips the weapon
 shotgun_equip:
   off-hand-toggle: false

@@ -1,50 +1,50 @@
-# =====================================================
-# MODIFIERS - ПОЛНЫЙ СПИСОК ПОДДЕРЖИВАЕМЫХ ХАРАКТЕРИСТИК
+﻿# =====================================================
+# MODIFIERS - РџРћР›РќР«Р™ РЎРџРРЎРћРљ РџРћР”Р”Р•Р Р–РР’РђР•РњР«РҐ РҐРђР РђРљРўР•Р РРЎРўРРљ
 # MODIFIERS - COMPLETE LIST OF SUPPORTED CHARACTERISTICS
 # =====================================================
 #
-# Типы модификаторов / Modifier Types:
-#   - add       : Базовое значение + number / Base value + number
-#   - multiplier: Базовое значение × number / Base value × number
-#   - set       : Установить значение (для boolean и string) / Set value (for boolean and string)
+# РўРёРїС‹ РјРѕРґРёС„РёРєР°С‚РѕСЂРѕРІ / Modifier Types:
+#   - add       : Р‘Р°Р·РѕРІРѕРµ Р·РЅР°С‡РµРЅРёРµ + number / Base value + number
+#   - multiplier: Р‘Р°Р·РѕРІРѕРµ Р·РЅР°С‡РµРЅРёРµ Г— number / Base value Г— number
+#   - set       : РЈСЃС‚Р°РЅРѕРІРёС‚СЊ Р·РЅР°С‡РµРЅРёРµ (РґР»СЏ boolean Рё string) / Set value (for boolean and string)
 #
-# Характеристики для патронов / Ammo Characteristics:
-#   - recoil               : Отдача / Recoil
-#   - spread               : Разброс / Spread
-#   - zoom-recoil          : Отдача в зуме / Recoil while zoomed
-#   - zoom-spread          : Разброс в зуме / Spread while zoomed
-#   - walk-recoil          : Множитель отдачи при движении / Recoil multiplier while walking
-#   - walk-spread          : Множитель разброса при движении / Spread multiplier while walking
-#   - sneak-recoil         : Множитель отдачи при приседании / Recoil multiplier while sneaking
-#   - sneak-spread         : Множитель разброса при приседании / Spread multiplier while sneaking
-#   - damage               : Урон / Damage
-#   - max-range            : Максимальная дальность / Maximum range
-#   - max-ammo             : Размер магазина / Magazine size
-#   - amount               : Количество пуль за выстрел (дробь) / Projectiles per shot (shotgun)
-#   - amount-fov           : Угол разброса для дроби / Spread angle for projectiles
-#   - shoot-sound          : Звук выстрела (type: set, value: "звук") / Shoot sound (type: set, value: "sound")
-#   - zoom-effect          : Эффект зума (число) / Zoom effect (number)
-#   - zoom-reload          : Перезарядка в зуме (type: set, number: 1/0) / Reload while zoomed (type: set, number: 1/0)
-#   - zoom-sound           : Звук зума (type: set, value: "звук") / Zoom sound (type: set, value: "sound")
-#   - shoot-delay          : Задержка между выстрелами / Delay between shots
-#   - multi-delay          : Задержка между выстрелами в мульти-режиме / Delay between shots in multi-mode
-#   - multi-shots          : Количество выстрелов в мульти-режиме / Number of shots in multi-mode
-#   - charge-size          : Размер заряда / Charge size
-#   - charge-per-tick      : Зарядка за тик / Charge per tick
-#   - charge-delay-to-decay: Задержка до спада заряда / Delay until charge decay
-#   - charge-decay-per-tick: Спад заряда за тик / Charge decay per tick
-#   - charge-auto-shoot    : Автовыстрел при полном заряде (type: set, number: 1/0) / Auto-shoot at full charge (type: set, number: 1/0)
-#   - charge-shoot-delay   : Задержка автовыстрела заряда / Auto-shoot delay for charge
-#   - reload-delay         : Задержка перезарядки / Reload delay
-#   - reload-sound         : Звук перезарядки (type: set, value: "звук") / Reload sound (type: set, value: "sound")
-#   - equip-duration       : Длительность анимации экипировки (ticks) / Equip animation duration (ticks)
+# РҐР°СЂР°РєС‚РµСЂРёСЃС‚РёРєРё РґР»СЏ РїР°С‚СЂРѕРЅРѕРІ / Ammo Characteristics:
+#   - recoil               : РћС‚РґР°С‡Р° / Recoil
+#   - spread               : Р Р°Р·Р±СЂРѕСЃ / Spread
+#   - zoom-recoil          : РћС‚РґР°С‡Р° РІ Р·СѓРјРµ / Recoil while zoomed
+#   - zoom-spread          : Р Р°Р·Р±СЂРѕСЃ РІ Р·СѓРјРµ / Spread while zoomed
+#   - walk-recoil          : РњРЅРѕР¶РёС‚РµР»СЊ РѕС‚РґР°С‡Рё РїСЂРё РґРІРёР¶РµРЅРёРё / Recoil multiplier while walking
+#   - walk-spread          : РњРЅРѕР¶РёС‚РµР»СЊ СЂР°Р·Р±СЂРѕСЃР° РїСЂРё РґРІРёР¶РµРЅРёРё / Spread multiplier while walking
+#   - sneak-recoil         : РњРЅРѕР¶РёС‚РµР»СЊ РѕС‚РґР°С‡Рё РїСЂРё РїСЂРёСЃРµРґР°РЅРёРё / Recoil multiplier while sneaking
+#   - sneak-spread         : РњРЅРѕР¶РёС‚РµР»СЊ СЂР°Р·Р±СЂРѕСЃР° РїСЂРё РїСЂРёСЃРµРґР°РЅРёРё / Spread multiplier while sneaking
+#   - damage               : РЈСЂРѕРЅ / Damage
+#   - max-range            : РњР°РєСЃРёРјР°Р»СЊРЅР°СЏ РґР°Р»СЊРЅРѕСЃС‚СЊ / Maximum range
+#   - max-ammo             : Р Р°Р·РјРµСЂ РјР°РіР°Р·РёРЅР° / Magazine size
+#   - amount               : РљРѕР»РёС‡РµСЃС‚РІРѕ РїСѓР»СЊ Р·Р° РІС‹СЃС‚СЂРµР» (РґСЂРѕР±СЊ) / Projectiles per shot (shotgun)
+#   - amount-fov           : РЈРіРѕР» СЂР°Р·Р±СЂРѕСЃР° РґР»СЏ РґСЂРѕР±Рё / Spread angle for projectiles
+#   - shoot-sound          : Р—РІСѓРє РІС‹СЃС‚СЂРµР»Р° (type: set, value: "Р·РІСѓРє") / Shoot sound (type: set, value: "sound")
+#   - zoom-effect          : Р­С„С„РµРєС‚ Р·СѓРјР° (С‡РёСЃР»Рѕ) / Zoom effect (number)
+#   - zoom-reload          : РџРµСЂРµР·Р°СЂСЏРґРєР° РІ Р·СѓРјРµ (type: set, number: 1/0) / Reload while zoomed (type: set, number: 1/0)
+#   - zoom-sound           : Р—РІСѓРє Р·СѓРјР° (type: set, value: "Р·РІСѓРє") / Zoom sound (type: set, value: "sound")
+#   - shoot-delay          : Р—Р°РґРµСЂР¶РєР° РјРµР¶РґСѓ РІС‹СЃС‚СЂРµР»Р°РјРё / Delay between shots
+#   - multi-delay          : Р—Р°РґРµСЂР¶РєР° РјРµР¶РґСѓ РІС‹СЃС‚СЂРµР»Р°РјРё РІ РјСѓР»СЊС‚Рё-СЂРµР¶РёРјРµ / Delay between shots in multi-mode
+#   - multi-shots          : РљРѕР»РёС‡РµСЃС‚РІРѕ РІС‹СЃС‚СЂРµР»РѕРІ РІ РјСѓР»СЊС‚Рё-СЂРµР¶РёРјРµ / Number of shots in multi-mode
+#   - charge-size          : Р Р°Р·РјРµСЂ Р·Р°СЂСЏРґР° / Charge size
+#   - charge-per-tick      : Р—Р°СЂСЏРґРєР° Р·Р° С‚РёРє / Charge per tick
+#   - charge-delay-to-decay: Р—Р°РґРµСЂР¶РєР° РґРѕ СЃРїР°РґР° Р·Р°СЂСЏРґР° / Delay until charge decay
+#   - charge-decay-per-tick: РЎРїР°Рґ Р·Р°СЂСЏРґР° Р·Р° С‚РёРє / Charge decay per tick
+#   - charge-auto-shoot    : РђРІС‚РѕРІС‹СЃС‚СЂРµР» РїСЂРё РїРѕР»РЅРѕРј Р·Р°СЂСЏРґРµ (type: set, number: 1/0) / Auto-shoot at full charge (type: set, number: 1/0)
+#   - charge-shoot-delay   : Р—Р°РґРµСЂР¶РєР° Р°РІС‚РѕРІС‹СЃС‚СЂРµР»Р° Р·Р°СЂСЏРґР° / Auto-shoot delay for charge
+#   - reload-delay         : Р—Р°РґРµСЂР¶РєР° РїРµСЂРµР·Р°СЂСЏРґРєРё / Reload delay
+#   - reload-sound         : Р—РІСѓРє РїРµСЂРµР·Р°СЂСЏРґРєРё (type: set, value: "Р·РІСѓРє") / Reload sound (type: set, value: "sound")
+#   - equip-duration       : Р”Р»РёС‚РµР»СЊРЅРѕСЃС‚СЊ Р°РЅРёРјР°С†РёРё СЌРєРёРїРёСЂРѕРІРєРё (ticks) / Equip animation duration (ticks)
 #
-# Формат модификатора / Modifier Format:
+# Р¤РѕСЂРјР°С‚ РјРѕРґРёС„РёРєР°С‚РѕСЂР° / Modifier Format:
 #   modifier_X:
 #     type: add/multiplier/set
-#     line: характеристика / characteristic
-#     number: числовое значение (для add/multiplier) / numeric value (for add/multiplier)
-#     value: строковое значение (для set со звуками) / string value (for set with sounds)
+#     line: С…Р°СЂР°РєС‚РµСЂРёСЃС‚РёРєР° / characteristic
+#     number: С‡РёСЃР»РѕРІРѕРµ Р·РЅР°С‡РµРЅРёРµ (РґР»СЏ add/multiplier) / numeric value (for add/multiplier)
+#     value: СЃС‚СЂРѕРєРѕРІРѕРµ Р·РЅР°С‡РµРЅРёРµ (РґР»СЏ set СЃРѕ Р·РІСѓРєР°РјРё) / string value (for set with sounds)
 #
 # =====================================================
 

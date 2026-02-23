@@ -1,9 +1,9 @@
-# =====================================================
+﻿# =====================================================
 # CHARGE RIFLE AUTO MODIFIER MENU
 # =====================================================
 
 menu:
-  name: "&#55FFFFCharge Rifle<shift:2>: %cgun_current_name%"
+  name: "&#55FFFFCharge Rifle<shift:2>: %cwp_current_name%"
   size: 27
   
   menu_slots:
@@ -11,8 +11,8 @@ menu:
       type: info
       name: "&#FFFFFFInformation"
       lore:
-        - "&#7Weapon: %cgun_current_name%"
-        - "&#7Modifiers: %cgun_modifier_count%/4"
+        - "&#7Weapon: %cwp_current_name%"
+        - "&#7Modifiers: %cwp_modifier_count%/4"
       material: PAPER
       custom_model_data: 0
     

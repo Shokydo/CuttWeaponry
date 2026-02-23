@@ -1,4 +1,4 @@
-# Shotgun Reload Animation
+﻿# Shotgun Reload Animation
 # Changes material during reload
 shotgun_reload:
   off-hand-toggle: false

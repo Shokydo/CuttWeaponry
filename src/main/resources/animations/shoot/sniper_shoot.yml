@@ -1,4 +1,4 @@
-# Sniper Shoot Animation
+﻿# Sniper Shoot Animation
 # Changes material during shooting
 sniper_shoot:
   off-hand-toggle: false

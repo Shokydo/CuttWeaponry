@@ -1,8 +1,8 @@
-# =====================================================
+﻿# =====================================================
 # M16 MODIFIER MENU CONFIGURATION
 # =====================================================
 
-title: "&8M16<shift:2> Modifications: %cgun_current_name%"
+title: "&8M16<shift:2> Modifications: %cwp_current_name%"
 size: 27
 
 slots:
@@ -11,8 +11,8 @@ slots:
     type: info
     name: "&6Information"
     lore:
-      - "&7Weapon: %cgun_current_name%"
-      - "&7Modifiers: %cgun_modifier_count%/5"
+      - "&7Weapon: %cwp_current_name%"
+      - "&7Modifiers: %cwp_modifier_count%/5"
     material: PAPER
     custom_model_data: 0
 

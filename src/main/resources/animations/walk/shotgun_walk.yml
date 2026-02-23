@@ -1,4 +1,4 @@
-# Shotgun Walk Animation
+﻿# Shotgun Walk Animation
 # Changes material while walking
 shotgun_walk:
   off-hand-toggle: false

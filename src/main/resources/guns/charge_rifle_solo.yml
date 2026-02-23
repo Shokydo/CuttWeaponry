@@ -1,5 +1,5 @@
-charge_rifle_solo:
-  # Off-hand toggle (false = off-hand отключен)
+﻿charge_rifle_solo:
+  # Off-hand toggle (false = off-hand РѕС‚РєР»СЋС‡РµРЅ)
   off-hand-toggle: false
 
   # Main Hand Configuration

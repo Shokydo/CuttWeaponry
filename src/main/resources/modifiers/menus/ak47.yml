@@ -1,12 +1,12 @@
-# =====================================================
+﻿# =====================================================
 # AK47 MODIFIER MENU CONFIGURATION
 # =====================================================
 # This file configures the modifier menu for AK47 weapon
-# Menu is opened via /cgun modifiers or right-clicking weapon in inventory
+# Menu is opened via /cwp modifiers or right-clicking weapon in inventory
 # =====================================================
 
 # Menu settings
-title: "&8AK-47<shift:2> Modifications: %cgun_current_name%"
+title: "&8AK-47<shift:2> Modifications: %cwp_current_name%"
 size: 27
 
 # Slots configuration
@@ -17,8 +17,8 @@ slots:
     type: info
     name: "&6Information"
     lore:
-      - "&7Weapon: %cgun_current_name%"
-      - "&7Modifiers: %cgun_modifier_count%/5"
+      - "&7Weapon: %cwp_current_name%"
+      - "&7Modifiers: %cwp_modifier_count%/5"
     material: PAPER
     custom_model_data: 0
 

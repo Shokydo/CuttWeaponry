@@ -1,4 +1,4 @@
-# AK47 Shoot Animation
+﻿# AK47 Shoot Animation
 # Changes material during shooting
 ak47_shoot:
   off-hand-toggle: false

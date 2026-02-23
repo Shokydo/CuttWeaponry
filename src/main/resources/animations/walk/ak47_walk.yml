@@ -1,4 +1,4 @@
-# AK47 Walk Animation
+﻿# AK47 Walk Animation
 # Changes material while walking
 ak47_walk:
   off-hand-toggle: false

@@ -1,4 +1,4 @@
-# AK47 Zoom Animation
+﻿# AK47 Zoom Animation
 # Changes material while zooming
 ak47_zoom:
   off-hand-toggle: false

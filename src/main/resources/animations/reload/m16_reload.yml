@@ -1,4 +1,4 @@
-# M16 Reload Animation
+﻿# M16 Reload Animation
 # Changes material during reload
 m16_reload:
   off-hand-toggle: false

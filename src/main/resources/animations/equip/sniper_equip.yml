@@ -1,4 +1,4 @@
-# Sniper (AWP) Equip Animation
+﻿# Sniper (AWP) Equip Animation
 # Plays when player equips the weapon
 sniper_equip:
   off-hand-toggle: false

@@ -1,85 +1,88 @@
+﻿#-------------------------------------------------#
+# в–€в–Ђв–ЂвЂѓв–€в–‘в–€вЂѓв–Ђв–€в–ЂвЂѓв–Ђв–€в–ЂвЂѓв–€в–Ђв–ЂвЂѓв–€в–‘в–€вЂѓв–€в–„в–‘в–€вЂѓв–€в–Ђ   в–„в–„   в–„в–€в–‘вЂѓ в–€в–Ђв–€ #
+# в–€в–„в–„вЂѓв–€в–„в–€вЂѓв–‘в–€в–‘вЂѓв–‘в–€в–‘вЂѓв–€в–„в–€вЂѓв–€в–„в–€вЂѓв–€в–‘в–Ђв–€вЂѓв–„в–€   в–‘в–‘   в–‘в–€ в–„вЂѓв–€в–„в–€ #
 #-------------------------------------------------#
-# █▀▀ █░█ ▀█▀ ▀█▀ █▀▀ █░█ █▄░█ █▀   ▄▄   ▄█░  █▀█ #
-# █▄▄ █▄█ ░█░ ░█░ █▄█ █▄█ █░▀█ ▄█   ░░   ░█ ▄ █▄█ #
-#-------------------------------------------------#
+# Plugin: CuttWeaponry
+# Author: Shokydo
+# =====================================================
 
 # =====================================================
-# ЯЗЫК | LANGUAGE
+# РЇР—Р«Рљ | LANGUAGE
 # =====================================================
-# Доступные | Available: ru_RU | en_US
+# Р”РѕСЃС‚СѓРїРЅС‹Рµ | Available: ru_RU | en_US
 language: en_US
 
 # =====================================================
-# УПРАВЛЕНИЕ | CONTROLS
+# РЈРџР РђР’Р›Р•РќРР• | CONTROLS
 # =====================================================
 # LEFT | RIGHT | SWAP | DROP
 
-# SHOOT | ВЫСТРЕЛ
+# SHOOT | Р’Р«РЎРўР Р•Р›
 shoot-key: right
 
-# ZOOM | ПРИЦЕЛ
+# ZOOM | РџР РР¦Р•Р›
 zoom-key: left
 
-# RELOAD | ПЕРЕЗАРЯДКА
+# RELOAD | РџР•Р Р•Р—РђР РЇР”РљРђ
 reload-key: swap
 
-# MODIFIERS MENU | МЕНЮ МОДИФИКАЦИЙ
+# MODIFIERS MENU | РњР•РќР® РњРћР”РР¤РРљРђР¦РР™
 # Available values: LEFT_CLICK_INVENTORY, RIGHT_CLICK_INVENTORY, COMMAND_ONLY
-# COMMAND_ONLY /cgun modifiers (need gun on hand)
+# COMMAND_ONLY /cwp modifiers (need gun on hand)
 open-modifiers-key: RIGHT_CLICK_INVENTORY
 
-# AMMO SWAP | СМЕНА ТИПА ПАТРОНОВ
+# AMMO SWAP | РЎРњР•РќРђ РўРРџРђ РџРђРўР РћРќРћР’
 # Available values: LEFT_CLICK_INVENTORY, RIGHT_CLICK_INVENTORY, COMMAND_ONLY
-# COMMAND_ONLY /cgun ammoswap (need gun on hand)
+# COMMAND_ONLY /cwp ammoswap (need gun on hand)
 ammo-swap-key: LEFT_CLICK_INVENTORY
 
 # =====================================================
 # RESTRICTIONS
 # =====================================================
-# NO DROP GUN | ЗАПРЕТ ВЫБРАСЫВАНИЯ ОРУЖИЯ
+# NO DROP GUN | Р—РђРџР Р•Рў Р’Р«Р‘Р РђРЎР«Р’РђРќРРЇ РћР РЈР–РРЇ
 undropable: true
 
-# UNSWAP | ЗАПРЕТ ПЕРЕМЕЩЕНИЯ НА КЛАВИШУ СМЕНЫ РУК
+# UNSWAP | Р—РђРџР Р•Рў РџР•Р Р•РњР•Р©Р•РќРРЇ РќРђ РљР›РђР’РРЁРЈ РЎРњР•РќР« Р РЈРљ
 unswapable: true
 
 # =====================================================
-# MODIFIERS | МОДИФИКАТОРЫ
+# MODIFIERS | РњРћР”РР¤РРљРђРўРћР Р«
 # =====================================================
 # Enable/disable the entire modifier system
-# Включить/выключить всю систему модификаторов
+# Р’РєР»СЋС‡РёС‚СЊ/РІС‹РєР»СЋС‡РёС‚СЊ РІСЃСЋ СЃРёСЃС‚РµРјСѓ РјРѕРґРёС„РёРєР°С‚РѕСЂРѕРІ
 # If false: modifier menus won't open, modifiers won't apply
-# Если false: меню модификаторов не откроются, модификаторы не применяются
+# Р•СЃР»Рё false: РјРµРЅСЋ РјРѕРґРёС„РёРєР°С‚РѕСЂРѕРІ РЅРµ РѕС‚РєСЂРѕСЋС‚СЃСЏ, РјРѕРґРёС„РёРєР°С‚РѕСЂС‹ РЅРµ РїСЂРёРјРµРЅСЏСЋС‚СЃСЏ
 modifiers-enabled: true
 
-# MORE AMMO | НЕСКОЛЬКО ТИПОВ ПАТРОНОВ
+# MORE AMMO | РќР•РЎРљРћР›Р¬РљРћ РўРРџРћР’ РџРђРўР РћРќРћР’
 # Enable/disable multiple ammo types per weapon
-# Включить/выключить возможность использования нескольких типов патронов для оружия
+# Р’РєР»СЋС‡РёС‚СЊ/РІС‹РєР»СЋС‡РёС‚СЊ РІРѕР·РјРѕР¶РЅРѕСЃС‚СЊ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ РЅРµСЃРєРѕР»СЊРєРёС… С‚РёРїРѕРІ РїР°С‚СЂРѕРЅРѕРІ РґР»СЏ РѕСЂСѓР¶РёСЏ
 # If true: weapons can have multiple ammo types configured in ammo config
-# Если true: оружие может иметь несколько типов патронов в конфиге
+# Р•СЃР»Рё true: РѕСЂСѓР¶РёРµ РјРѕР¶РµС‚ РёРјРµС‚СЊ РЅРµСЃРєРѕР»СЊРєРѕ С‚РёРїРѕРІ РїР°С‚СЂРѕРЅРѕРІ РІ РєРѕРЅС„РёРіРµ
 more-ammo: true
 
 # =====================================================
-# ПЛЕЙСХОЛДЕРЫ | PLACEHOLDERS
+# РџР›Р•Р™РЎРҐРћР›Р”Р•Р Р« | PLACEHOLDERS
 # =====================================================
-# Если у плейсхолдера нет информации (оружие не найдено и т.д.)
+# Р•СЃР»Рё Сѓ РїР»РµР№СЃС…РѕР»РґРµСЂР° РЅРµС‚ РёРЅС„РѕСЂРјР°С†РёРё (РѕСЂСѓР¶РёРµ РЅРµ РЅР°Р№РґРµРЅРѕ Рё С‚.Рґ.)
 # If placeholder has no info (weapon not found, etc.)
 # current_name/current_gun_id/current_ammo_name
 # slot1-9_name/slot1-9_gun_id/slot1-9_ammo_name
 empty-placeholder: "---"
 
-# PLACEHOLDER UPDATE TICKS | ОБНОВЛЕНИЕ ПЛЕЙСХОЛДЕРОВ
-# Примечание: PlaceholderAPI контролирует частоту обновления автоматически
-# Это значение зарезервировано для будущего использования
+# PLACEHOLDER UPDATE TICKS | РћР‘РќРћР’Р›Р•РќРР• РџР›Р•Р™РЎРҐРћР›Р”Р•Р РћР’
+# РџСЂРёРјРµС‡Р°РЅРёРµ: PlaceholderAPI РєРѕРЅС‚СЂРѕР»РёСЂСѓРµС‚ С‡Р°СЃС‚РѕС‚Сѓ РѕР±РЅРѕРІР»РµРЅРёСЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё
+# Р­С‚Рѕ Р·РЅР°С‡РµРЅРёРµ Р·Р°СЂРµР·РµСЂРІРёСЂРѕРІР°РЅРѕ РґР»СЏ Р±СѓРґСѓС‰РµРіРѕ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ
 # Note: PlaceholderAPI controls update frequency automatically
 # This value is reserved for future use
 placeholder-update-ticks: 1
 
 # =====================================================
-# ПРОСТРЕЛЫ | THROUGH BLOCKS
+# РџР РћРЎРўР Р•Р›Р« | THROUGH BLOCKS
 # =====================================================
-# Блоки, через которые можно стрелять с множителем урона
+# Р‘Р»РѕРєРё, С‡РµСЂРµР· РєРѕС‚РѕСЂС‹Рµ РјРѕР¶РЅРѕ СЃС‚СЂРµР»СЏС‚СЊ СЃ РјРЅРѕР¶РёС‚РµР»РµРј СѓСЂРѕРЅР°
 # Blocks that can be shot through with damage multiplier
-# Формат | Format: "block_id:multiplier"
+# Р¤РѕСЂРјР°С‚ | Format: "block_id:multiplier"
 through-blocks:
   - "glass:0.8"
   - "glass_pane:0.7"
@@ -90,37 +93,37 @@ through-blocks:
   - "lava:0.3"
 
 # =====================================================
-# ХИТБОКСЫ | HITBOXES
+# РҐРРўР‘РћРљРЎР« | HITBOXES
 # =====================================================
-# Система попадания в части тела с множителями урона
+# РЎРёСЃС‚РµРјР° РїРѕРїР°РґР°РЅРёСЏ РІ С‡Р°СЃС‚Рё С‚РµР»Р° СЃ РјРЅРѕР¶РёС‚РµР»СЏРјРё СѓСЂРѕРЅР°
 # Hitbox system for body parts with damage multipliers
 hitbox:
-  # Включить систему хитбоксов | Enable hitbox system
+  # Р’РєР»СЋС‡РёС‚СЊ СЃРёСЃС‚РµРјСѓ С…РёС‚Р±РѕРєСЃРѕРІ | Enable hitbox system
   enabled: true
   
-  # Множители урона для разных частей тела
+  # РњРЅРѕР¶РёС‚РµР»Рё СѓСЂРѕРЅР° РґР»СЏ СЂР°Р·РЅС‹С… С‡Р°СЃС‚РµР№ С‚РµР»Р°
   # Damage multipliers for different body parts
-  # head - голова, torso - тело, arms - руки, legs - ноги
+  # head - РіРѕР»РѕРІР°, torso - С‚РµР»Рѕ, arms - СЂСѓРєРё, legs - РЅРѕРіРё
   multipliers:
-    head: 2.0       # Попадание в голову (x2 урон) | Headshot (x2 damage)
-    neck: 1.5       # Попадание в шею (x1.5 урон) | Neck shot (x1.5 damage)
-    torso: 1.0      # Тело (базовый урон) | Torso (base damage)
-    left_arm: 0.8   # Левая рука (x0.8 урон) | Left arm (x0.8 damage)
-    right_arm: 0.8  # Правая рука (x0.8 урон) | Right arm (x0.8 damage)
-    left_leg: 0.7   # Левая нога (x0.7 урон) | Left leg (x0.7 damage)
-    right_leg: 0.7  # Правая нога (x0.7 урон) | Right leg (x0.7 damage)
+    head: 2.0       # РџРѕРїР°РґР°РЅРёРµ РІ РіРѕР»РѕРІСѓ (x2 СѓСЂРѕРЅ) | Headshot (x2 damage)
+    neck: 1.5       # РџРѕРїР°РґР°РЅРёРµ РІ С€РµСЋ (x1.5 СѓСЂРѕРЅ) | Neck shot (x1.5 damage)
+    torso: 1.0      # РўРµР»Рѕ (Р±Р°Р·РѕРІС‹Р№ СѓСЂРѕРЅ) | Torso (base damage)
+    left_arm: 0.8   # Р›РµРІР°СЏ СЂСѓРєР° (x0.8 СѓСЂРѕРЅ) | Left arm (x0.8 damage)
+    right_arm: 0.8  # РџСЂР°РІР°СЏ СЂСѓРєР° (x0.8 СѓСЂРѕРЅ) | Right arm (x0.8 damage)
+    left_leg: 0.7   # Р›РµРІР°СЏ РЅРѕРіР° (x0.7 СѓСЂРѕРЅ) | Left leg (x0.7 damage)
+    right_leg: 0.7  # РџСЂР°РІР°СЏ РЅРѕРіР° (x0.7 СѓСЂРѕРЅ) | Right leg (x0.7 damage)
   
-  # Размеры и положение хитбоксов (в блоках)
+  # Р Р°Р·РјРµСЂС‹ Рё РїРѕР»РѕР¶РµРЅРёРµ С…РёС‚Р±РѕРєСЃРѕРІ (РІ Р±Р»РѕРєР°С…)
   # Hitbox sizes and positions (in blocks)
-  # offset - смещение относительно ног игрока | offset - relative to player feet
+  # offset - СЃРјРµС‰РµРЅРёРµ РѕС‚РЅРѕСЃРёС‚РµР»СЊРЅРѕ РЅРѕРі РёРіСЂРѕРєР° | offset - relative to player feet
   boxes:
     head:
-      width: 0.20    # Ширина хитбокса | Hitbox width
-      height: 0.18   # Высота хитбокса | Hitbox height (только голова, не плечи)
-      depth: 0.20    # Глубина хитбокса | Hitbox depth
-      offset-x: 0.0  # Смещение по X | X offset
-      offset-y: 1.62 # Смещение по Y (от ног) | Y offset (from feet) - чуть выше
-      offset-z: 0.0  # Смещение по Z | Z offset
+      width: 0.20    # РЁРёСЂРёРЅР° С…РёС‚Р±РѕРєСЃР° | Hitbox width
+      height: 0.18   # Р’С‹СЃРѕС‚Р° С…РёС‚Р±РѕРєСЃР° | Hitbox height (С‚РѕР»СЊРєРѕ РіРѕР»РѕРІР°, РЅРµ РїР»РµС‡Рё)
+      depth: 0.20    # Р“Р»СѓР±РёРЅР° С…РёС‚Р±РѕРєСЃР° | Hitbox depth
+      offset-x: 0.0  # РЎРјРµС‰РµРЅРёРµ РїРѕ X | X offset
+      offset-y: 1.62 # РЎРјРµС‰РµРЅРёРµ РїРѕ Y (РѕС‚ РЅРѕРі) | Y offset (from feet) - С‡СѓС‚СЊ РІС‹С€Рµ
+      offset-z: 0.0  # РЎРјРµС‰РµРЅРёРµ РїРѕ Z | Z offset
     
     neck:
       width: 0.18
@@ -131,11 +134,11 @@ hitbox:
       offset-z: 0.0
     
     torso:
-      width: 0.55    # Чуть шире для надёжности | Slightly wider for reliability
+      width: 0.55    # Р§СѓС‚СЊ С€РёСЂРµ РґР»СЏ РЅР°РґС‘Р¶РЅРѕСЃС‚Рё | Slightly wider for reliability
       height: 0.55
       depth: 0.35
       offset-x: 0.0
-      offset-y: 0.95 # Чуть ниже | Slightly lower
+      offset-y: 0.95 # Р§СѓС‚СЊ РЅРёР¶Рµ | Slightly lower
       offset-z: 0.0
     
     left_arm:
@@ -170,35 +173,35 @@ hitbox:
       offset-y: 0.3
       offset-z: 0.0
   
-  # Отладка хитбоксов (показывать партиклы при попадании)
+  # РћС‚Р»Р°РґРєР° С…РёС‚Р±РѕРєСЃРѕРІ (РїРѕРєР°Р·С‹РІР°С‚СЊ РїР°СЂС‚РёРєР»С‹ РїСЂРё РїРѕРїР°РґР°РЅРёРё)
   # Hitbox debug (show particles on hit)
   debug: false
 
 # =====================================================
-# ЭФФЕКТЫ ПРИ ПОПАДАНИИ | HIT EFFECTS
+# Р­Р¤Р¤Р•РљРўР« РџР Р РџРћРџРђР”РђРќРР | HIT EFFECTS
 # =====================================================
-# Партиклы, которые появляются при попадании в разные части тела
+# РџР°СЂС‚РёРєР»С‹, РєРѕС‚РѕСЂС‹Рµ РїРѕСЏРІР»СЏСЋС‚СЃСЏ РїСЂРё РїРѕРїР°РґР°РЅРёРё РІ СЂР°Р·РЅС‹Рµ С‡Р°СЃС‚Рё С‚РµР»Р°
 # Particles that appear when hitting different body parts
-# Доступные типы партиклов | Available particle types:
+# Р”РѕСЃС‚СѓРїРЅС‹Рµ С‚РёРїС‹ РїР°СЂС‚РёРєР»РѕРІ | Available particle types:
 # REDSTONE, DUST, FLAME, SMOKE, CLOUD, HEART, ANGRY_VILLAGER, HAPPY_VILLAGER, etc.
-# Для REDSTONE/DUST можно указать цвет в формате RGB
+# Р”Р»СЏ REDSTONE/DUST РјРѕР¶РЅРѕ СѓРєР°Р·Р°С‚СЊ С†РІРµС‚ РІ С„РѕСЂРјР°С‚Рµ RGB
 # For REDSTONE/DUST you can specify color in RGB format
 hit-particles:
   head:
     enabled: true
     particle: REDSTONE
-    color: "255,0,0"       # Красный цвет | Red color (RGB)
-    amount: 20             # Количество партиклов | Number of particles
-    speed: 0.5             # Скорость разлёта | Spread speed
-    size: 1.5              # Размер партикла | Particle size
-    offset-x: 0.0          # Смещение по X | X offset
-    offset-y: 0.0          # Смещение по Y | Y offset
-    offset-z: 0.0          # Смещение по Z | Z offset
+    color: "255,0,0"       # РљСЂР°СЃРЅС‹Р№ С†РІРµС‚ | Red color (RGB)
+    amount: 20             # РљРѕР»РёС‡РµСЃС‚РІРѕ РїР°СЂС‚РёРєР»РѕРІ | Number of particles
+    speed: 0.5             # РЎРєРѕСЂРѕСЃС‚СЊ СЂР°Р·Р»С‘С‚Р° | Spread speed
+    size: 1.5              # Р Р°Р·РјРµСЂ РїР°СЂС‚РёРєР»Р° | Particle size
+    offset-x: 0.0          # РЎРјРµС‰РµРЅРёРµ РїРѕ X | X offset
+    offset-y: 0.0          # РЎРјРµС‰РµРЅРёРµ РїРѕ Y | Y offset
+    offset-z: 0.0          # РЎРјРµС‰РµРЅРёРµ РїРѕ Z | Z offset
   
   neck:
     enabled: true
     particle: REDSTONE
-    color: "255,100,0"     # Оранжевый | Orange
+    color: "255,100,0"     # РћСЂР°РЅР¶РµРІС‹Р№ | Orange
     amount: 15
     speed: 0.5
     size: 1.5
@@ -209,7 +212,7 @@ hit-particles:
   torso:
     enabled: true
     particle: REDSTONE
-    color: "255,255,0"     # Жёлтый | Yellow
+    color: "255,255,0"     # Р–С‘Р»С‚С‹Р№ | Yellow
     amount: 10
     speed: 0.5
     size: 1.0
@@ -220,7 +223,7 @@ hit-particles:
   left_arm:
     enabled: true
     particle: REDSTONE
-    color: "0,255,0"       # Зелёный | Green
+    color: "0,255,0"       # Р—РµР»С‘РЅС‹Р№ | Green
     amount: 10
     speed: 0.5
     size: 1.0
@@ -231,7 +234,7 @@ hit-particles:
   right_arm:
     enabled: true
     particle: REDSTONE
-    color: "0,255,0"       # Зелёный | Green
+    color: "0,255,0"       # Р—РµР»С‘РЅС‹Р№ | Green
     amount: 10
     speed: 0.5
     size: 1.0
@@ -242,7 +245,7 @@ hit-particles:
   left_leg:
     enabled: true
     particle: REDSTONE
-    color: "0,0,255"       # Синий | Blue
+    color: "0,0,255"       # РЎРёРЅРёР№ | Blue
     amount: 10
     speed: 0.5
     size: 1.0
@@ -253,7 +256,7 @@ hit-particles:
   right_leg:
     enabled: true
     particle: REDSTONE
-    color: "0,0,255"       # Синий | Blue
+    color: "0,0,255"       # РЎРёРЅРёР№ | Blue
     amount: 10
     speed: 0.5
     size: 1.0
@@ -262,45 +265,45 @@ hit-particles:
     offset-z: 0.0
 
 # =====================================================
-# НАСТРОЙКИ УРОНА | DAMAGE SETTINGS
+# РќРђРЎРўР РћР™РљР РЈР РћРќРђ | DAMAGE SETTINGS
 # =====================================================
-# Система нанесения урона для обхода защит
+# РЎРёСЃС‚РµРјР° РЅР°РЅРµСЃРµРЅРёСЏ СѓСЂРѕРЅР° РґР»СЏ РѕР±С…РѕРґР° Р·Р°С‰РёС‚
 # Damage system for bypassing protections
 damage:
-  # Включить систему урона | Enable damage system
+  # Р’РєР»СЋС‡РёС‚СЊ СЃРёСЃС‚РµРјСѓ СѓСЂРѕРЅР° | Enable damage system
   enabled: true
 
-  # Игнорировать броню цели | Ignore target armor
-  # true = урон проходит сквозь броню | true = damage goes through armor
+  # РРіРЅРѕСЂРёСЂРѕРІР°С‚СЊ Р±СЂРѕРЅСЋ С†РµР»Рё | Ignore target armor
+  # true = СѓСЂРѕРЅ РїСЂРѕС…РѕРґРёС‚ СЃРєРІРѕР·СЊ Р±СЂРѕРЅСЋ | true = damage goes through armor
   bypass-armor: false
 
-  # Игнорировать защиты (WorldGuard, GriefPrevention и др.)
+  # РРіРЅРѕСЂРёСЂРѕРІР°С‚СЊ Р·Р°С‰РёС‚С‹ (WorldGuard, GriefPrevention Рё РґСЂ.)
   # Ignore protections (WorldGuard, GriefPrevention, etc.)
-  # ВНИМАНИЕ: Может не работать с некоторыми плагинами
+  # Р’РќРРњРђРќРР•: РњРѕР¶РµС‚ РЅРµ СЂР°Р±РѕС‚Р°С‚СЊ СЃ РЅРµРєРѕС‚РѕСЂС‹РјРё РїР»Р°РіРёРЅР°РјРё
   # WARNING: May not work with some plugins
   bypass-protection: false
 
-  # Игнорировать неуязвимость (типа ender dragon, wither и т.д.)
+  # РРіРЅРѕСЂРёСЂРѕРІР°С‚СЊ РЅРµСѓСЏР·РІРёРјРѕСЃС‚СЊ (С‚РёРїР° ender dragon, wither Рё С‚.Рґ.)
   # Ignore invulnerability (like ender dragon, wither, etc.)
   ignore-invulnerability: false
 
-  # Минимальный урон | Minimum damage
-  # Если урон меньше этого значения, он будет увеличен
+  # РњРёРЅРёРјР°Р»СЊРЅС‹Р№ СѓСЂРѕРЅ | Minimum damage
+  # Р•СЃР»Рё СѓСЂРѕРЅ РјРµРЅСЊС€Рµ СЌС‚РѕРіРѕ Р·РЅР°С‡РµРЅРёСЏ, РѕРЅ Р±СѓРґРµС‚ СѓРІРµР»РёС‡РµРЅ
   # If damage is less than this value, it will be increased
   min-damage: 0.5
 
-  # Максимальный урон | Maximum damage
-  # Если урон больше этого значения, он будет уменьшен
+  # РњР°РєСЃРёРјР°Р»СЊРЅС‹Р№ СѓСЂРѕРЅ | Maximum damage
+  # Р•СЃР»Рё СѓСЂРѕРЅ Р±РѕР»СЊС€Рµ СЌС‚РѕРіРѕ Р·РЅР°С‡РµРЅРёСЏ, РѕРЅ Р±СѓРґРµС‚ СѓРјРµРЅСЊС€РµРЅ
   # If damage is greater than this value, it will be reduced
   max-damage: 1000.0
 
-  # Использовать "истинный" урон (как /kill)
+  # РСЃРїРѕР»СЊР·РѕРІР°С‚СЊ "РёСЃС‚РёРЅРЅС‹Р№" СѓСЂРѕРЅ (РєР°Рє /kill)
   # Use "true" damage (like /kill)
-  # ВНИМАНИЕ: Игнорирует ВСЕ защиты, может убить с одного выстрела
+  # Р’РќРРњРђРќРР•: РРіРЅРѕСЂРёСЂСѓРµС‚ Р’РЎР• Р·Р°С‰РёС‚С‹, РјРѕР¶РµС‚ СѓР±РёС‚СЊ СЃ РѕРґРЅРѕРіРѕ РІС‹СЃС‚СЂРµР»Р°
   # WARNING: Ignores ALL protections, can one-shot kill
   use-true-damage: false
 
 # =====================================================
-# ОТЛАДКА | DEBUG
+# РћРўР›РђР”РљРђ | DEBUG
 # =====================================================
 debug: false

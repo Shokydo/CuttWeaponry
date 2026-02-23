@@ -1,5 +1,5 @@
-sniper:
-  # Off-hand toggle (false = off-hand отключен)
+﻿sniper:
+  # Off-hand toggle (false = off-hand РѕС‚РєР»СЋС‡РµРЅ)
   off-hand-toggle: false
 
   # Main Hand Configuration

@@ -1,4 +1,4 @@
-# Charge Rifle Zoom Animation
+﻿# Charge Rifle Zoom Animation
 # Changes material while zooming
 charge_zoom:
   off-hand-toggle: false

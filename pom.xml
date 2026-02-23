@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>ru.shokydo</groupId>
-    <artifactId>CuttGuns</artifactId>
+    <artifactId>CuttWeaponry</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
 
-    <name>CuttGuns</name>
+    <name>CuttWeaponry</name>
 
     <properties>
         <java.version>17</java.version>

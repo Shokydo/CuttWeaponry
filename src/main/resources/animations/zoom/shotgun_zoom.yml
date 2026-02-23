@@ -1,4 +1,4 @@
-# Shotgun Zoom Animation
+﻿# Shotgun Zoom Animation
 # Changes material while zooming
 shotgun_zoom:
   off-hand-toggle: false

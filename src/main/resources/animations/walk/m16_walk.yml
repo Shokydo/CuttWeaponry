@@ -1,4 +1,4 @@
-# M16 Walk Animation
+﻿# M16 Walk Animation
 # Changes material while walking
 m16_walk:
   off-hand-toggle: false

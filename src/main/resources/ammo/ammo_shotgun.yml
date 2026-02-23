@@ -1,4 +1,4 @@
-ammo_shotgun:
+﻿ammo_shotgun:
   name: "<#FFFF55>12 Gauge Shotgun Shell"
   lore:
     - "<#AAAAAA>Shotgun cartridge"
