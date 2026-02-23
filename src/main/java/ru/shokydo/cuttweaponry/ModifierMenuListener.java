@@ -117,8 +117,11 @@ public class ModifierMenuListener implements Listener {
                      String var10001 = modifier.getModifierClass();
                      var10000.debug("handlePlaceItem: modifier class mismatch (" + var10001 + " != " + requiredClass + ")");
                      player.sendMessage("§cThis modifier doesn't fit in this slot!");
+                     e.setCancelled(true);
                   } else if (!modifier.canApplyTo(menu.getGunId())) {
-                     this.plugin.debug("handlePlaceItem: cannot apply to this gun");
+                     this.plugin.debug("handlePlaceItem: cannot apply to this gun (" + modifierId + " for " + menu.getGunId() + ")");
+                     player.sendMessage("§cThis modifier cannot be applied to this weapon!");
+                     e.setCancelled(true);
                   } else {
                      this.plugin.debug("handlePlaceItem: installing modifier");
                      menu.setInstalledModifier(requiredClass, modifierId);
