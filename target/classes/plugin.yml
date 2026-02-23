@@ -10,7 +10,7 @@ commands:
     description: Main command for CuttWeaponry
     usage: /cwp <give|reload|lang|modifiers|ammoswap>
     permission: cuttweaponry.admin
-    aliases: [cweaponry, cuttweaponry, cuttwp, gun, cgun]
+    aliases: [cweaponry, cuttweaponry, cuttwp]
 
 permissions:
   cuttweaponry.admin:

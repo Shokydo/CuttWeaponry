@@ -579,15 +579,18 @@ public class Weapon {
    public static class AmmoConfig {
       private final int maxAmmo;
       private final List<String> ammoTypes;
+      private final String defaultType;
 
       public AmmoConfig(ConfigurationSection section) {
          if (section == null) {
             this.maxAmmo = 1;
             this.ammoTypes = Collections.singletonList("default");
+            this.defaultType = "default";
          } else {
             this.maxAmmo = section.getInt("max-ammo", 1);
             this.ammoTypes = new ArrayList();
-            
+            this.defaultType = section.getString("default-type", null);
+
             // Support both string and list format
             if (section.isList("ammo-type")) {
                List<String> typesList = section.getStringList("ammo-type");
@@ -616,6 +619,10 @@ public class Weapon {
 
       public List<String> getAmmoTypes() {
          return this.ammoTypes;
+      }
+
+      public String getDefaultType() {
+         return this.defaultType;
       }
    }
 

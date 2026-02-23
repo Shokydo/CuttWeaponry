@@ -88,4 +88,5 @@
 
   ammo:
     max-ammo: 20
+    default-type: ammo_charge
     ammo-type: ammo_charge

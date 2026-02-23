@@ -49,4 +49,5 @@
 
   ammo:
     max-ammo: 30
+    default-type: ammo_556
     ammo-type: ammo_556

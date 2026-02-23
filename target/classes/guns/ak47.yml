@@ -51,6 +51,7 @@
 
   ammo:
     max-ammo: 30
+    default-type: ammo_762_red_trace
     ammo-type:
       - ammo_762
       - ammo_762_red_trace

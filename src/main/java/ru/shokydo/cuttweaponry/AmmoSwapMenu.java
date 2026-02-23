@@ -153,7 +153,15 @@ public class AmmoSwapMenu implements InventoryHolder {
         PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
         int currentAmmo = pwd.getCurrentAmmo();
         
-        // If no selected ammo, try to determine from inventory
+        // If no selected ammo, use weapon's default-type
+        if (currentSelectedAmmo == null) {
+            currentSelectedAmmo = weapon.getAmmoConfig().getDefaultType();
+            if (currentSelectedAmmo != null) {
+                plugin.debug("AmmoSwap: Using weapon default-type: " + currentSelectedAmmo);
+            }
+        }
+        
+        // If still null, try to detect from inventory
         if (currentSelectedAmmo == null && currentAmmo > 0) {
             for (String ammoTypeId : weapon.getAmmoConfig().getAmmoTypes()) {
                 AmmoType ammoType = plugin.getWeaponManager().getAmmoType(ammoTypeId);
