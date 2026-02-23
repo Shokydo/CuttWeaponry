@@ -49,6 +49,17 @@ public class ProtectionHandler implements Listener {
 
    @EventHandler
    public void onSwapHands(PlayerSwapHandItemsEvent e) {
+      // If reload-key is swap, allow swap for reload
+      if ("swap".equals(this.plugin.getConfig().getString("reload-key", "swap"))) {
+         return;
+      }
+      
+      // If ammo-swap-key is swap, allow swap for ammo swap
+      if ("swap".equals(this.plugin.getConfig().getString("ammo-swap-key", "COMMAND_ONLY"))) {
+         return;
+      }
+      
+      // Otherwise, block swap if unswapable is true
       if (this.unswapable) {
          if (this.isWeapon(e.getMainHandItem()) || this.isWeapon(e.getOffHandItem())) {
             e.setCancelled(true);
