@@ -80,6 +80,14 @@ public class KeyBindManager implements Listener {
       boolean isLeftClick = action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK;
       boolean isRightClick = action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK;
       boolean isSneaking = e.getPlayer().isSneaking();
+      
+      // Check if ammo-swap-key is SNEAK_SWAP
+      boolean isSneakSwapAmmo = "sneak_swap".equals(this.ammoSwapKey);
+      
+      // If using SNEAK_SWAP for ammo swap and player is sneaking, block all non-sneak actions
+      if (isSneaking && isSneakSwapAmmo) {
+         return; // Block all interactions while sneaking
+      }
 
       if (isLeftClick) {
          PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
@@ -206,19 +214,24 @@ public class KeyBindManager implements Listener {
 
    @EventHandler
    public void onSwap(PlayerSwapHandItemsEvent e) {
+      // If ammo-swap-key is SNEAK_SWAP and player is sneaking, only do ammo swap
+      if ("sneak_swap".equals(this.ammoSwapKey) && e.getPlayer().isSneaking()) {
+         this.handleAmmoSwap(e.getPlayer());
+         return;
+      }
+      
+      // If reload-key is SNEAK_SWAP and player is sneaking, do reload
+      if ("sneak_swap".equals(this.reloadKey) && e.getPlayer().isSneaking()) {
+         this.handleReload(e.getPlayer());
+         return;
+      }
+      
+      // Regular swap handling
       if ("swap".equals(this.reloadKey)) {
          this.handleReload(e.getPlayer());
       }
 
-      if ("sneak_swap".equals(this.reloadKey) && e.getPlayer().isSneaking()) {
-         this.handleReload(e.getPlayer());
-      }
-
       if ("swap".equals(this.ammoSwapKey)) {
-         this.handleAmmoSwap(e.getPlayer());
-      }
-
-      if ("sneak_swap".equals(this.ammoSwapKey) && e.getPlayer().isSneaking()) {
          this.handleAmmoSwap(e.getPlayer());
       }
 
