@@ -13,6 +13,7 @@ import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -197,7 +198,7 @@ public class KeyBindManager implements Listener {
       menu.open();
    }
 
-   @EventHandler
+   @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST)
    public void onSwap(PlayerSwapHandItemsEvent e) {
       // Handle regular SWAP for reload (not COMMAND_ONLY)
       if ("swap".equals(this.reloadKey)) {

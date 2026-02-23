@@ -52,24 +52,14 @@ public class ProtectionHandler implements Listener {
       if (this.unswapable) {
          boolean mainHandIsWeapon = this.isWeapon(e.getMainHandItem());
          boolean offHandIsWeapon = this.isWeapon(e.getOffHandItem());
-         
+
          // Block swap if BOTH hands have weapons (trying to swap weapons)
          if (mainHandIsWeapon && offHandIsWeapon) {
             e.setCancelled(true);
             e.getPlayer().playSound(e.getPlayer().getLocation(), "minecraft:block.note_block.bass", SoundCategory.PLAYERS, 0.3F, 0.5F);
             return;
          }
-         
-         // Allow swap if reload-key is swap (for reload)
-         if ("swap".equals(this.plugin.getConfig().getString("reload-key", "swap"))) {
-            return;
-         }
-         
-         // Allow swap if ammo-swap-key is swap (for ammo swap)
-         if ("swap".equals(this.plugin.getConfig().getString("ammo-swap-key", "COMMAND_ONLY"))) {
-            return;
-         }
-         
+
          // Block swap if one hand has weapon (unswapable)
          if (mainHandIsWeapon || offHandIsWeapon) {
             e.setCancelled(true);
