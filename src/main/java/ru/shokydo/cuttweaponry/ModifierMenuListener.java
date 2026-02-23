@@ -127,11 +127,14 @@ public class ModifierMenuListener implements Listener {
                      menu.setInstalledModifier(requiredClass, modifierId);
                      this.applyVisualPreset(player, menu.getGunId());
                      
-                     // Clear cursor and refresh slot after a short delay
+                     // Wait for Minecraft to process the swap, then reopen menu
                      Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
-                        this.plugin.debug("handlePlaceItem: clearing cursor and refreshing slot " + slot);
+                        this.plugin.debug("handlePlaceItem: clearing cursor");
                         e.setCursor((ItemStack)null);
-                        menu.refreshSlot(slot);
+                        Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
+                           this.plugin.debug("handlePlaceItem: reopening menu now");
+                           menu.open();
+                        }, 2L);
                      }, 2L);
                   }
                } else {
@@ -165,12 +168,12 @@ public class ModifierMenuListener implements Listener {
                   this.applyVisualPreset(player, menu.getGunId());
                   this.plugin.debug("handlePickupItem: removed modifier from NBT");
 
-                  // Wait for Minecraft to process the pickup, then refresh the slot
+                  // Wait for Minecraft to process the pickup, then reopen menu
                   Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
-                     this.plugin.debug("handlePickupItem: refreshing slot " + slot + " now");
-                     menu.refreshSlot(slot);
+                     this.plugin.debug("handlePickupItem: reopening menu now");
+                     menu.open();
                   }, 3L);
-                  this.plugin.debug("handlePickupItem: done, refreshing slot in 3 ticks");
+                  this.plugin.debug("handlePickupItem: done, reopening menu in 3 ticks");
                } else {
                   this.plugin.debug("handlePickupItem: no modifier class for slot");
                }

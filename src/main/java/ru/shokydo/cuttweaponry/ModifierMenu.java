@@ -340,18 +340,6 @@ public class ModifierMenu implements InventoryHolder {
       return this.inventory;
    }
 
-   // Refresh a specific slot without reopening the menu
-   public void refreshSlot(int slot) {
-      if (this.inventory != null && slot >= 0 && slot < this.inventory.getSize()) {
-         SlotConfig slotConfig = (SlotConfig)this.slotConfigs.get(slot);
-         if (slotConfig != null) {
-            ItemStack item = this.createItem(slotConfig);
-            this.inventory.setItem(slot, item);
-            this.plugin.debug("refreshSlot: updated slot " + slot);
-         }
-      }
-   }
-
    public Player getPlayer() {
       return this.player;
    }
