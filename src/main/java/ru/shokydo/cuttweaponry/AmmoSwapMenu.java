@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -154,13 +153,9 @@ public class AmmoSwapMenu implements InventoryHolder {
         PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
         int currentAmmo = pwd.getCurrentAmmo();
         
-        // Give player the remaining ammo from the magazine
-        if (currentAmmo > 0) {
-            AmmoType currentAmmoType = weapon.getAmmoConfig().getAmmoTypes().stream()
-                .map(id -> plugin.getWeaponManager().getAmmoType(id))
-                .filter(Objects::nonNull)
-                .findFirst()
-                .orElse(null);
+        // Give player the remaining ammo from the magazine (using currently selected ammo type)
+        if (currentAmmo > 0 && currentSelectedAmmo != null) {
+            AmmoType currentAmmoType = plugin.getWeaponManager().getAmmoType(currentSelectedAmmo);
             
             if (currentAmmoType != null) {
                 ItemStack ammoStack = currentAmmoType.toItemStack();
@@ -174,6 +169,7 @@ public class AmmoSwapMenu implements InventoryHolder {
         plugin.getPlayerDataManager().setSelectedAmmoType(player, weaponId, ammoId);
         
         // Unload weapon (set ammo to 0)
+        plugin.debug("Unloading weapon: setting ammo from " + currentAmmo + " to 0");
         pwd.setCurrentAmmo(0);
         pwd.setReloading(false);
         
