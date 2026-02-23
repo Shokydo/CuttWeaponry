@@ -126,15 +126,13 @@ public class ModifierMenuListener implements Listener {
                      this.plugin.debug("handlePlaceItem: installing modifier");
                      menu.setInstalledModifier(requiredClass, modifierId);
                      this.applyVisualPreset(player, menu.getGunId());
-                     this.plugin.debug("handlePlaceItem: waiting for Minecraft to process swap");
+                     
+                     // Clear cursor and refresh slot after a short delay
                      Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
-                        this.plugin.debug("handlePlaceItem: clearing cursor");
+                        this.plugin.debug("handlePlaceItem: clearing cursor and refreshing slot " + slot);
                         e.setCursor((ItemStack)null);
-                        Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
-                           this.plugin.debug("handlePlaceItem: refreshing slot " + slot + " now");
-                           menu.refreshSlot(slot);
-                        }, 1L);
-                     }, 1L);
+                        menu.refreshSlot(slot);
+                     }, 2L);
                   }
                } else {
                   this.plugin.debug("handlePlaceItem: no modifier class for slot");
@@ -166,13 +164,13 @@ public class ModifierMenuListener implements Listener {
                   menu.setInstalledModifier(modifierClass, (String)null);
                   this.applyVisualPreset(player, menu.getGunId());
                   this.plugin.debug("handlePickupItem: removed modifier from NBT");
-                  
+
                   // Wait for Minecraft to process the pickup, then refresh the slot
                   Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
                      this.plugin.debug("handlePickupItem: refreshing slot " + slot + " now");
                      menu.refreshSlot(slot);
-                  }, 2L);
-                  this.plugin.debug("handlePickupItem: done, refreshing slot in 2 ticks");
+                  }, 3L);
+                  this.plugin.debug("handlePickupItem: done, refreshing slot in 3 ticks");
                } else {
                   this.plugin.debug("handlePickupItem: no modifier class for slot");
                }
