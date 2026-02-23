@@ -155,6 +155,13 @@ public class KeyBindManager implements Listener {
             NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttWeaponry.class), "gun_id");
             String gunId = (String)clickedItem.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
             if (gunId != null && !gunId.isEmpty()) {
+               // Clear cursor BEFORE opening menu to prevent phantom item
+               ItemStack cursor = player.getItemOnCursor();
+               if (cursor != null && !cursor.getType().isAir()) {
+                  player.setItemOnCursor(null);
+                  this.plugin.debug("KeyBindManager: Cleared cursor item: " + cursor.getType());
+               }
+               
                this.handleAmmoSwap(player, gunId);
                e.setCancelled(true);
                return;
@@ -167,6 +174,13 @@ public class KeyBindManager implements Listener {
             NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttWeaponry.class), "gun_id");
             String gunId = (String)clickedItem.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
             if (gunId != null && !gunId.isEmpty()) {
+               // Clear cursor BEFORE opening menu to prevent phantom item
+               ItemStack cursor = player.getItemOnCursor();
+               if (cursor != null && !cursor.getType().isAir()) {
+                  player.setItemOnCursor(null);
+                  this.plugin.debug("KeyBindManager: Cleared cursor item: " + cursor.getType());
+               }
+               
                this.handleAmmoSwap(player, gunId);
                e.setCancelled(true);
                return;
