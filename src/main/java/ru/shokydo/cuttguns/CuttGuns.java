@@ -208,6 +208,13 @@ public class CuttGuns extends JavaPlugin {
          this.copyResource("modifiers/menus/ak47.yml", ak47MenuFile);
       }
 
+      File ammoMenusFolder = new File(dataFolder, "ammo/menus");
+      if (!ammoMenusFolder.exists()) {
+         ammoMenusFolder.mkdirs();
+         this.getLogger().info("Created ammo/menus folder");
+         this.copyResource("ammo/menus/ak47.yml", new File(ammoMenusFolder, "ak47.yml"));
+      }
+
       File chargeRifleMenuFile = new File(menusFolder, "charge_rifle_auto.yml");
       if (!chargeRifleMenuFile.exists()) {
          this.copyResource("modifiers/menus/charge_rifle_auto.yml", chargeRifleMenuFile);
