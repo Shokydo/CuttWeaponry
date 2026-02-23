@@ -66,8 +66,13 @@ public class ReloadHandler {
                                  if (pwd.isReloading() && player.getInventory().getItemInMainHand().equals(hand)) {
                                     if (this.frameIndex < this.totalFrames) {
                                        try {
-                                          meta.setCustomModelData(((AnimationFrame)anim.getFrames().get(this.frameIndex)).getCustomModelData());
+                                          AnimationFrame frame = (AnimationFrame)anim.getFrames().get(this.frameIndex);
+                                          if (frame.getMaterial() != null) {
+                                             hand.setType(frame.getMaterial());
+                                          }
+                                          meta.setCustomModelData(frame.getCustomModelData());
                                           hand.setItemMeta(meta);
+                                          player.getInventory().setItemInMainHand(hand);
                                           ++this.frameIndex;
                                        } catch (Exception var2) {
                                           ReloadHandler.this.plugin.debug("Error updating reload animation: " + var2.getMessage());
@@ -124,6 +129,7 @@ public class ReloadHandler {
                         if (currentCMD != weapon.getCustomModelData()) {
                            meta.setCustomModelData(weapon.getCustomModelData());
                            hand.setItemMeta(meta);
+                           player.getInventory().setItemInMainHand(hand);
                         }
                      }
                   }
