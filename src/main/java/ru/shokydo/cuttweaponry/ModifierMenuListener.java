@@ -241,10 +241,11 @@ public class ModifierMenuListener implements Listener {
          Player player = (Player)e.getPlayer();
          ModifierMenu menu = (ModifierMenu)e.getInventory().getHolder();
          
-         // Restore weapon after menu close
+         // Clear cursor and restore weapon after menu close
          Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
+            player.setItemOnCursor(null);
             menu.updatePlayerWeapon(player);
-            this.plugin.debug("onInventoryClose: restored weapon for " + player.getName());
+            this.plugin.debug("onInventoryClose: cleared cursor and restored weapon for " + player.getName());
          }, 1L);
       }
    }
