@@ -17,6 +17,7 @@ public class PlayerWeaponData {
    private long chargeReleaseTick;
    private long chargeCooldownTick;
    private BukkitTask chargeTask;
+   private long previewCooldownTick;
 
    public PlayerWeaponData() {
       this(UUID.randomUUID());
@@ -31,6 +32,7 @@ public class PlayerWeaponData {
       this.zoomed = false;
       this.zoomEffectTask = null;
       this.lastShotTick = 0L;
+      this.previewCooldownTick = 0L;
    }
 
    public UUID getUuid() {
@@ -131,5 +133,13 @@ public class PlayerWeaponData {
 
    public void setChargeTask(BukkitTask chargeTask) {
       this.chargeTask = chargeTask;
+   }
+
+   public long getPreviewCooldownTick() {
+      return this.previewCooldownTick;
+   }
+
+   public void setPreviewCooldownTick(long previewCooldownTick) {
+      this.previewCooldownTick = previewCooldownTick;
    }
 }

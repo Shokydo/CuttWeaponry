@@ -31,6 +31,11 @@ public class PreviewAnimationHandler {
 
         ItemMeta meta = hand.getItemMeta();
         int originalCMD = meta.hasCustomModelData() ? meta.getCustomModelData() : 0;
+        
+        // Set preview cooldown - player cannot shoot during this time
+        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+        long currentTick = plugin.getServer().getCurrentTick();
+        pwd.setPreviewCooldownTick(currentTick + previewDuration);
 
         new BukkitRunnable() {
             int frameIndex = 0;
