@@ -52,4 +52,5 @@
   ammo:
     max-ammo: 5
     default-type: ammo_sniper
-    ammo-type: ammo_sniper
+    ammo-list:
+      - ammo_sniper

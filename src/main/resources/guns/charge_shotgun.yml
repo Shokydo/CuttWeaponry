@@ -86,4 +86,5 @@
   ammo:
     max-ammo: 5
     default-type: ammo_shotgun
-    ammo-type: ammo_shotgun
+    ammo-list:
+      - ammo_shotgun

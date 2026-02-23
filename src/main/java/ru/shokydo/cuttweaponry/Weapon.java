@@ -591,14 +591,14 @@ public class Weapon {
             this.ammoTypes = new ArrayList();
             this.defaultType = section.getString("default-type", null);
 
-            // Support both string and list format
-            if (section.isList("ammo-type")) {
-               List<String> typesList = section.getStringList("ammo-type");
+            // Support both string and list format for ammo-list
+            if (section.isList("ammo-list")) {
+               List<String> typesList = section.getStringList("ammo-list");
                if (typesList != null && !typesList.isEmpty()) {
                   this.ammoTypes.addAll(typesList);
                }
             } else {
-               String types = section.getString("ammo-type", "default");
+               String types = section.getString("ammo-list", "default");
                if (!"false".equalsIgnoreCase(types)) {
                   String[] var3 = types.split(",");
                   int var4 = var3.length;
