@@ -120,6 +120,8 @@ public class CuttGuns extends JavaPlugin {
       File ammoFolder = new File(dataFolder, "ammo");
       if (ammoFolder.exists() && ammoFolder.list().length == 0) {
          this.copyResource("ammo/ammo_762.yml", new File(ammoFolder, "ammo_762.yml"));
+         this.copyResource("ammo/ammo_762_red_trace.yml", new File(ammoFolder, "ammo_762_red_trace.yml"));
+         this.copyResource("ammo/ammo_762_green_trace.yml", new File(ammoFolder, "ammo_762_green_trace.yml"));
          this.copyResource("ammo/ammo_556.yml", new File(ammoFolder, "ammo_556.yml"));
          this.copyResource("ammo/ammo_shotgun.yml", new File(ammoFolder, "ammo_shotgun.yml"));
          this.copyResource("ammo/ammo_sniper.yml", new File(ammoFolder, "ammo_sniper.yml"));
