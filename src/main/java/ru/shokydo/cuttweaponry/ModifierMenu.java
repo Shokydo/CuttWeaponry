@@ -1,4 +1,4 @@
-﻿package ru.shokydo.cuttweaponry;
+package ru.shokydo.cuttweaponry;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -113,7 +113,7 @@ public class ModifierMenu implements InventoryHolder {
    }
 
    private String parseColors(String text) {
-      text = text.replace('&', 'В§');
+      text = text.replace('&', '§');
       Pattern hexPattern = Pattern.compile("<#([A-Fa-f0-9]{6})>|&#([A-Fa-f0-9]{6})>");
       Matcher hexMatcher = hexPattern.matcher(text);
       StringBuffer sb = new StringBuffer();
@@ -241,7 +241,7 @@ public class ModifierMenu implements InventoryHolder {
       }
    }
 
-   private void updatePlayerWeapon(Player player) {
+   void updatePlayerWeapon(Player player) {
       if (this.weaponItem != null) {
          ItemStack mainHand = player.getInventory().getItemInMainHand();
          String offHandGunId;

@@ -237,10 +237,15 @@ public class ModifierMenuListener implements Listener {
 
    @EventHandler
    public void onInventoryClose(InventoryCloseEvent e) {
-      if (e.getPlayer() instanceof Player) {
-         if (e.getInventory().getHolder() instanceof ModifierMenu) {
-            ;
-         }
+      if (e.getInventory().getHolder() instanceof ModifierMenu) {
+         Player player = (Player)e.getPlayer();
+         ModifierMenu menu = (ModifierMenu)e.getInventory().getHolder();
+         
+         // Restore weapon after menu close
+         Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
+            menu.updatePlayerWeapon(player);
+            this.plugin.debug("onInventoryClose: restored weapon for " + player.getName());
+         }, 1L);
       }
    }
 }
