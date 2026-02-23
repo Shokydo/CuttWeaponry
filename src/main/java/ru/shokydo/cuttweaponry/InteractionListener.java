@@ -34,12 +34,11 @@ public class InteractionListener implements Listener {
             }
 
             if (isInventoryClick) {
-               ItemStack cursor = e.getCursor();
+               // Check only the item in the clicked slot, not the cursor
                ItemStack current = e.getCurrentItem();
-               ItemStack itemToCheck = cursor != null && !cursor.getType().isAir() ? cursor : current;
-               if (itemToCheck != null && itemToCheck.hasItemMeta()) {
+               if (current != null && current.hasItemMeta()) {
                   NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttWeaponry.class), "gun_id");
-                  String gunId = (String)itemToCheck.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+                  String gunId = (String)current.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
                   if (gunId != null) {
                      if (!this.plugin.getConfig().getBoolean("modifiers-enabled", true)) {
                         player.sendMessage("§cModifiers are disabled!");
@@ -48,8 +47,7 @@ public class InteractionListener implements Listener {
                      }
 
                      this.plugin.debug("Opening modifier menu for gun: " + gunId);
-                     ItemStack weapon = e.getCurrentItem();
-                     ModifierMenu menu = new ModifierMenu(this.plugin, player, gunId, weapon);
+                     ModifierMenu menu = new ModifierMenu(this.plugin, player, gunId, current);
                      menu.open();
                      e.setCancelled(true);
                   }
