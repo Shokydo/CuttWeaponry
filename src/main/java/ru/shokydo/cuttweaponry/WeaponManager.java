@@ -15,7 +15,7 @@ public class WeaponManager {
    private final Map<String, ReloadAnimation> reloadAnimations = new HashMap();
    private final Map<String, ShootAnimation> shootAnimations = new HashMap();
    private final Map<String, WalkAnimation> walkAnimations = new HashMap();
-   private final Map<String, JumpAnimation> jumpAnimations = new HashMap();
+   private final Map<String, EquipAnimation> equipAnimations = new HashMap();
    private final Map<String, ZoomAnimation> zoomAnimations = new HashMap();
 
    public WeaponManager(CuttWeaponry plugin) {
@@ -28,18 +28,18 @@ public class WeaponManager {
       this.reloadAnimations.clear();
       this.shootAnimations.clear();
       this.walkAnimations.clear();
-      this.jumpAnimations.clear();
+      this.equipAnimations.clear();
       this.zoomAnimations.clear();
       this.loadReloadAnimations();
       this.loadShootAnimations();
       this.loadWalkAnimations();
-      this.loadJumpAnimations();
+      this.loadEquipAnimations();
       this.loadZoomAnimations();
       this.loadGuns();
       this.loadAmmo();
       Logger var10000 = this.plugin.getLogger();
       int var10001 = this.weapons.size();
-      var10000.info("Loaded " + var10001 + " weapons, " + this.ammoTypes.size() + " ammo types and " + (this.reloadAnimations.size() + this.shootAnimations.size() + this.walkAnimations.size() + this.jumpAnimations.size() + this.zoomAnimations.size()) + " animations");
+      var10000.info("Loaded " + var10001 + " weapons, " + this.ammoTypes.size() + " ammo types and " + (this.reloadAnimations.size() + this.shootAnimations.size() + this.walkAnimations.size() + this.equipAnimations.size() + this.zoomAnimations.size()) + " animations");
    }
 
    private void loadReloadAnimations() {
@@ -141,11 +141,11 @@ public class WeaponManager {
       }
    }
 
-   private void loadJumpAnimations() {
-      File animsFolder = new File(this.plugin.getDataFolder(), "animations/jump");
+   private void loadEquipAnimations() {
+      File animsFolder = new File(this.plugin.getDataFolder(), "animations/equip");
       if (!animsFolder.exists()) {
          animsFolder.mkdirs();
-         this.plugin.getLogger().info("Created animations/jump folder");
+         this.plugin.getLogger().info("Created animations/equip folder");
       }
 
       File[] files = animsFolder.listFiles((dir, name) -> {
@@ -165,7 +165,7 @@ public class WeaponManager {
                   String key = (String)var8.next();
                   ConfigurationSection sec = cfg.getConfigurationSection(key);
                   if (sec != null) {
-                     this.jumpAnimations.put(key, new JumpAnimation(key, sec));
+                     this.equipAnimations.put(key, new EquipAnimation(key, sec));
                   }
                }
             }
@@ -340,11 +340,11 @@ public class WeaponManager {
          }
       }
 
-      this.plugin.getLogger().info("  [ ----- JUMP ANIMATIONS ----- ]");
-      if (this.jumpAnimations.isEmpty()) {
-         this.plugin.getLogger().info("  No jump animations loaded");
+      this.plugin.getLogger().info("  [ ----- EQUIP ANIMATIONS ----- ]");
+      if (this.equipAnimations.isEmpty()) {
+         this.plugin.getLogger().info("  No equip animations loaded");
       } else {
-         var1 = this.jumpAnimations.keySet().iterator();
+         var1 = this.equipAnimations.keySet().iterator();
 
          while(var1.hasNext()) {
             id = (String)var1.next();
@@ -386,8 +386,8 @@ public class WeaponManager {
       return (WalkAnimation)this.walkAnimations.get(id);
    }
 
-   public JumpAnimation getJumpAnimation(String id) {
-      return (JumpAnimation)this.jumpAnimations.get(id);
+   public EquipAnimation getEquipAnimation(String id) {
+      return (EquipAnimation)this.equipAnimations.get(id);
    }
 
    public ZoomAnimation getZoomAnimation(String id) {
@@ -414,8 +414,8 @@ public class WeaponManager {
       return this.walkAnimations;
    }
 
-   public Map<String, JumpAnimation> getJumpAnimations() {
-      return this.jumpAnimations;
+   public Map<String, EquipAnimation> getEquipAnimations() {
+      return this.equipAnimations;
    }
 
    public Map<String, ZoomAnimation> getZoomAnimations() {

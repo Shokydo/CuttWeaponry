@@ -1,0 +1,58 @@
+ak47:
+  # Off-hand toggle (false = off-hand отключен)
+  off-hand-toggle: false
+  
+  # Main Hand Configuration
+  main-hand:
+    name: "<#FF5555>AK-47"
+    lore:
+      - "<#AAAAAA>Kalashnikov Assault Rifle"
+      - "<#FF5555>Damage: <#FFFFFF>10"
+      - "<#FF5555>Fire Rate: <#FFFFFF>600 RPM"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1001
+    zoom_custom_model_data: 1002
+
+  animations:
+    shoot: ak47_shoot
+    reload: ak47_reload
+    zoom: ak47_zoom
+    walk: ak47_walk
+    equip: ak47_equip
+
+  # Weapon shooting parameters
+  shoot:
+    type: auto
+    shoot-delay: 4          # Delay between shots (ticks)
+
+    # Reload parameters
+    reload-delay: 40
+    reload-sound: "minecraft:item.crossbow.loading_start"
+
+    # Zoom parameters
+    zoom-effect: 2
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+
+    # Multi-shot parameters (not used for auto)
+    multi-delay: 0
+    multi-shots: 1
+
+    # Charge parameters (not used for auto)
+    charge-size: 100
+    charge-per-tick: 1
+    charge-delay-to-decay: 20
+    charge-decay-per-tick: 1
+    charge-auto-shoot: false
+    charge-shoot-delay: 1
+
+    # Preview parameters
+    preview-duration: 20
+
+  ammo:
+    max-ammo: 30
+    default-type: ammo_762_red_trace
+    ammo-list:
+      - ammo_762
+      - ammo_762_red_trace
+      - ammo_762_green_trace

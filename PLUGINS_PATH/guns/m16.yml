@@ -1,0 +1,54 @@
+m16:
+  # Off-hand toggle (false = off-hand отключен)
+  off-hand-toggle: false
+
+  # Main Hand Configuration
+  main-hand:
+    name: "<#55FF55>M16"
+    lore:
+      - "<#AAAAAA>American assault rifle"
+      - "<#55FF55>Damage: <#FFFFFF>9"
+      - "<#55FF55>Fire Rate: <#FFFFFF>800 RPM"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1101
+    zoom_custom_model_data: 1102
+
+  animations:
+    shoot: m16_shoot
+    reload: m16_reload
+    zoom: m16_zoom
+    walk: m16_walk
+    equip: m16_equip
+
+  # Weapon shooting parameters
+  shoot:
+    type: multi
+    shoot-delay: 15
+    multi-delay: 4
+    multi-shots: 3
+
+    # Reload parameters
+    reload-delay: 35
+    reload-sound: "minecraft:item.crossbow.loading_start"
+
+    # Zoom parameters
+    zoom-effect: 2
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+
+    # Charge parameters (not used for multi)
+    charge-size: 100
+    charge-per-tick: 1
+    charge-delay-to-decay: 20
+    charge-decay-per-tick: 1
+    charge-auto-shoot: false
+    charge-shoot-delay: 1
+
+    # Equip parameters
+    equip-duration: 20
+
+  ammo:
+    max-ammo: 30
+    default-type: ammo_556
+    ammo-list:
+      - ammo_556

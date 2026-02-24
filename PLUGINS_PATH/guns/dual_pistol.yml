@@ -1,0 +1,64 @@
+dual_pistol:
+  # Off-hand toggle (true = второй пистолет в off-hand)
+  off-hand-toggle: true
+
+  # Main Hand Configuration
+  main-hand:
+    name: "<#FFFF55>Dual Pistol"
+    lore:
+      - "<#AAAAAA>Dual wielding pistols"
+      - "<#FFFF55>Damage: <#FFFFFF>8 (x2)"
+      - "<#FFFF55>Fire Rate: <#FFFFFF>400 RPM"
+    material: "IRON_SWORD"
+    custom_model_data: 2000
+    zoom_custom_model_data: 2001
+
+  # Off Hand Configuration (второй пистолет)
+  off-hand:
+    name: "<#FFFF55>Dual Pistol"
+    lore:
+      - "<#AAAAAA>Dual wielding pistols"
+      - "<#FFFF55>Off hand"
+    material: "GOLDEN_SWORD"
+    custom_model_data: 2000
+    zoom_custom_model_data: 2001
+
+  animations:
+    shoot: dual_pistols_shoot
+    reload: dual_pistols_reload
+    zoom: dual_pistols_zoom
+    walk: dual_pistols_walk
+    equip: dual_pistols_equip
+
+  # Weapon shooting parameters
+  shoot:
+    type: multi
+    shoot-delay: 15          # Delay between shots (ticks)
+    multi-delay: 2           # Delay between pistols
+    multi-shots: 2           # Two pistols
+
+    # Reload parameters
+    reload-delay: 40
+    reload-sound: "minecraft:item.crossbow.loading_start"
+
+    # Zoom parameters
+    zoom-effect: 1
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+
+    # Charge parameters (not used for multi)
+    charge-size: 100
+    charge-per-tick: 1
+    charge-delay-to-decay: 20
+    charge-decay-per-tick: 1
+    charge-auto-shoot: false
+    charge-shoot-delay: 1
+
+    # Equip parameters
+    equip-duration: 20
+
+  ammo:
+    max-ammo: 24
+    default-type: ammo_762
+    ammo-list:
+      - ammo_762

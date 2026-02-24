@@ -46,12 +46,12 @@
     charge-auto-shoot: false
     charge-shoot-delay: 1
 
-    # Preview parameters
-    preview-duration: 20
+    # Equip parameters
+    equip-duration: 20
 
   ammo:
     max-ammo: 30
-    default-type: ammo_762_red_trace
+    default-type: ammo_762
     ammo-list:
       - ammo_762
       - ammo_762_red_trace

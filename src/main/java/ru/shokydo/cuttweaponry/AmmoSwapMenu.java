@@ -142,18 +142,55 @@ public class AmmoSwapMenu implements InventoryHolder {
             return;
         }
 
-        // Check if selected ammo is the same as current
-        String currentSelectedAmmo = plugin.getPlayerDataManager().getSelectedAmmoType(player, weaponId);
-        if (ammoId.equals(currentSelectedAmmo)) {
-            player.sendMessage("§eThis ammo type is already selected!");
-            return;
+        // Get weapon UUID from the item
+        ItemStack weaponItem = player.getInventory().getItemInMainHand();
+        String weaponUuid = null;
+        if (weaponItem != null && weaponItem.hasItemMeta()) {
+            NamespacedKey uuidKey = new NamespacedKey(plugin, "gun_uuid");
+            weaponUuid = weaponItem.getItemMeta().getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
         }
-
-        // Get current ammo count before changing type
-        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
-        int currentAmmo = pwd.getCurrentAmmo();
         
-        // If no selected ammo, use weapon's default-type
+        // Get current ammo count from weaponAmmoMap using weapon UUID
+        int currentAmmo = 0;
+        if (weaponUuid != null) {
+            currentAmmo = plugin.getPlayerDataManager().getAmmoForWeapon(weaponUuid);
+            plugin.debug("AmmoSwap: Got currentAmmo=" + currentAmmo + " from weaponAmmoMap (UUID: " + weaponUuid + ")");
+        } else {
+            // Fallback to PlayerWeaponData
+            PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+            currentAmmo = pwd.getCurrentAmmo();
+            plugin.debug("AmmoSwap: Got currentAmmo=" + currentAmmo + " from PlayerWeaponData (no UUID)");
+        }
+        
+        // Get current selected ammo type from NBT or player data
+        String currentSelectedAmmo = null;
+        
+        // First try to get from weapon item NBT (selected_ammo)
+        if (weaponItem != null && weaponItem.hasItemMeta()) {
+            NamespacedKey ammoKey = new NamespacedKey(plugin, "selected_ammo");
+            currentSelectedAmmo = weaponItem.getItemMeta().getPersistentDataContainer().get(ammoKey, PersistentDataType.STRING);
+            if (currentSelectedAmmo != null) {
+                plugin.debug("AmmoSwap: Got current ammo from NBT selected_ammo: " + currentSelectedAmmo);
+            }
+        }
+        
+        // Fallback to player data (using weapon UUID)
+        if (currentSelectedAmmo == null && weaponUuid != null) {
+            currentSelectedAmmo = plugin.getPlayerDataManager().getSelectedAmmoTypeForWeapon(player, weaponUuid);
+            if (currentSelectedAmmo != null) {
+                plugin.debug("AmmoSwap: Got current ammo from player data (UUID): " + currentSelectedAmmo);
+            }
+        }
+        
+        // Fallback to player data (using weapon ID)
+        if (currentSelectedAmmo == null) {
+            currentSelectedAmmo = plugin.getPlayerDataManager().getSelectedAmmoType(player, weaponId);
+            if (currentSelectedAmmo != null) {
+                plugin.debug("AmmoSwap: Got current ammo from player data (ID): " + currentSelectedAmmo);
+            }
+        }
+        
+        // Fallback to config default-type
         if (currentSelectedAmmo == null) {
             currentSelectedAmmo = weapon.getAmmoConfig().getDefaultType();
             if (currentSelectedAmmo != null) {
@@ -161,26 +198,12 @@ public class AmmoSwapMenu implements InventoryHolder {
             }
         }
         
-        // If still null, try to detect from inventory
-        if (currentSelectedAmmo == null && currentAmmo > 0) {
-            for (String ammoTypeId : weapon.getAmmoConfig().getAmmoTypes()) {
-                AmmoType ammoType = plugin.getWeaponManager().getAmmoType(ammoTypeId);
-                if (ammoType != null) {
-                    for (ItemStack item : player.getInventory().getContents()) {
-                        if (item != null && item.hasItemMeta() && 
-                            item.getType() == ammoType.getMaterial() &&
-                            item.getItemMeta().hasCustomModelData() &&
-                            item.getItemMeta().getCustomModelData() == ammoType.getCustomModelData()) {
-                            currentSelectedAmmo = ammoTypeId;
-                            plugin.debug("AmmoSwap: Detected current ammo type from inventory: " + currentSelectedAmmo);
-                            break;
-                        }
-                    }
-                }
-                if (currentSelectedAmmo != null) break;
-            }
+        // Check if selected ammo is the same as current
+        if (ammoId.equals(currentSelectedAmmo)) {
+            player.sendMessage("§eThis ammo type is already selected!");
+            return;
         }
-        
+
         String finalCurrentSelectedAmmo = currentSelectedAmmo;
         
         plugin.debug("AmmoSwap: player=" + player.getName() + ", weaponId=" + weaponId);
@@ -203,17 +226,22 @@ public class AmmoSwapMenu implements InventoryHolder {
             plugin.debug("AmmoSwap: Not returning ammo (currentAmmo=" + currentAmmo + ", selectedAmmo=" + finalCurrentSelectedAmmo + ")");
         }
 
-        // Set selected ammo for this weapon
-        plugin.getPlayerDataManager().setSelectedAmmoType(player, weaponId, ammoId);
+        // Set selected ammo for this weapon (using weapon UUID)
+        if (weaponUuid != null) {
+            plugin.getPlayerDataManager().setSelectedAmmoTypeForWeapon(player, weaponUuid, ammoId);
+        } else {
+            plugin.getPlayerDataManager().setSelectedAmmoType(player, weaponId, ammoId);
+        }
         
         // Unload weapon (set ammo to 0) using PlayerDataManager
         plugin.debug("AmmoSwap: Unloading weapon via PlayerDataManager: setting ammo from " + currentAmmo + " to 0");
         plugin.getPlayerDataManager().setCurrentAmmo(player, 0);
         plugin.debug("AmmoSwap: After setCurrentAmmo(0), currentAmmo=" + plugin.getPlayerDataManager().getCurrentAmmo(player));
-        pwd.setReloading(false);
         
-        // Update weapon NBT to clear current ammo UUID
-        ItemStack weaponItem = player.getInventory().getItemInMainHand();
+        PlayerWeaponData pwd = plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+        pwd.setReloading(false);
+
+        // Update weapon NBT to clear current ammo UUID (weaponItem already defined above)
         if (weaponItem != null && weaponItem.hasItemMeta()) {
             NamespacedKey uuidKey = new NamespacedKey(plugin, "ammo_uuid");
             weaponItem.getItemMeta().getPersistentDataContainer().remove(uuidKey);

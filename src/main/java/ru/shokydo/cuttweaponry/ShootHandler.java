@@ -1113,11 +1113,21 @@ public class ShootHandler {
 
    private AmmoType getSelectedAmmo(Player player, PlayerWeaponData pwd, Weapon weapon) {
       this.plugin.debug("Getting selected ammo for weapon: " + weapon.getId());
+
+      // Get weapon UUID from player's main hand item
+      ItemStack weaponItem = player.getInventory().getItemInMainHand();
+      String weaponUuid = null;
+      if (weaponItem != null && weaponItem.hasItemMeta()) {
+         NamespacedKey uuidKey = new NamespacedKey(this.plugin, "gun_uuid");
+         weaponUuid = weaponItem.getItemMeta().getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
+      }
       
-      // Try to get player's selected ammo type first
-      String selectedAmmoId = this.plugin.getPlayerDataManager().getSelectedAmmoType(player, weapon.getId());
-      this.plugin.debug("Player selected ammo: " + selectedAmmoId);
-      
+      // Try to get player's selected ammo type (using weapon UUID if available)
+      String selectedAmmoId = weaponUuid != null ? 
+         this.plugin.getPlayerDataManager().getSelectedAmmoTypeForWeapon(player, weaponUuid) :
+         this.plugin.getPlayerDataManager().getSelectedAmmoType(player, weapon.getId());
+      this.plugin.debug("Player selected ammo: " + selectedAmmoId + " (weaponUuid: " + weaponUuid + ")");
+
       if (selectedAmmoId != null && weapon.isAmmoTypeValid(selectedAmmoId)) {
          AmmoType selectedAmmo = this.plugin.getWeaponManager().getAmmoType(selectedAmmoId);
          if (selectedAmmo != null) {
@@ -1125,7 +1135,7 @@ public class ShootHandler {
             return selectedAmmo;
          }
       }
-      
+
       // Fallback to first available ammo type
       Iterator var3 = weapon.getAmmoConfig().getAmmoTypes().iterator();
 

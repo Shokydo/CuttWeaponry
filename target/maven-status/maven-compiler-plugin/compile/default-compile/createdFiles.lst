@@ -15,7 +15,6 @@ ru\shokydo\cuttweaponry\Weapon$RangeConfig$DebuffRange.class
 ru\shokydo\cuttweaponry\Weapon$WeaponHandConfig.class
 ru\shokydo\cuttweaponry\PlayerJoinQuitListener.class
 ru\shokydo\cuttweaponry\Weapon$ReloadConfig.class
-ru\shokydo\cuttweaponry\JumpAnimation.class
 ru\shokydo\cuttweaponry\ShootAnimation.class
 ru\shokydo\cuttweaponry\BaseAnimation.class
 ru\shokydo\cuttweaponry\CwpCommand.class
@@ -58,6 +57,7 @@ ru\shokydo\cuttweaponry\WeaponUpdateHandler.class
 ru\shokydo\cuttweaponry\AmmoSwapMenu$SlotConfig.class
 ru\shokydo\cuttweaponry\Weapon$ChargeEffect.class
 ru\shokydo\cuttweaponry\AmmoSwapMenuListener.class
+ru\shokydo\cuttweaponry\EquipAnimation.class
 ru\shokydo\cuttweaponry\KeyBindManager$1.class
 ru\shokydo\cuttweaponry\Weapon$AnimationConfig.class
 ru\shokydo\cuttweaponry\ModifierManager.class

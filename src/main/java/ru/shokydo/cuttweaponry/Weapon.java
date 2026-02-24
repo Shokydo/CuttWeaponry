@@ -87,6 +87,12 @@ public class Weapon {
             meta.getPersistentDataContainer().set(uuidKey, PersistentDataType.STRING, uniqueId);
          }
 
+         // Set default ammo type for this weapon instance
+         if (this.ammoConfig.getDefaultType() != null) {
+            NamespacedKey ammoKey = new NamespacedKey(JavaPlugin.getPlugin(CuttWeaponry.class), "selected_ammo");
+            meta.getPersistentDataContainer().set(ammoKey, PersistentDataType.STRING, this.ammoConfig.getDefaultType());
+         }
+
          meta.setCustomModelData(config.getCustomModelData());
          meta.addItemFlags(new ItemFlag[]{ItemFlag.HIDE_ATTRIBUTES});
          meta.addItemFlags(new ItemFlag[]{ItemFlag.HIDE_UNBREAKABLE});

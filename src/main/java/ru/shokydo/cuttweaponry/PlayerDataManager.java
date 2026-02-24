@@ -175,6 +175,43 @@ public class PlayerDataManager {
 
       return total;
    }
+   
+   public int getTotalAmmoCountForSelectedType(Player player, Weapon weapon) {
+      // Get selected ammo type for this weapon instance
+      ItemStack weaponItem = player.getInventory().getItemInMainHand();
+      String weaponUuid = null;
+      if (weaponItem != null && weaponItem.hasItemMeta()) {
+         NamespacedKey uuidKey = new NamespacedKey(this.plugin, "gun_uuid");
+         weaponUuid = weaponItem.getItemMeta().getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
+      }
+      
+      String selectedAmmoType = weaponUuid != null ? 
+         this.getSelectedAmmoTypeForWeapon(player, weaponUuid) :
+         this.getSelectedAmmoType(player, weapon.getId());
+      
+      // If no selected type, use default
+      if (selectedAmmoType == null) {
+         selectedAmmoType = weapon.getAmmoConfig().getDefaultType();
+      }
+      
+      // Get the AmmoType to match material and customModelData
+      AmmoType selectedAmmo = this.plugin.getWeaponManager().getAmmoType(selectedAmmoType);
+      if (selectedAmmo == null) {
+         // Fallback to total count if ammo type not found
+         return this.getTotalAmmoCount(player, weapon);
+      }
+      
+      // Count only ammo of the selected type
+      int total = 0;
+      ItemStack[] contents = player.getInventory().getContents();
+      for(ItemStack item : contents) {
+         if (item != null && this.isAmmoItemOfType(item, selectedAmmo)) {
+            total += item.getAmount();
+         }
+      }
+      
+      return total;
+   }
 
    public String getCurrentAmmoName(Player player, Weapon weapon) {
       // First check if player has selected a specific ammo type for this weapon
@@ -252,6 +289,45 @@ public class PlayerDataManager {
    }
 
    public void removeAmmo(Player player, Weapon weapon, int amount) {
+      // Get selected ammo type for this weapon instance
+      ItemStack weaponItem = player.getInventory().getItemInMainHand();
+      String weaponUuid = null;
+      if (weaponItem != null && weaponItem.hasItemMeta()) {
+         NamespacedKey uuidKey = new NamespacedKey(this.plugin, "gun_uuid");
+         weaponUuid = weaponItem.getItemMeta().getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
+      }
+      
+      String selectedAmmoType = weaponUuid != null ? 
+         this.getSelectedAmmoTypeForWeapon(player, weaponUuid) :
+         this.getSelectedAmmoType(player, weapon.getId());
+      
+      // If no selected type, use default
+      if (selectedAmmoType == null) {
+         selectedAmmoType = weapon.getAmmoConfig().getDefaultType();
+      }
+      
+      // Get the AmmoType to match material and customModelData
+      AmmoType selectedAmmo = this.plugin.getWeaponManager().getAmmoType(selectedAmmoType);
+      if (selectedAmmo == null) {
+         // Fallback to old behavior if ammo type not found
+         this.removeAmmoAnyType(player, weapon, amount);
+         return;
+      }
+      
+      // Remove only ammo of the selected type
+      ItemStack[] contents = player.getInventory().getContents();
+      for(int i = 0; i < contents.length && amount > 0; i++) {
+         ItemStack item = contents[i];
+         if (item != null && this.isAmmoItemOfType(item, selectedAmmo)) {
+            int toRemove = Math.min(amount, item.getAmount());
+            item.setAmount(item.getAmount() - toRemove);
+            amount -= toRemove;
+         }
+      }
+   }
+   
+   // Old method - removes any ammo type compatible with weapon
+   public void removeAmmoAnyType(Player player, Weapon weapon, int amount) {
       ItemStack[] var4 = player.getInventory().getContents();
       int var5 = var4.length;
 
@@ -273,6 +349,33 @@ public class PlayerDataManager {
          }
       }
 
+   }
+   
+   private boolean isAmmoItemOfType(ItemStack item, AmmoType ammoType) {
+      if (item == null || !item.hasItemMeta()) {
+         return false;
+      }
+      if (item.getType() != ammoType.getMaterial()) {
+         return false;
+      }
+      try {
+         Object meta = item.getItemMeta();
+         if (meta == null) {
+            return false;
+         }
+         Class<?> metaClass = meta.getClass();
+         Method hasCustomModelData = metaClass.getMethod("hasCustomModelData");
+         hasCustomModelData.setAccessible(true);
+         if (!(Boolean)hasCustomModelData.invoke(meta)) {
+            return false;
+         }
+         Method getCustomModelData = metaClass.getMethod("getCustomModelData");
+         getCustomModelData.setAccessible(true);
+         Integer cmd = (Integer)getCustomModelData.invoke(meta);
+         return cmd != null && cmd == ammoType.getCustomModelData();
+      } catch (Exception var7) {
+         return false;
+      }
    }
 
    private boolean isAmmoItemForWeapon(ItemStack item, Weapon weapon) {
@@ -333,6 +436,7 @@ public class PlayerDataManager {
       return input == null ? "" : input.replaceAll("<#([A-Fa-f0-9]{6})>", "");
    }
 
+   // Old methods using weaponId (deprecated but kept for compatibility)
    public void setSelectedAmmoType(Player player, String weaponId, String ammoId) {
       UUID uuid = player.getUniqueId();
       playerSelectedAmmoTypes.computeIfAbsent(uuid, k -> new HashMap()).put(weaponId, ammoId);
@@ -353,6 +457,30 @@ public class PlayerDataManager {
       Map<String, String> weaponAmmoMap = playerSelectedAmmoTypes.get(uuid);
       if (weaponAmmoMap != null) {
          weaponAmmoMap.remove(weaponId);
+      }
+   }
+   
+   // New methods using weaponUuid (per-instance ammo selection)
+   public void setSelectedAmmoTypeForWeapon(Player player, String weaponUuid, String ammoId) {
+      UUID uuid = player.getUniqueId();
+      playerSelectedAmmoTypes.computeIfAbsent(uuid, k -> new HashMap()).put(weaponUuid, ammoId);
+      plugin.debug("Set selected ammo type " + ammoId + " for weapon UUID " + weaponUuid + " (player: " + player.getName() + ")");
+   }
+
+   public String getSelectedAmmoTypeForWeapon(Player player, String weaponUuid) {
+      UUID uuid = player.getUniqueId();
+      Map<String, String> weaponAmmoMap = playerSelectedAmmoTypes.get(uuid);
+      if (weaponAmmoMap == null) {
+         return null;
+      }
+      return weaponAmmoMap.get(weaponUuid);
+   }
+
+   public void clearSelectedAmmoTypeForWeapon(Player player, String weaponUuid) {
+      UUID uuid = player.getUniqueId();
+      Map<String, String> weaponAmmoMap = playerSelectedAmmoTypes.get(uuid);
+      if (weaponAmmoMap != null) {
+         weaponAmmoMap.remove(weaponUuid);
       }
    }
 }

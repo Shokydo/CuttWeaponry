@@ -100,9 +100,13 @@ public class ReloadHandler {
 
                if (player.getGameMode() != GameMode.CREATIVE) {
                   int requiredAmmo = maxAmmo - currentAmmo;
-                  if (this.plugin.getPlayerDataManager().getTotalAmmoCount(player, weapon) < requiredAmmo) {
-                     this.plugin.debug("Not enough ammo to reload (required: " + requiredAmmo + ", have: " + this.plugin.getPlayerDataManager().getTotalAmmoCount(player, weapon) + ")");
+                  
+                  // Get selected ammo type count instead of total
+                  int selectedAmmoCount = this.plugin.getPlayerDataManager().getTotalAmmoCountForSelectedType(player, weapon);
+                  if (selectedAmmoCount < requiredAmmo) {
+                     this.plugin.debug("Not enough ammo to reload (required: " + requiredAmmo + ", have selected type: " + selectedAmmoCount + ")");
                      pwd.setReloading(false);
+                     player.sendMessage("§cNot enough ammo!");
                      return;
                   }
                }
@@ -115,13 +119,13 @@ public class ReloadHandler {
                   } else {
                      int currentAmmoReload = this.plugin.getPlayerDataManager().getCurrentAmmo(player);
                      int requiredAmmo = maxAmmo - currentAmmoReload;
-                     currentCMD = this.plugin.getPlayerDataManager().getTotalAmmoCount(player, weapon);
-                     if (currentCMD >= requiredAmmo) {
+                     int selectedAmmoCount = this.plugin.getPlayerDataManager().getTotalAmmoCountForSelectedType(player, weapon);
+                     if (selectedAmmoCount >= requiredAmmo) {
                         this.plugin.getPlayerDataManager().setCurrentAmmo(player, maxAmmo);
                         this.plugin.getPlayerDataManager().removeAmmo(player, weapon, requiredAmmo);
                      } else {
-                        this.plugin.getPlayerDataManager().setCurrentAmmo(player, currentAmmoReload + currentCMD);
-                        this.plugin.getPlayerDataManager().removeAmmo(player, weapon, currentCMD);
+                        this.plugin.getPlayerDataManager().setCurrentAmmo(player, currentAmmoReload + selectedAmmoCount);
+                        this.plugin.getPlayerDataManager().removeAmmo(player, weapon, selectedAmmoCount);
                      }
                   }
 

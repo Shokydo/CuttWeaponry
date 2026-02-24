@@ -1,0 +1,90 @@
+charge_shotgun:
+  # Off-hand toggle (false = off-hand отключен)
+  off-hand-toggle: false
+
+  # Main Hand Configuration
+  main-hand:
+    name: "<#FFFF55>Charge Shotgun"
+    lore:
+      - "<#AAAAAA>Charge-powered shotgun"
+      - "<#FFFF55>Damage: <#FFFFFF>8 x 8 (charged)"
+      - "<#FFFF55>Hold RMB to charge"
+      - "<#FFFF55>Full charge: 8-pellet shot"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1421
+    zoom_custom_model_data: 1422
+
+  animations:
+    shoot: charge_shoot
+    reload: charge_reload
+    zoom: charge_zoom
+    walk: charge_walk
+    equip: charge_equip
+
+  # Weapon shooting parameters
+  shoot:
+    type: charge-multi
+    shoot-delay: 30
+    charge-delay: 50
+    charge-size: 30
+    charge-per-tick: 2
+    charge-delay-to-decay: 15
+    charge-decay-per-tick: 2
+    auto-shoot: false
+    multi-shots: 8
+    multi-delay: 2
+
+    # Reload parameters
+    reload-delay: 60
+    reload-sound: "minecraft:block.respawn_anchor.charge"
+
+    # Zoom parameters
+    zoom-effect: 1
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+
+    charge-shoot-delay: 5
+
+    # Equip parameters
+    equip-duration: 20
+
+    charge-effect:
+      effect_1:
+        min-charge: 0
+        max-charge: 10
+        particle: end_rod
+        color: 55FFFF
+        size: 0
+        duration: 5
+        amount: 5
+        long: 3
+        offset: 0,0,0
+        on-center: true
+      effect_2:
+        min-charge: 10
+        max-charge: 20
+        particle: flame
+        color: 55FFFF
+        size: 0
+        long: 3
+        duration: 5
+        amount: 5
+        offset: 0,0,0
+        on-center: true
+      effect_3:
+        min-charge: 20
+        max-charge: 30
+        particle: ash
+        color: 55FFFF
+        size: 0
+        long: 3
+        duration: 5
+        amount: 5
+        offset: 0,0,0
+        on-center: true
+
+  ammo:
+    max-ammo: 5
+    default-type: ammo_shotgun
+    ammo-list:
+      - ammo_shotgun

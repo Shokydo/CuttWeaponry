@@ -1,0 +1,93 @@
+charge_rifle_auto:
+  # Off-hand toggle (false = off-hand отключен)
+  off-hand-toggle: false
+
+  # Main Hand Configuration
+  main-hand:
+    name: "<#55FFFF>Charge Rifle (Auto)"
+    lore:
+      - "<#AAAAAA>Energy rifle with automatic fire"
+      - "<#55FFFF>Damage: <#FFFFFF>30 (charged)"
+      - "<#55FFFF>Hold RMB to charge and fire"
+      - "<#55FFFF>Release for 30 tick cooldown"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1411
+    zoom_custom_model_data: 1412
+
+  animations:
+    shoot: charge_shoot
+    reload: charge_reload
+    zoom: charge_zoom
+    walk: charge_walk
+    equip: charge_equip
+
+  # Weapon shooting parameters
+  shoot:
+    type: charge-auto
+    shoot-delay: 1
+    charge-delay: 30
+    charge-size: 50
+    charge-per-tick: 3
+    charge-delay-to-decay: 10
+    charge-decay-per-tick: 3
+    charge-auto-shoot: true
+    charge-shoot-delay: 5
+    recoil: 0.2
+    spread: 0.05
+
+    # Reload parameters
+    reload-delay: 80
+    reload-sound: "minecraft:block.respawn_anchor.charge"
+
+    # Zoom parameters
+    zoom-effect: 2
+    zoom-reload: true
+    zoom-sound: "minecraft:block.respawn_anchor.charge"
+
+    # Multi-shot parameters (not used for charge-auto)
+    multi-delay: 0
+    multi-shots: 1
+
+    # Equip parameters
+    equip-duration: 20
+
+    charge-effect:
+      effect_1:
+        min-charge: 0
+        max-charge: 10
+        particle: end_rod
+        color: 55FFFF
+        size: 0
+        duration: 5
+        amount: 5
+        long: 3
+        offset: 0,0,0
+        on-center: true
+      effect_2:
+        min-charge: 10
+        max-charge: 20
+        particle: flame
+        color: 55FFFF
+        size: 0
+        long: 3
+        duration: 5
+        amount: 5
+        offset: 0,0,0
+        on-center: true
+      effect_3:
+        min-charge: 20
+        max-charge: 30
+        particle: ash
+        color: 55FFFF
+        size: 0
+        long: 3
+        duration: 5
+        amount: 5
+        offset: 0,0,0
+        on-center: true
+
+  ammo:
+    max-ammo: 20
+    default-type: ammo_charge
+    ammo-list:
+      - ammo_charge

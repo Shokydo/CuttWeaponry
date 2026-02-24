@@ -18,7 +18,7 @@ public class EquipAnimationHandler {
             return;
         }
 
-        WalkAnimation equipAnim = plugin.getWeaponManager().getWalkAnimation(equipAnimId);
+        EquipAnimation equipAnim = plugin.getWeaponManager().getEquipAnimation(equipAnimId);
         if (equipAnim == null || equipAnim.getFrames().isEmpty()) {
             return;
         }
