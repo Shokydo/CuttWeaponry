@@ -86,19 +86,43 @@ public class CuttWeaponryExpansion extends PlaceholderExpansion {
         Weapon weapon = plugin.getWeaponManager().getWeapon(weaponId);
         if (weapon == null) return emptyPlaceholder;
 
+        // Get weapon UUID for per-instance ammo tracking
+        String weaponUuid = null;
+        if (held != null && held.hasItemMeta()) {
+            NamespacedKey uuidKey = new NamespacedKey(plugin, "gun_uuid");
+            weaponUuid = held.getItemMeta().getPersistentDataContainer().get(uuidKey, PersistentDataType.STRING);
+        }
+
         switch (identifier) {
             case "name":
                 return weapon.getName();
             case "gun_id":
                 return weapon.getId();
             case "ammo":
-                // Текущее количество патронов — берем из PlayerDataManager по игроку/оружию
+                // Текущее количество патронов в обойме
                 return String.valueOf(plugin.getPlayerDataManager().getCurrentAmmo(player));
             case "max_ammo":
                 return String.valueOf(weapon.getAmmoConfig().getMaxAmmo());
             case "have_ammo":
+                // Патроны ТОЛЬКО выбранного типа
+                return String.valueOf(plugin.getPlayerDataManager().getTotalAmmoCountForSelectedType(player, weapon));
+            case "all_have_ammo":
+                // ВСЕ патроны совместимые с оружием
                 return String.valueOf(plugin.getPlayerDataManager().getTotalAmmoCount(player, weapon));
             case "ammo_name":
+                // Название выбранного типа патрона
+                String selectedAmmoType = weaponUuid != null ? 
+                    plugin.getPlayerDataManager().getSelectedAmmoTypeForWeapon(player, weaponUuid) :
+                    plugin.getPlayerDataManager().getSelectedAmmoType(player, weaponId);
+                if (selectedAmmoType == null) {
+                    selectedAmmoType = weapon.getAmmoConfig().getDefaultType();
+                }
+                if (selectedAmmoType != null) {
+                    AmmoType ammoType = plugin.getWeaponManager().getAmmoType(selectedAmmoType);
+                    if (ammoType != null) {
+                        return ammoType.getName();
+                    }
+                }
                 String ammoName = plugin.getPlayerDataManager().getCurrentAmmoName(player, weapon);
                 return (ammoName != null && !ammoName.isEmpty()) ? ammoName : emptyPlaceholder;
             default:
@@ -121,7 +145,7 @@ public class CuttWeaponryExpansion extends PlaceholderExpansion {
 
         // Получаем UUID оружия в слоте для получения актуального количества патронов
         String weaponUuid = plugin.getPlayerDataManager().getItemUuid(item);
-        
+
         switch (identifier) {
             case "name":
                 return weapon.getName();
@@ -136,8 +160,25 @@ public class CuttWeaponryExpansion extends PlaceholderExpansion {
             case "max_ammo":
                 return String.valueOf(weapon.getAmmoConfig().getMaxAmmo());
             case "have_ammo":
+                // Патроны ТОЛЬКО выбранного типа
+                return String.valueOf(plugin.getPlayerDataManager().getTotalAmmoCountForSelectedType(player, weapon));
+            case "all_have_ammo":
+                // ВСЕ патроны совместимые с оружием
                 return String.valueOf(plugin.getPlayerDataManager().getTotalAmmoCount(player, weapon));
             case "ammo_name":
+                // Название выбранного типа патрона
+                String selectedAmmoType = weaponUuid != null ? 
+                    plugin.getPlayerDataManager().getSelectedAmmoTypeForWeapon(player, weaponUuid) :
+                    plugin.getPlayerDataManager().getSelectedAmmoType(player, weaponId);
+                if (selectedAmmoType == null) {
+                    selectedAmmoType = weapon.getAmmoConfig().getDefaultType();
+                }
+                if (selectedAmmoType != null) {
+                    AmmoType ammoType = plugin.getWeaponManager().getAmmoType(selectedAmmoType);
+                    if (ammoType != null) {
+                        return ammoType.getName();
+                    }
+                }
                 String ammoName = plugin.getPlayerDataManager().getCurrentAmmoName(player, weapon);
                 return (ammoName != null && !ammoName.isEmpty()) ? ammoName : emptyPlaceholder;
             default:
