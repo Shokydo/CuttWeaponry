@@ -37,29 +37,29 @@ public class ModifierManager {
          this.plugin.debug("Created modifiers folder");
       }
 
-      this.loadModifiersFromFolder(modifiersFolder);
+      // Load modifiers only from the root modifiers folder (not subfolders)
+      this.loadModifiersFromRootFolder(modifiersFolder);
       this.plugin.debug("Loaded " + this.modifiers.size() + " modifiers");
       if (this.modifiers.isEmpty()) {
-         this.plugin.debug("No modifiers loaded! Check if modifiers_examples.yml exists in modifiers folder");
+         this.plugin.debug("No modifiers loaded! Check if modifier files exist in modifiers folder");
       }
 
    }
 
-   private void loadModifiersFromFolder(File folder) {
+   private void loadModifiersFromRootFolder(File folder) {
       File[] var2 = folder.listFiles();
       int var3 = var2.length;
 
       for(int var4 = 0; var4 < var3; ++var4) {
          File file = var2[var4];
-         if (file.isDirectory()) {
-            this.loadModifiersFromFolder(file);
-         } else if (file.getName().endsWith(".yml")) {
+         // Only load .yml files from the root folder (skip directories)
+         if (!file.isDirectory() && file.getName().endsWith(".yml")) {
             // Skip the examples file as it's just documentation
             if (file.getName().equals("modifiers_examples.yml")) {
                this.plugin.debug("Skipping modifiers_examples.yml (documentation only)");
                continue;
             }
-            
+
             FileConfiguration config = YamlConfiguration.loadConfiguration(file);
             Iterator var7 = config.getKeys(false).iterator();
 
