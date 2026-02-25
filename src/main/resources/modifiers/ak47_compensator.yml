@@ -1,0 +1,17 @@
+# Compensator for AK47
+ak47_compensator:
+  modifier-class: muzzle
+  name: "&7Compensator"
+  lore:
+    - "&7Reduces vertical recoil"
+  material: END_ROD
+  custom-model-data: 201
+
+  guns-allow:
+    - ak47
+
+  modifiers:
+    modifier_1:
+      type: multiplier
+      line: recoil
+      number: 0.75

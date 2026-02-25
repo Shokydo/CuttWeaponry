@@ -1,0 +1,23 @@
+# Red Dot Sight for AK47
+ak47_red_dot:
+  modifier-class: scope
+  name: "&cRed Dot Sight"
+  lore:
+    - "&7Increases accuracy"
+    - "&7Reduces recoil"
+  material: RED_DYE
+  custom-model-data: 100
+
+  guns-allow:
+    - ak47
+
+  modifiers:
+    modifier_1:
+      type: add
+      line: spread
+      number: -0.02
+
+    modifier_2:
+      type: multiplier
+      line: recoil
+      number: 0.85

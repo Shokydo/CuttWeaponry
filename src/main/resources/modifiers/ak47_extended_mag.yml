@@ -1,0 +1,17 @@
+# Extended Magazine for AK47
+ak47_extended_mag:
+  modifier-class: magazine
+  name: "&aExtended Magazine"
+  lore:
+    - "&7+15 rounds to magazine"
+  material: HOPPER
+  custom-model-data: 301
+
+  guns-allow:
+    - ak47
+
+  modifiers:
+    modifier_1:
+      type: add
+      line: max-ammo
+      number: 15

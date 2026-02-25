@@ -1,0 +1,22 @@
+# High Power Scope - Universal
+scope_high_power:
+  modifier-class: scope
+  name: "&9High Power Scope"
+  lore:
+    - "&7Increases zoom effect"
+    - "&7Reduces movement speed"
+  material: ENDER_PEARL
+  custom-model-data: 150
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: add
+      line: zoom-effect
+      number: 5
+
+    modifier_2:
+      type: multiplier
+      line: max-range
+      number: 1.5

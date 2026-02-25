@@ -297,20 +297,28 @@ public class CwpCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("§cPlayer not found: " + playerName);
             return true;
          } else {
+            // Debug: list all available modifiers
+            this.plugin.debug("Available modifiers: " + this.plugin.getModifierManager().getModifiers().keySet());
+            this.plugin.debug("Looking for modifier: " + modifierId + " in class: " + modifierClass);
+            
             Modifier modifier = this.plugin.getModifierManager().getModifier(modifierId);
             if (modifier == null) {
                sender.sendMessage("§cModifier not found: " + modifierId);
                sender.sendMessage("§eAvailable modifiers: " + String.join(", ", this.plugin.getModifierManager().getModifiers().keySet()));
                return true;
-            } else if (!modifier.getModifierClass().equalsIgnoreCase(modifierClass)) {
-               String var10001 = modifier.getModifierClass();
-               sender.sendMessage("§cModifier class mismatch! Expected: " + var10001 + ", got: " + modifierClass);
-               return true;
             } else {
-               target.getInventory().addItem(new ItemStack[]{modifier.toItemStack()});
-               sender.sendMessage("§aGiven modifier §6" + modifierId + " §ato §6" + playerName);
-               target.sendMessage("§aYou received modifier: §6" + modifier.getName());
-               return true;
+               this.plugin.debug("Found modifier: " + modifier.getId() + " class=" + modifier.getModifierClass());
+               
+               if (!modifier.getModifierClass().equalsIgnoreCase(modifierClass)) {
+                  String var10001 = modifier.getModifierClass();
+                  sender.sendMessage("§cModifier class mismatch! Expected: " + var10001 + ", got: " + modifierClass);
+                  return true;
+               } else {
+                  target.getInventory().addItem(new ItemStack[]{modifier.toItemStack()});
+                  sender.sendMessage("§aGiven modifier §6" + modifierId + " §ato §6" + playerName);
+                  target.sendMessage("§aYou received modifier: §6" + modifier.getName());
+                  return true;
+               }
             }
          }
       }

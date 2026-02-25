@@ -54,6 +54,12 @@ public class ModifierManager {
          if (file.isDirectory()) {
             this.loadModifiersFromFolder(file);
          } else if (file.getName().endsWith(".yml")) {
+            // Skip the examples file as it's just documentation
+            if (file.getName().equals("modifiers_examples.yml")) {
+               this.plugin.debug("Skipping modifiers_examples.yml (documentation only)");
+               continue;
+            }
+            
             FileConfiguration config = YamlConfiguration.loadConfiguration(file);
             Iterator var7 = config.getKeys(false).iterator();
 

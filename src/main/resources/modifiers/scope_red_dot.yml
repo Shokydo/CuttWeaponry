@@ -1,0 +1,22 @@
+# Red Dot Sight - Universal
+scope_red_dot:
+  modifier-class: scope
+  name: "&cRed Dot"
+  lore:
+    - "&7Increases accuracy"
+    - "&7Reduces recoil"
+  material: RED_DYE
+  custom-model-data: 100
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: add
+      line: spread
+      number: -0.01
+
+    modifier_2:
+      type: multiplier
+      line: recoil
+      number: 0.9

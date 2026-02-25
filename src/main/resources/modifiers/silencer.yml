@@ -1,0 +1,22 @@
+# Silencer - Universal
+silencer:
+  modifier-class: muzzle
+  name: "&8Silencer"
+  lore:
+    - "&7Reduces sound range"
+    - "&7Slightly reduces damage"
+  material: GRAY_DYE
+  custom-model-data: 500
+
+  guns-allow: []
+
+  modifiers:
+    modifier_1:
+      type: set
+      line: shoot-sound
+      value: "minecraft:block.wool.hit"
+
+    modifier_2:
+      type: multiplier
+      line: damage
+      number: 0.85
