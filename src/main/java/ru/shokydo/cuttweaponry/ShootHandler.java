@@ -13,6 +13,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.SoundCategory;
@@ -103,6 +104,24 @@ public class ShootHandler {
          long currentTick = (long)this.plugin.getServer().getCurrentTick();
          if (currentTick < pwd.getEquipCooldownTick()) {
             this.plugin.debug("Cannot shoot during equip animation (cooldown: " + (pwd.getEquipCooldownTick() - currentTick) + " ticks)");
+            return;
+         }
+         
+         // Check reload animation - cannot shoot during reload
+         if (pwd.isReloading() || currentTick < pwd.getReloadEndTick()) {
+            this.plugin.debug("Cannot shoot during reload animation");
+            return;
+         }
+
+         // Check zoom animation - cannot shoot during zoom in animation
+         if (currentTick < pwd.getZoomEndTick()) {
+            this.plugin.debug("Cannot shoot during zoom animation");
+            return;
+         }
+
+         // Check zoom-exit animation - cannot shoot during zoom out animation
+         if (currentTick < pwd.getZoomExitEndTick()) {
+            this.plugin.debug("Cannot shoot during zoom-exit animation");
             return;
          }
 
@@ -438,6 +457,18 @@ public class ShootHandler {
          long currentTick = (long)this.plugin.getServer().getCurrentTick();
          if (currentTick < pwd.getEquipCooldownTick()) {
             this.plugin.debug("Cannot shoot during equip animation (cooldown: " + (pwd.getEquipCooldownTick() - currentTick) + " ticks)");
+            return;
+         }
+
+         // Check zoom animation - cannot shoot during zoom in animation
+         if (currentTick < pwd.getZoomEndTick()) {
+            this.plugin.debug("Cannot shoot during zoom animation");
+            return;
+         }
+
+         // Check zoom-exit animation - cannot shoot during zoom out animation
+         if (currentTick < pwd.getZoomExitEndTick()) {
+            this.plugin.debug("Cannot shoot during zoom-exit animation");
             return;
          }
 
@@ -1265,17 +1296,56 @@ public class ShootHandler {
    }
 
    private void playShootAnimation(final Player player, Weapon weapon) {
+      this.plugin.debug("=== playShootAnimation called for " + player.getName() + " ===");
+
+      // Check if player has ammo - don't play animation if no ammo
+      if (!this.hasAmmo(player)) {
+         this.plugin.debug("No ammo left, skipping shoot animation");
+         return;
+      }
+
+      // Block shoot animation during other animations (except walk)
+      PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+      if (pwd.isReloading() || pwd.isEquipping() || pwd.isZooming() || pwd.isZoomExiting()) {
+         this.plugin.debug("Cannot play shoot animation during reload/equip/zoom animation");
+         return;
+      }
+
+      // Stop walk animation if running
+      if (pwd.isWalking()) {
+         this.plugin.debug("Stopping walk animation for shoot");
+         this.plugin.getMovementListener().stopWalkAnimation(player.getUniqueId());
+      }
+
       String shootAnimId = weapon.getAnimationConfig().getShoot();
+      this.plugin.debug("Shoot animation ID from config: " + shootAnimId);
+
       if (shootAnimId != null && !shootAnimId.isEmpty()) {
          final ShootAnimation anim = this.plugin.getWeaponManager().getShootAnimation(shootAnimId);
+         this.plugin.debug("Shoot animation found: " + (anim != null));
+
          if (anim != null && !anim.getFrames().isEmpty()) {
+            this.plugin.debug("Shoot animation has " + anim.getFrames().size() + " frames");
+
             int baseCMD = weapon.getCustomModelData();
             Integer zoomCMD = weapon.getZoomCustomModelData();
-            PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
             boolean isZoomed = pwd != null && pwd.isZoomed();
-            final int originalCMD = isZoomed && zoomCMD != null ? zoomCMD : baseCMD;
+            
+            // Save ORIGINAL weapon state (not current hand state!)
+            final Material originalMaterial = weapon.getMaterial();
+            final int originalCustomModelData = isZoomed && zoomCMD != null ? zoomCMD : baseCMD;
+            this.plugin.debug("Original weapon state: material=" + originalMaterial + ", CMD=" + originalCustomModelData);
+
+            // Get current hand state for animation comparison
+            ItemStack hand = player.getInventory().getItemInMainHand();
+            final ItemStack originalHand = hand != null ? hand.clone() : null;
+            final Material currentMaterial = hand != null ? hand.getType() : Material.WOODEN_SWORD;
+            final int currentCMD = (hand != null && hand.hasItemMeta() && hand.getItemMeta().hasCustomModelData()) ? hand.getItemMeta().getCustomModelData() : 0;
+            this.plugin.debug("Current hand state: material=" + currentMaterial + ", CMD=" + currentCMD);
+            
             BukkitRunnable prevAnim = (BukkitRunnable)this.activeShootAnimations.get(player.getUniqueId());
             if (prevAnim != null) {
+               this.plugin.debug("Cancelling previous shoot animation");
                prevAnim.cancel();
                this.activeShootAnimations.remove(player.getUniqueId());
             }
@@ -1284,35 +1354,65 @@ public class ShootHandler {
                int frameIndex = 0;
                int tickCounter = 0;
                final int totalFrames = anim.getFrames().size();
+               
+               {
+                  ShootHandler.this.plugin.debug("Starting shoot animation task: " + totalFrames + " frames");
+               }
 
                public void run() {
-                  if (!player.isOnline()) {
+                  ShootHandler.this.plugin.debug("Shoot animation tick: frame=" + frameIndex + "/" + totalFrames);
+
+                  // Check if player still has item in hand
+                  ItemStack currentHand = player.getInventory().getItemInMainHand();
+                  if (currentHand == null || !currentHand.hasItemMeta()) {
+                     ShootHandler.this.plugin.debug("Shoot animation cancelled: no item in hand");
                      this.resetModel();
                      this.cancel();
                      ShootHandler.this.activeShootAnimations.remove(player.getUniqueId());
-                  } else if (this.frameIndex >= this.totalFrames) {
+                     return;
+                  }
+                  
+                  // Check if player switched weapon by UUID
+                  String currentWeaponUuid = ShootHandler.this.plugin.getPlayerDataManager().getItemUuid(currentHand);
+                  String originalWeaponUuid = ShootHandler.this.plugin.getPlayerDataManager().getItemUuid(originalHand);
+                  if (originalWeaponUuid != null && !originalWeaponUuid.equals(currentWeaponUuid)) {
+                     ShootHandler.this.plugin.debug("Shoot animation cancelled: weapon UUID changed from " + originalWeaponUuid + " to " + currentWeaponUuid);
+                     this.resetModel();
+                     this.cancel();
+                     ShootHandler.this.activeShootAnimations.remove(player.getUniqueId());
+                     return;
+                  }
+                  
+                  // Check if player switched weapon by ID
+                  PlayerWeaponData pwd = ShootHandler.this.plugin.getPlayerDataManager().getPlayerData(player.getUniqueId());
+                  if (pwd == null || pwd.getCurrentWeaponId() == null || pwd.getCurrentWeaponId().isEmpty()) {
+                     ShootHandler.this.plugin.debug("Shoot animation cancelled: no weapon ID");
+                     this.resetModel();
+                     this.cancel();
+                     ShootHandler.this.activeShootAnimations.remove(player.getUniqueId());
+                     return;
+                  }
+
+                  if (this.frameIndex >= this.totalFrames) {
+                     ShootHandler.this.plugin.debug("Shoot animation complete: resetting model");
                      this.resetModel();
                      this.cancel();
                      ShootHandler.this.activeShootAnimations.remove(player.getUniqueId());
                   } else {
                      try {
-                        ItemStack currentHand = player.getInventory().getItemInMainHand();
-                        if (currentHand == null || !currentHand.hasItemMeta()) {
-                           this.cancel();
-                           ShootHandler.this.activeShootAnimations.remove(player.getUniqueId());
-                           return;
+                        AnimationFrame frame = (AnimationFrame)anim.getFrames().get(this.frameIndex);
+                        ShootHandler.this.plugin.debug("Playing shoot frame " + this.frameIndex + "/" + this.totalFrames + ": material=" + frame.getMaterial() + ", CMD=" + frame.getCustomModelData());
+
+                        // Update material if specified in frame
+                        if (frame.getMaterial() != null && !currentHand.getType().equals(frame.getMaterial())) {
+                           currentHand.setType(frame.getMaterial());
+                           ShootHandler.this.plugin.debug("Changed material to " + frame.getMaterial());
                         }
 
                         ItemMeta currentMeta = currentHand.getItemMeta();
-                        if (currentMeta == null) {
-                           this.cancel();
-                           ShootHandler.this.activeShootAnimations.remove(player.getUniqueId());
-                           return;
-                        }
-
-                        AnimationFrame frame = (AnimationFrame)anim.getFrames().get(this.frameIndex);
                         currentMeta.setCustomModelData(frame.getCustomModelData());
                         currentHand.setItemMeta(currentMeta);
+                        player.getInventory().setItemInMainHand(currentHand);
                         ++this.tickCounter;
                         if (this.tickCounter >= frame.getDuration()) {
                            ++this.frameIndex;
@@ -1324,7 +1424,6 @@ public class ShootHandler {
                         this.cancel();
                         ShootHandler.this.activeShootAnimations.remove(player.getUniqueId());
                      }
-
                   }
                }
 
@@ -1334,8 +1433,13 @@ public class ShootHandler {
                      if (currentHand != null && currentHand.hasItemMeta()) {
                         ItemMeta currentMeta = currentHand.getItemMeta();
                         if (currentMeta != null) {
-                           currentMeta.setCustomModelData(originalCMD);
+                           // Restore original material and CMD (preserves visual modifiers)
+                           if (!currentHand.getType().equals(originalMaterial)) {
+                              currentHand.setType(originalMaterial);
+                           }
+                           currentMeta.setCustomModelData(originalCustomModelData);
                            currentHand.setItemMeta(currentMeta);
+                           ShootHandler.this.plugin.debug("Reset shoot animation: material=" + originalMaterial + ", CMD=" + originalCustomModelData);
                         }
                      }
                   }

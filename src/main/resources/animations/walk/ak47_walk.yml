@@ -7,10 +7,10 @@ ak47_walk:
   main-hand:
     frames:
       frame_1:
-        material: WOODEN_SWORD
+        material: STONE_SWORD
         duration: 5
       frame_2:
-        material: STONE_SWORD
+        material: GOLDEN_SWORD
         duration: 5
       frame_3:
         material: IRON_SWORD

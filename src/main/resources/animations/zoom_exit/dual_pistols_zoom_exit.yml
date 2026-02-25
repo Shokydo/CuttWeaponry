@@ -1,0 +1,16 @@
+# Dual Pistols Zoom Exit Animation
+# Changes material while exiting zoom
+dual_pistols_zoom_exit:
+  off-hand-toggle: false
+
+  # Main Hand - Zoom exit animation with material changes
+  main-hand:
+    frames:
+      frame_1:
+        material: IRON_SWORD
+        custom-model-data: 2002
+        duration: 1
+      frame_2:
+        material: IRON_SWORD
+        custom-model-data: 2000
+        duration: 1

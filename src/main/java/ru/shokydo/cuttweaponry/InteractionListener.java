@@ -1,5 +1,6 @@
 package ru.shokydo.cuttweaponry;
 
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -73,10 +74,38 @@ public class InteractionListener implements Listener {
    public void onItemHold(PlayerItemHeldEvent e) {
       ItemStack newItem = e.getPlayer().getInventory().getItem(e.getNewSlot());
       PlayerWeaponData pwd = this.plugin.getPlayerDataManager().getPlayerData(e.getPlayer().getUniqueId());
+      
+      // Cancel reload if player switches slot during reload
+      if (pwd.isReloading()) {
+         pwd.setReloading(false);
+         plugin.debug("Reload canceled: player switched slot");
+      }
+      
+      // Cancel zoom/zoom-exit if player switches slot
+      if (pwd.isZooming() || pwd.isZoomExiting()) {
+         plugin.debug("Zoom canceled: player switched slot");
+      }
+      
       String detectedWeaponId = this.detectWeaponId(newItem);
       String detectedWeaponUuid = this.plugin.getPlayerDataManager().getItemUuid(newItem);
       if (detectedWeaponId != null) {
          if (!pwd.getCurrentWeaponId().equals(detectedWeaponId) || detectedWeaponUuid != null && !detectedWeaponUuid.equals(this.plugin.getPlayerDataManager().getCurrentWeaponUuid(e.getPlayer()))) {
+            // Restore original material if walking animation was active
+            if (pwd.isWalking() && pwd.getOriginalMaterial() != null) {
+               ItemStack hand = e.getPlayer().getInventory().getItemInMainHand();
+               if (hand != null && hand.hasItemMeta()) {
+                  ItemMeta meta = hand.getItemMeta();
+                  if (!hand.getType().equals(pwd.getOriginalMaterial())) {
+                     hand.setType(pwd.getOriginalMaterial());
+                  }
+                  meta.setCustomModelData(pwd.getOriginalCMD());
+                  hand.setItemMeta(meta);
+                  e.getPlayer().getInventory().setItemInMainHand(hand);
+                  this.plugin.debug("InteractionListener: Restored original material on weapon swap: " + pwd.getOriginalMaterial() + ", CMD=" + pwd.getOriginalCMD());
+               }
+               pwd.clearWalkOriginalState();
+            }
+
             pwd.setCurrentWeaponId(detectedWeaponId);
             if ("dual_pistol".equals(detectedWeaponId)) {
                this.handleDualPistol(e.getPlayer(), newItem);
@@ -106,10 +135,12 @@ public class InteractionListener implements Listener {
                (new ZoomHandler(this.plugin)).forceCloseZoom(e.getPlayer());
             }
 
-            // Play equip animation
+            // Play equip animation (delayed by 1 tick to ensure item is in hand)
             Weapon weapon = this.plugin.getWeaponManager().getWeapon(detectedWeaponId);
             if (weapon != null) {
-               this.plugin.getEquipAnimationHandler().playEquip(e.getPlayer(), weapon);
+               Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
+                  this.plugin.getEquipAnimationHandler().playEquip(e.getPlayer(), weapon);
+               }, 1L);
             }
          }
       } else if (!pwd.getCurrentWeaponId().isEmpty()) {

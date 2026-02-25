@@ -161,6 +161,10 @@ public class CuttWeaponry extends JavaPlugin {
       }
 
       File zoomFolder = new File(dataFolder, "animations/zoom");
+      if (!zoomFolder.exists()) {
+         zoomFolder.mkdirs();
+      }
+
       if (zoomFolder.exists() && zoomFolder.list().length == 0) {
          this.copyResource("animations/zoom/ak47_zoom.yml", new File(zoomFolder, "ak47_zoom.yml"));
          this.copyResource("animations/zoom/m16_zoom.yml", new File(zoomFolder, "m16_zoom.yml"));
@@ -169,6 +173,19 @@ public class CuttWeaponry extends JavaPlugin {
          this.copyResource("animations/zoom/charge_zoom.yml", new File(zoomFolder, "charge_zoom.yml"));
          this.copyResource("animations/zoom/dual_pistols_zoom.yml", new File(zoomFolder, "dual_pistols_zoom.yml"));
       }
+
+      // Copy zoom-exit animations to separate folder (always check if missing)
+      File zoomExitFolder = new File(dataFolder, "animations/zoom_exit");
+      if (!zoomExitFolder.exists()) {
+         zoomExitFolder.mkdirs();
+      }
+
+      this.copyResourceIfMissing("animations/zoom_exit/ak47_zoom_exit.yml", new File(zoomExitFolder, "ak47_zoom_exit.yml"));
+      this.copyResourceIfMissing("animations/zoom_exit/m16_zoom_exit.yml", new File(zoomExitFolder, "m16_zoom_exit.yml"));
+      this.copyResourceIfMissing("animations/zoom_exit/shotgun_zoom_exit.yml", new File(zoomExitFolder, "shotgun_zoom_exit.yml"));
+      this.copyResourceIfMissing("animations/zoom_exit/sniper_zoom_exit.yml", new File(zoomExitFolder, "sniper_zoom_exit.yml"));
+      this.copyResourceIfMissing("animations/zoom_exit/charge_zoom_exit.yml", new File(zoomExitFolder, "charge_zoom_exit.yml"));
+      this.copyResourceIfMissing("animations/zoom_exit/dual_pistols_zoom_exit.yml", new File(zoomExitFolder, "dual_pistols_zoom_exit.yml"));
 
       File modifiersFolder = new File(dataFolder, "modifiers");
       if (!modifiersFolder.exists()) {
@@ -240,7 +257,11 @@ public class CuttWeaponry extends JavaPlugin {
 
    private void copyResource(String resourcePath, File target) {
       try {
-         InputStream in = this.getClass().getClassLoader().getResourceAsStream(resourcePath);
+         this.getLogger().info("Attempting to copy: " + resourcePath + " -> " + target.getAbsolutePath());
+         this.getLogger().info("Resource exists in jar: " + (this.getResource(resourcePath) != null));
+         this.getLogger().info("Target exists: " + target.exists());
+         
+         InputStream in = this.getResource(resourcePath);
 
          label54: {
             try {
@@ -275,8 +296,18 @@ public class CuttWeaponry extends JavaPlugin {
          }
 
       } catch (IOException var8) {
-         this.getLogger().log(Level.WARNING, "Failed to copy resource " + resourcePath, var8);
+         this.getLogger().log(Level.WARNING, "Failed to copy resource: " + resourcePath, var8);
       }
+   }
+
+   private void copyResourceIfMissing(String resourcePath, File target) {
+      if (target.exists()) {
+         this.getLogger().info("Resource already exists, skipping: " + target.getName());
+         return;
+      }
+
+      this.getLogger().info("Copying missing resource: " + resourcePath);
+      this.copyResource(resourcePath, target);
    }
 
    public void onDisable() {

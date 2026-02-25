@@ -1,3 +1,4 @@
+ru\shokydo\cuttweaponry\ZoomHandler$3.class
 ru\shokydo\cuttweaponry\ShootHandler$5.class
 ru\shokydo\cuttweaponry\AmmoType$DebuffRange.class
 ru\shokydo\cuttweaponry\MovementListener$2.class
@@ -29,6 +30,7 @@ ru\shokydo\cuttweaponry\KeyBindManager.class
 ru\shokydo\cuttweaponry\ModifierMenu.class
 ru\shokydo\cuttweaponry\MovementListener.class
 ru\shokydo\cuttweaponry\ShootHandler$1.class
+ru\shokydo\cuttweaponry\MovementListener$3.class
 ru\shokydo\cuttweaponry\HitboxConfig$Hitbox.class
 ru\shokydo\cuttweaponry\ModifierMenu$ModifierMenuConfig.class
 ru\shokydo\cuttweaponry\Modifier$ModifierEffect.class
@@ -37,6 +39,7 @@ ru\shokydo\cuttweaponry\ReloadHandler$1.class
 ru\shokydo\cuttweaponry\ShootHandler.class
 ru\shokydo\cuttweaponry\MovementListener$1.class
 ru\shokydo\cuttweaponry\Weapon.class
+ru\shokydo\cuttweaponry\ZoomHandler$2.class
 ru\shokydo\cuttweaponry\CrossbowAnimationHandler.class
 ru\shokydo\cuttweaponry\LangManager.class
 ru\shokydo\cuttweaponry\AmmoSwapMenu$AmmoSlotConfig.class

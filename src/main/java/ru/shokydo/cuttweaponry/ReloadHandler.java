@@ -2,6 +2,7 @@ package ru.shokydo.cuttweaponry;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
@@ -31,6 +32,18 @@ public class ReloadHandler {
          if (weapon == null) {
             this.plugin.debug("No weapon found");
          } else {
+            // Block reload during other animations (except walk)
+            if (pwd.isEquipping() || pwd.isZooming() || pwd.isZoomExiting()) {
+               this.plugin.debug("Cannot reload during equip/zoom animation");
+               return;
+            }
+
+            // Stop walk animation if running
+            if (pwd.isWalking()) {
+               this.plugin.debug("Stopping walk animation for reload");
+               this.plugin.getMovementListener().stopWalkAnimation(player.getUniqueId());
+            }
+
             int currentAmmo = this.plugin.getPlayerDataManager().getCurrentAmmo(player);
             int maxAmmo = this.plugin.getModifierManager().getMaxAmmoWithModifiers(player, weapon);
             if (currentAmmo >= maxAmmo) {
@@ -39,6 +52,12 @@ public class ReloadHandler {
                this.plugin.debug("Reloading weapon: " + weapon.getId());
                pwd.setReloading(true);
                pwd.setReloadTicks(0);
+
+               // Set reload end tick - blocks shooting during reload
+               int reloadDuration = weapon.getAnimationConfig().getReloadDuration();
+               pwd.setReloadEndTick(System.currentTimeMillis() + (reloadDuration * 50L));
+               this.plugin.debug("Reload duration: " + reloadDuration + " ticks, end tick: " + pwd.getReloadEndTick());
+               
                if (!weapon.getZoomConfig().isZoomReload() && pwd.isZoomed()) {
                   this.plugin.debug("Closing zoom for reload");
                   (new ZoomHandler(this.plugin)).forceCloseZoom(player);
@@ -59,6 +78,16 @@ public class ReloadHandler {
                      this.plugin.debug("Reload animation frames: " + anim.getFrames().size());
                      final ItemStack hand = player.getInventory().getItemInMainHand();
                      this.plugin.debug("Hand item: " + (hand != null));
+
+                     // Save original weapon UUID for comparison
+                     final String originalWeaponUuid = hand != null && hand.hasItemMeta() ? 
+                        this.plugin.getPlayerDataManager().getItemUuid(hand) : null;
+
+                     // Save original state (preserves visual modifiers)
+                     final Material originalMaterial = hand != null ? hand.getType() : Material.AIR;
+                     final int originalCustomModelData = (hand != null && hand.hasItemMeta() && hand.getItemMeta().hasCustomModelData()) ? hand.getItemMeta().getCustomModelData() : weapon.getCustomModelData();
+                     this.plugin.debug("Saved original reload state: material=" + originalMaterial + ", CMD=" + originalCustomModelData);
+
                      if (hand != null && hand.hasItemMeta()) {
                         final ItemMeta meta = hand.getItemMeta();
                         if (meta != null) {
@@ -68,28 +97,80 @@ public class ReloadHandler {
                               final int totalFrames = anim.getFrames().size();
 
                               public void run() {
-                                 if (pwd.isReloading() && player.getInventory().getItemInMainHand().equals(hand)) {
-                                    if (this.frameIndex < this.totalFrames) {
-                                       try {
-                                          AnimationFrame frame = (AnimationFrame)anim.getFrames().get(this.frameIndex);
-                                          if (frame.getMaterial() != null) {
-                                             hand.setType(frame.getMaterial());
-                                          }
-                                          meta.setCustomModelData(frame.getCustomModelData());
-                                          hand.setItemMeta(meta);
-                                          player.getInventory().setItemInMainHand(hand);
-                                          ++this.frameIndex;
-                                       } catch (Exception var2) {
-                                          ReloadHandler.this.plugin.debug("Error updating reload animation: " + var2.getMessage());
-                                          this.cancel();
+                                 // Check if player is still reloading
+                                 if (!pwd.isReloading()) {
+                                    ReloadHandler.this.plugin.debug("Reload animation canceled: not reloading anymore");
+                                    this.restoreOriginal();
+                                    this.cancel();
+                                    return;
+                                 }
+
+                                 // Check if player still has item in hand
+                                 ItemStack currentHand = player.getInventory().getItemInMainHand();
+                                 if (currentHand == null || !currentHand.hasItemMeta()) {
+                                    ReloadHandler.this.plugin.debug("Reload animation canceled: no item in hand");
+                                    this.restoreOriginal();
+                                    this.cancel();
+                                    return;
+                                 }
+                                 
+                                 // Check if player switched weapon by UUID
+                                 String currentWeaponUuid = ReloadHandler.this.plugin.getPlayerDataManager().getItemUuid(currentHand);
+                                 if (originalWeaponUuid != null && !originalWeaponUuid.equals(currentWeaponUuid)) {
+                                    ReloadHandler.this.plugin.debug("Reload animation canceled: weapon UUID changed");
+                                    this.restoreOriginal();
+                                    this.cancel();
+                                    return;
+                                 }
+
+                                 // Check if player switched to different weapon by ID
+                                 String currentWeaponId = ReloadHandler.this.plugin.getPlayerDataManager().getPlayerData(player.getUniqueId()).getCurrentWeaponId();
+                                 if (!weapon.getId().equals(currentWeaponId)) {
+                                    ReloadHandler.this.plugin.debug("Reload animation canceled: weapon changed from " + weapon.getId() + " to " + currentWeaponId);
+                                    this.restoreOriginal();
+                                    this.cancel();
+                                    return;
+                                 }
+
+                                 if (this.frameIndex < this.totalFrames) {
+                                    try {
+                                       AnimationFrame frame = (AnimationFrame)anim.getFrames().get(this.frameIndex);
+                                       if (frame.getMaterial() != null) {
+                                          currentHand.setType(frame.getMaterial());
                                        }
-                                    } else {
+                                       ItemMeta currentMeta = currentHand.getItemMeta();
+                                       if (currentMeta != null) {
+                                          currentMeta.setCustomModelData(frame.getCustomModelData());
+                                          currentHand.setItemMeta(currentMeta);
+                                          player.getInventory().setItemInMainHand(currentHand);
+                                       }
+                                       ++this.frameIndex;
+                                    } catch (Exception var2) {
+                                       ReloadHandler.this.plugin.debug("Error updating reload animation: " + var2.getMessage());
+                                       this.restoreOriginal();
                                        this.cancel();
                                     }
-
                                  } else {
-                                    ReloadHandler.this.plugin.debug("Reload animation canceled (not reloading or weapon changed)");
+                                    // Animation complete - restore original state
+                                    this.restoreOriginal();
                                     this.cancel();
+                                 }
+                              }
+
+                              private void restoreOriginal() {
+                                 if (player.isOnline()) {
+                                    ItemStack currentHand = player.getInventory().getItemInMainHand();
+                                    if (currentHand != null && currentHand.hasItemMeta()) {
+                                       ItemMeta currentMeta = currentHand.getItemMeta();
+                                       if (currentMeta != null) {
+                                          if (!currentHand.getType().equals(originalMaterial)) {
+                                             currentHand.setType(originalMaterial);
+                                          }
+                                          currentMeta.setCustomModelData(originalCustomModelData);
+                                          currentHand.setItemMeta(currentMeta);
+                                          ReloadHandler.this.plugin.debug("Reload animation complete: restored material=" + originalMaterial + ", CMD=" + originalCustomModelData);
+                                       }
+                                    }
                                  }
                               }
                            }).runTaskTimer(this.plugin, 0L, (long)anim.getReloadTicks());
@@ -111,7 +192,23 @@ public class ReloadHandler {
                   }
                }
 
+               // Store reload task reference so it can be canceled
+               final int[] reloadTaskId = {0};
+               
                Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
+                  // Check if reload was canceled (e.g., player switched slot)
+                  if (!pwd.isReloading()) {
+                     this.plugin.debug("Reload completion task: canceled (not reloading anymore)");
+                     return;
+                  }
+                  
+                  // Double-check weapon hasn't changed
+                  String currentWeaponId = pwd.getCurrentWeaponId();
+                  if (currentWeaponId == null || !currentWeaponId.equals(weapon.getId())) {
+                     this.plugin.debug("Reload completion task: canceled (weapon changed from " + weapon.getId() + " to " + currentWeaponId + ")");
+                     return;
+                  }
+
                   this.plugin.debug("Reload complete");
                   int currentCMD;
                   if (player.getGameMode() == GameMode.CREATIVE) {
@@ -143,7 +240,7 @@ public class ReloadHandler {
                      }
                   }
 
-               }, (long)weapon.getReloadConfig().getReloadDuration());
+               }, (long)weapon.getAnimationConfig().getReloadDuration());
             }
          }
       }

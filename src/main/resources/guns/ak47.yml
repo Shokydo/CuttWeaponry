@@ -1,7 +1,7 @@
 ﻿ak47:
-  # Off-hand toggle (false = off-hand РѕС‚РєР»СЋС‡РµРЅ)
+  # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
-  
+
   # Main Hand Configuration
   main-hand:
     name: "<#FF5555>AK-47"
@@ -15,24 +15,29 @@
 
   animations:
     shoot: ak47_shoot
+
     reload: ak47_reload
+    reload-duration: 40
+
     zoom: ak47_zoom
+    zoom-duration: 5
+
+    zoom-exit: ak47_zoom_exit
+    zoom-exit-duration: 5
+
     walk: ak47_walk
+    
     equip: ak47_equip
+    equip-duration: 20
 
   # Weapon shooting parameters
   shoot:
     type: auto
     shoot-delay: 4          # Delay between shots (ticks)
 
-    # Reload parameters
-    reload-delay: 40
-    reload-sound: "minecraft:item.crossbow.loading_start"
-
     # Zoom parameters
     zoom-effect: 2
     zoom-reload: false
-    zoom-sound: "minecraft:item.spyglass.use"
 
     # Multi-shot parameters (not used for auto)
     multi-delay: 0
@@ -45,9 +50,6 @@
     charge-decay-per-tick: 1
     charge-auto-shoot: false
     charge-shoot-delay: 1
-
-    # Equip parameters
-    equip-duration: 20
 
   ammo:
     max-ammo: 30

@@ -254,7 +254,11 @@ public class Weapon {
    public static class AnimationConfig {
       private final String shoot;
       private final String reload;
+      private final int reloadDuration;
       private final String zoom;
+      private final int zoomDuration;
+      private final String zoomExit;
+      private final int zoomExitDuration;
       private final String walk;
       private final String jump;
       private final String equip;
@@ -264,7 +268,11 @@ public class Weapon {
          if (section == null) {
             this.shoot = "";
             this.reload = "";
+            this.reloadDuration = 40;
             this.zoom = "";
+            this.zoomDuration = 5;
+            this.zoomExit = "";
+            this.zoomExitDuration = 5;
             this.walk = "";
             this.jump = "";
             this.equip = "";
@@ -272,7 +280,11 @@ public class Weapon {
          } else {
             this.shoot = section.getString("shoot", "");
             this.reload = section.getString("reload", "");
+            this.reloadDuration = section.getInt("reload-duration", 40);
             this.zoom = section.getString("zoom", "");
+            this.zoomDuration = section.getInt("zoom-duration", 5);
+            this.zoomExit = section.getString("zoom-exit", "");
+            this.zoomExitDuration = section.getInt("zoom-exit-duration", 5);
             this.walk = section.getString("walk", "");
             this.jump = section.getString("jump", "");
             this.equip = section.getString("equip", "");
@@ -288,8 +300,24 @@ public class Weapon {
          return this.reload;
       }
 
+      public int getReloadDuration() {
+         return this.reloadDuration;
+      }
+
       public String getZoom() {
          return this.zoom;
+      }
+
+      public int getZoomDuration() {
+         return this.zoomDuration;
+      }
+
+      public String getZoomExit() {
+         return this.zoomExit;
+      }
+
+      public int getZoomExitDuration() {
+         return this.zoomExitDuration;
       }
 
       public String getWalk() {

@@ -1,0 +1,16 @@
+# AK47 Zoom Exit Animation
+# Changes material while exiting zoom
+ak47_zoom_exit:
+  off-hand-toggle: false
+
+  # Main Hand - Zoom exit animation with material changes
+  main-hand:
+    frames:
+      frame_1:
+        material: WOODEN_SWORD
+        custom-model-data: 1002
+        duration: 1
+      frame_2:
+        material: WOODEN_SWORD
+        custom-model-data: 1001
+        duration: 1

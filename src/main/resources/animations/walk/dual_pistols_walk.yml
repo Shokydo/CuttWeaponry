@@ -1,35 +1,15 @@
 ﻿# Dual Pistols Walk Animation
 dual_pistols_walk:
-  off-hand-toggle: true
+  off-hand-toggle: false
 
-  # Main Hand - Walk animation with material changes
   main-hand:
     frames:
       frame_1:
-        material: IRON_SWORD
-        duration: 10
+        material: GOLDEN_SWORD
+        duration: 4
       frame_2:
-        material: GOLDEN_SWORD
-        duration: 10
-      frame_3:
         material: DIAMOND_SWORD
-        duration: 10
-      frame_4:
-        material: GOLDEN_SWORD
-        duration: 10
-
-  # Off Hand - Walk animation with material changes
-  off-hand:
-    frames:
-      frame_1:
-        material: GOLDEN_SWORD
-        duration: 10
-      frame_2:
-        material: IRON_SWORD
-        duration: 10
+        duration: 4
       frame_3:
-        material: DIAMOND_SWORD
-        duration: 10
-      frame_4:
-        material: IRON_SWORD
-        duration: 10
+        material: GOLDEN_SWORD
+        duration: 4

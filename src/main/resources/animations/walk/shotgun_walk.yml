@@ -1,20 +1,15 @@
 ﻿# Shotgun Walk Animation
-# Changes material while walking
 shotgun_walk:
   off-hand-toggle: false
 
-  # Main Hand - Walk animation with material changes
   main-hand:
     frames:
       frame_1:
-        material: WOODEN_SWORD
-        duration: 5
-      frame_2:
         material: STONE_SWORD
         duration: 5
-      frame_3:
-        material: IRON_SWORD
+      frame_2:
+        material: GOLDEN_SWORD
         duration: 5
-      frame_4:
+      frame_3:
         material: STONE_SWORD
         duration: 5

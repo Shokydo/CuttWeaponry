@@ -7,17 +7,8 @@ ak47_shoot:
   main-hand:
     frames:
       frame_1:
-        material: WOODEN_SWORD
-        duration: 2
-      frame_2:
         material: STONE_SWORD
         duration: 2
-      frame_3:
+      frame_2:
         material: IRON_SWORD
-        duration: 2
-      frame_4:
-        material: GOLDEN_SWORD
-        duration: 2
-      frame_5:
-        material: DIAMOND_SWORD
         duration: 2

@@ -1,5 +1,5 @@
 ﻿sniper:
-  # Off-hand toggle (false = off-hand РѕС‚РєР»СЋС‡РµРЅ)
+  # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
   # Main Hand Configuration
@@ -16,27 +16,23 @@
   animations:
     shoot: sniper_shoot
     reload: sniper_reload
+    reload-duration: 50
     zoom: sniper_zoom
+    zoom-duration: 10
+    zoom-exit: sniper_zoom_exit
+    zoom-exit-duration: 5
     walk: sniper_walk
     equip: sniper_equip
+    equip-duration: 20
 
   # Weapon shooting parameters
   shoot:
     type: solo
     shoot-delay: 60
 
-    # Reload parameters
-    reload-delay: 50
-    reload-sound: "minecraft:item.crossbow.loading_start"
-
     # Zoom parameters
     zoom-effect: 4
     zoom-reload: true
-    zoom-sound: "minecraft:item.spyglass.use"
-
-    # Multi-shot parameters (not used for solo)
-    multi-delay: 0
-    multi-shots: 1
 
     # Charge parameters (not used for solo)
     charge-size: 100
@@ -45,9 +41,6 @@
     charge-decay-per-tick: 1
     charge-auto-shoot: false
     charge-shoot-delay: 1
-
-    # Equip parameters
-    equip-duration: 20
 
   ammo:
     max-ammo: 5

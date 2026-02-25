@@ -1,0 +1,16 @@
+# M16 Zoom Exit Animation
+# Changes material while exiting zoom
+m16_zoom_exit:
+  off-hand-toggle: false
+
+  # Main Hand - Zoom exit animation with material changes
+  main-hand:
+    frames:
+      frame_1:
+        material: WOODEN_SWORD
+        custom-model-data: 1102
+        duration: 1
+      frame_2:
+        material: WOODEN_SWORD
+        custom-model-data: 1101
+        duration: 1

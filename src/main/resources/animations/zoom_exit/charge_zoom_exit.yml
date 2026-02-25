@@ -1,0 +1,16 @@
+# Charge Rifle Zoom Exit Animation
+# Changes material while exiting zoom
+charge_zoom_exit:
+  off-hand-toggle: false
+
+  # Main Hand - Zoom exit animation with material changes
+  main-hand:
+    frames:
+      frame_1:
+        material: WOODEN_SWORD
+        custom-model-data: 1412
+        duration: 1
+      frame_2:
+        material: WOODEN_SWORD
+        custom-model-data: 1411
+        duration: 1

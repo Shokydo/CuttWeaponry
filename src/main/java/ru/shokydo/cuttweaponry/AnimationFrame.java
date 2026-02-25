@@ -11,7 +11,8 @@ public class AnimationFrame {
    public AnimationFrame(ConfigurationSection section) {
       String materialStr = section.getString("material", (String)null);
       this.material = materialStr != null ? Material.getMaterial(materialStr.toUpperCase()) : null;
-      this.customModelData = section.getInt("custom_model_data", 0);
+      // Support both formats: custom-model-data (YAML) and custom_model_data (Java)
+      this.customModelData = section.getInt("custom-model-data", section.getInt("custom_model_data", 0));
       this.duration = section.getInt("duration", 1);
    }
 

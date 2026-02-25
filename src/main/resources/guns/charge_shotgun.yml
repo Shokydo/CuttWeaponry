@@ -1,5 +1,5 @@
 ﻿charge_shotgun:
-  # Off-hand toggle (false = off-hand РѕС‚РєР»СЋС‡РµРЅ)
+  # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
   # Main Hand Configuration
@@ -17,9 +17,14 @@
   animations:
     shoot: charge_shoot
     reload: charge_reload
+    reload-duration: 60
     zoom: charge_zoom
+    zoom-duration: 5
+    zoom-exit: charge_zoom_exit
+    zoom-exit-duration: 5
     walk: charge_walk
     equip: charge_equip
+    equip-duration: 20
 
   # Weapon shooting parameters
   shoot:
@@ -34,54 +39,11 @@
     multi-shots: 8
     multi-delay: 2
 
-    # Reload parameters
-    reload-delay: 60
-    reload-sound: "minecraft:block.respawn_anchor.charge"
-
     # Zoom parameters
     zoom-effect: 1
     zoom-reload: false
-    zoom-sound: "minecraft:item.spyglass.use"
 
     charge-shoot-delay: 5
-
-    # Equip parameters
-    equip-duration: 20
-
-    charge-effect:
-      effect_1:
-        min-charge: 0
-        max-charge: 10
-        particle: end_rod
-        color: 55FFFF
-        size: 0
-        duration: 5
-        amount: 5
-        long: 3
-        offset: 0,0,0
-        on-center: true
-      effect_2:
-        min-charge: 10
-        max-charge: 20
-        particle: flame
-        color: 55FFFF
-        size: 0
-        long: 3
-        duration: 5
-        amount: 5
-        offset: 0,0,0
-        on-center: true
-      effect_3:
-        min-charge: 20
-        max-charge: 30
-        particle: ash
-        color: 55FFFF
-        size: 0
-        long: 3
-        duration: 5
-        amount: 5
-        offset: 0,0,0
-        on-center: true
 
   ammo:
     max-ammo: 5

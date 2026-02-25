@@ -1,6 +1,7 @@
 package ru.shokydo.cuttweaponry;
 
 import java.util.UUID;
+import org.bukkit.Material;
 import org.bukkit.scheduler.BukkitTask;
 
 public class PlayerWeaponData {
@@ -10,6 +11,13 @@ public class PlayerWeaponData {
    private boolean reloading;
    private int reloadTicks;
    private boolean zoomed;
+   private boolean zooming;
+   private boolean zoomExiting;
+   private boolean equipping;
+   private long reloadEndTick;
+   private long zoomEndTick;
+   private long zoomExitEndTick;
+   private long equipEndTick;
    private BukkitTask zoomEffectTask;
    private long lastShotTick;
    private int chargeLevel;
@@ -18,6 +26,11 @@ public class PlayerWeaponData {
    private long chargeCooldownTick;
    private BukkitTask chargeTask;
    private long equipCooldownTick;
+   
+   // Walk animation state
+   private Material walkOriginalMaterial;
+   private int walkOriginalCMD;
+   private boolean isWalking;
 
    public PlayerWeaponData() {
       this(UUID.randomUUID());
@@ -44,6 +57,12 @@ public class PlayerWeaponData {
    }
 
    public void setCurrentWeaponId(String currentWeaponId) {
+      // If weapon changed, clear walk animation state
+      if (this.currentWeaponId != null && !this.currentWeaponId.equals(currentWeaponId) && this.isWalking) {
+         this.walkOriginalMaterial = null;
+         this.walkOriginalCMD = 0;
+         this.isWalking = false;
+      }
       this.currentWeaponId = currentWeaponId;
    }
 
@@ -77,6 +96,62 @@ public class PlayerWeaponData {
 
    public void setZoomed(boolean zoomed) {
       this.zoomed = zoomed;
+   }
+
+   public boolean isZooming() {
+      return this.zooming;
+   }
+
+   public void setZooming(boolean zooming) {
+      this.zooming = zooming;
+   }
+
+   public boolean isZoomExiting() {
+      return this.zoomExiting;
+   }
+
+   public void setZoomExiting(boolean zoomExiting) {
+      this.zoomExiting = zoomExiting;
+   }
+
+   public boolean isEquipping() {
+      return this.equipping;
+   }
+
+   public void setEquipping(boolean equipping) {
+      this.equipping = equipping;
+   }
+
+   public long getReloadEndTick() {
+      return this.reloadEndTick;
+   }
+
+   public void setReloadEndTick(long reloadEndTick) {
+      this.reloadEndTick = reloadEndTick;
+   }
+
+   public long getZoomEndTick() {
+      return this.zoomEndTick;
+   }
+
+   public void setZoomEndTick(long zoomEndTick) {
+      this.zoomEndTick = zoomEndTick;
+   }
+
+   public long getZoomExitEndTick() {
+      return this.zoomExitEndTick;
+   }
+
+   public void setZoomExitEndTick(long zoomExitEndTick) {
+      this.zoomExitEndTick = zoomExitEndTick;
+   }
+
+   public long getEquipEndTick() {
+      return this.equipEndTick;
+   }
+
+   public void setEquipEndTick(long equipEndTick) {
+      this.equipEndTick = equipEndTick;
    }
 
    public BukkitTask getZoomEffectTask() {
@@ -141,5 +216,60 @@ public class PlayerWeaponData {
 
    public void setEquipCooldownTick(long equipCooldownTick) {
       this.equipCooldownTick = equipCooldownTick;
+   }
+
+   // Walk animation methods
+   public Material getWalkOriginalMaterial() {
+      return this.walkOriginalMaterial;
+   }
+
+   public void setWalkOriginalMaterial(Material walkOriginalMaterial) {
+      this.walkOriginalMaterial = walkOriginalMaterial;
+   }
+
+   public int getWalkOriginalCMD() {
+      return this.walkOriginalCMD;
+   }
+
+   public void setWalkOriginalCMD(int walkOriginalCMD) {
+      this.walkOriginalCMD = walkOriginalCMD;
+   }
+
+   public boolean isWalking() {
+      return this.isWalking;
+   }
+
+   public void setWalking(boolean walking) {
+      this.isWalking = walking;
+   }
+
+   public void saveWalkOriginalState(Material material, int cmd) {
+      this.walkOriginalMaterial = material;
+      this.walkOriginalCMD = cmd;
+      this.isWalking = true;
+   }
+
+   public void clearWalkOriginalState() {
+      this.walkOriginalMaterial = null;
+      this.walkOriginalCMD = 0;
+      this.isWalking = false;
+   }
+
+   public Material getOriginalMaterial() {
+      // If walking, return the material before walk animation started
+      if (this.isWalking && this.walkOriginalMaterial != null) {
+         return this.walkOriginalMaterial;
+      }
+      // Otherwise return null (animation should use current state)
+      return null;
+   }
+
+   public int getOriginalCMD() {
+      // If walking, return the CMD before walk animation started
+      if (this.isWalking && this.walkOriginalMaterial != null) {
+         return this.walkOriginalCMD;
+      }
+      // Otherwise return -1 (animation should use current state)
+      return -1;
    }
 }

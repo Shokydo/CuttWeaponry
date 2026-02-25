@@ -1,5 +1,5 @@
 ﻿shotgun:
-  # Off-hand toggle (false = off-hand РѕС‚РєР»СЋС‡РµРЅ)
+  # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
   # Main Hand Configuration
@@ -16,9 +16,14 @@
   animations:
     shoot: shotgun_shoot
     reload: shotgun_reload
+    reload-duration: 60
     zoom: shotgun_zoom
+    zoom-duration: 5
+    zoom-exit: shotgun_zoom_exit
+    zoom-exit-duration: 5
     walk: shotgun_walk
     equip: shotgun_equip
+    equip-duration: 20
 
   # Weapon shooting parameters
   shoot:
@@ -27,14 +32,9 @@
     multi-delay: 0
     multi-shots: 1
 
-    # Reload parameters
-    reload-delay: 60
-    reload-sound: "minecraft:item.crossbow.loading_start"
-
     # Zoom parameters
     zoom-effect: 1
     zoom-reload: false
-    zoom-sound: "minecraft:item.spyglass.use"
 
     # Charge parameters (not used for multi)
     charge-size: 100
@@ -43,9 +43,6 @@
     charge-decay-per-tick: 1
     charge-auto-shoot: false
     charge-shoot-delay: 1
-
-    # Equip parameters
-    equip-duration: 20
 
   ammo:
     max-ammo: 8
