@@ -38,7 +38,7 @@ ak47_red_dot:
     name: "AK-47 (Red Dot)"
     lore:
       - "&7AK-47 with Red Dot Sight"
-    material: "WOODEN_SWORD"
+    material: "WOODEN_HOE"
     custom_model_data: 1001
     zoom_custom_model_data: 1002
 
@@ -63,7 +63,7 @@ ak47_red_dot_mag:
     lore:
       - "&7AK-47 with Red Dot and Extended Magazine"
       - "&a+15 rounds"
-    material: "WOODEN_SWORD"
+    material: "WOODEN_HOE"
     custom_model_data: 1002
     zoom_custom_model_data: 1003
 
@@ -87,7 +87,7 @@ ak47_red_dot_comp:
     lore:
       - "&7AK-47 with Red Dot and Compensator"
       - "&a-25% recoil"
-    material: "WOODEN_SWORD"
+    material: "WOODEN_HOE"
     custom_model_data: 1003
     zoom_custom_model_data: 1004
 
@@ -113,7 +113,7 @@ ak47_tactical:
       - "&7Tactical AK-47 configuration"
       - "&a+15 rounds"
       - "&a-25% recoil"
-    material: "WOODEN_SWORD"
+    material: "WOODEN_HOE"
     custom_model_data: 1004
     zoom_custom_model_data: 1005
 
@@ -140,7 +140,7 @@ ak47_elite:
       - "&a+20 rounds"
       - "&a-40% recoil"
       - "&a+30% accuracy"
-    material: "WOODEN_SWORD"
+    material: "WOODEN_HOE"
     custom_model_data: 1005
     zoom_custom_model_data: 1006
 

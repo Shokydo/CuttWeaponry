@@ -192,14 +192,36 @@ public class CuttWeaponry extends JavaPlugin {
          modifiersFolder.mkdirs();
       }
 
-      File equipFolder = new File(dataFolder, "animations/equip");
-      if (equipFolder.exists() && equipFolder.list().length == 0) {
-         this.copyResource("animations/equip/ak47_equip.yml", new File(equipFolder, "ak47_equip.yml"));
+      // Copy modifier example files
+      String[] modifierFiles = new String[]{
+         "scope_red_dot.yml",
+         "silencer.yml",
+         "scope_high_power.yml",
+         "ak47_red_dot.yml",
+         "ak47_extended_mag.yml",
+         "ak47_compensator.yml"
+      };
+      
+      String[] modVar6 = modifierFiles;
+      int modVar7 = modifierFiles.length;
+
+      for(int modVar8 = 0; modVar8 < modVar7; ++modVar8) {
+         String modifierFile = modVar6[modVar8];
+         File target = new File(modifiersFolder, modifierFile);
+         if (!target.exists()) {
+            this.copyResource("modifiers/" + modifierFile, target);
+            this.getLogger().info("Copied modifier: " + modifierFile);
+         }
       }
 
       File modifiersExamplesFile = new File(modifiersFolder, "modifiers_examples.yml");
       if (!modifiersExamplesFile.exists()) {
          this.copyResource("modifiers/modifiers_examples.yml", modifiersExamplesFile);
+      }
+
+      File equipFolder = new File(dataFolder, "animations/equip");
+      if (equipFolder.exists() && equipFolder.list().length == 0) {
+         this.copyResource("animations/equip/ak47_equip.yml", new File(equipFolder, "ak47_equip.yml"));
       }
 
       File modifiersGunsFolder = new File(dataFolder, "modifiers/modifiers_guns");
