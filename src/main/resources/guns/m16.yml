@@ -2,6 +2,19 @@
   # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
+  # Movement speed multiplier when holding this weapon (1.0 = normal speed)
+  movement-speed: 1.0
+
+  # Enable/disable modifiers for this weapon
+  modifiers: true
+
+  # Zoom configuration
+  zoom:
+    enable: true
+    zoom_custom_model_data: 1102
+    zoom-effect: 2
+    zoom-reload: false
+
   # Main Hand Configuration
   main-hand:
     name: "<#55FF55>M16"
@@ -11,7 +24,6 @@
       - "<#55FF55>Fire Rate: <#FFFFFF>800 RPM"
     material: "WOODEN_SWORD"
     custom_model_data: 1101
-    zoom_custom_model_data: 1102
 
   animations:
     shoot: m16_shoot
@@ -31,10 +43,6 @@
     shoot-delay: 15
     multi-delay: 4
     multi-shots: 3
-
-    # Zoom parameters
-    zoom-effect: 2
-    zoom-reload: false
 
     # Charge parameters (not used for multi)
     charge-size: 100

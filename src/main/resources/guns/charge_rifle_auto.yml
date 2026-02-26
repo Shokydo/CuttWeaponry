@@ -2,6 +2,19 @@
   # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
+  # Movement speed multiplier when holding this weapon (1.0 = normal speed)
+  movement-speed: 1.0
+
+  # Enable/disable modifiers for this weapon
+  modifiers: true
+
+  # Zoom configuration
+  zoom:
+    enable: true
+    zoom_custom_model_data: 1412
+    zoom-effect: 2
+    zoom-reload: true
+
   # Main Hand Configuration
   main-hand:
     name: "<#55FFFF>Charge Rifle (Auto)"
@@ -12,7 +25,6 @@
       - "<#55FFFF>Release for 30 tick cooldown"
     material: "WOODEN_SWORD"
     custom_model_data: 1411
-    zoom_custom_model_data: 1412
 
   animations:
     shoot: charge_shoot
@@ -39,10 +51,6 @@
     charge-shoot-delay: 5
     recoil: 0.2
     spread: 0.05
-
-    # Zoom parameters
-    zoom-effect: 2
-    zoom-reload: true
 
   ammo:
     max-ammo: 20

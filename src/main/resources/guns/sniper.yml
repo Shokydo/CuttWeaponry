@@ -2,6 +2,19 @@
   # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
+  # Movement speed multiplier when holding this weapon (1.0 = normal speed)
+  movement-speed: 1.0
+
+  # Enable/disable modifiers for this weapon
+  modifiers: true
+
+  # Zoom configuration
+  zoom:
+    enable: true
+    zoom_custom_model_data: 1302
+    zoom-effect: 4
+    zoom-reload: true
+
   # Main Hand Configuration
   main-hand:
     name: "<#5555FF>AWP"
@@ -11,7 +24,6 @@
       - "<#5555FF>One shot, one kill"
     material: "WOODEN_SWORD"
     custom_model_data: 1301
-    zoom_custom_model_data: 1302
 
   animations:
     shoot: sniper_shoot
@@ -29,10 +41,6 @@
   shoot:
     type: solo
     shoot-delay: 60
-
-    # Zoom parameters
-    zoom-effect: 4
-    zoom-reload: true
 
     # Charge parameters (not used for solo)
     charge-size: 100

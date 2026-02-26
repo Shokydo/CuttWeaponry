@@ -2,6 +2,19 @@
   # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
+  # Movement speed multiplier when holding this weapon (1.0 = normal speed)
+  movement-speed: 1.0
+
+  # Enable/disable modifiers for this weapon
+  modifiers: true
+
+  # Zoom configuration
+  zoom:
+    enable: true
+    zoom_custom_model_data: 1422
+    zoom-effect: 1
+    zoom-reload: false
+
   # Main Hand Configuration
   main-hand:
     name: "<#FFFF55>Charge Shotgun"
@@ -12,7 +25,6 @@
       - "<#FFFF55>Full charge: 8-pellet shot"
     material: "WOODEN_SWORD"
     custom_model_data: 1421
-    zoom_custom_model_data: 1422
 
   animations:
     shoot: charge_shoot
@@ -38,10 +50,6 @@
     auto-shoot: false
     multi-shots: 8
     multi-delay: 2
-
-    # Zoom parameters
-    zoom-effect: 1
-    zoom-reload: false
 
     charge-shoot-delay: 5
 

@@ -24,6 +24,8 @@ public class Weapon {
    private final WeaponHandConfig mainHandConfig;
    private final WeaponHandConfig offHandConfig;
    private final boolean offHandToggle;
+   private final double movementSpeed;
+   private final boolean modifiersEnabled;
    private final AnimationConfig animationConfig;
    private final ReloadConfig reloadConfig;
    private final ShootConfig shootConfig;
@@ -34,6 +36,8 @@ public class Weapon {
    public Weapon(String id, ConfigurationSection section) {
       this.id = id;
       this.offHandToggle = section.getBoolean("off-hand-toggle", false);
+      this.movementSpeed = section.getDouble("movement-speed", 1.0);
+      this.modifiersEnabled = section.getBoolean("modifiers", true);
       ConfigurationSection mainHandSection = section.getConfigurationSection("main-hand");
       if (mainHandSection != null) {
          this.mainHandConfig = new WeaponHandConfig(mainHandSection);
@@ -55,7 +59,7 @@ public class Weapon {
       this.animationConfig = new AnimationConfig(section.getConfigurationSection("animations"));
       this.reloadConfig = new ReloadConfig(section.getConfigurationSection("reload"));
       this.shootConfig = new ShootConfig(section.getConfigurationSection("shoot"));
-      this.zoomConfig = new ZoomConfig(section.getConfigurationSection("shoot"));
+      this.zoomConfig = new ZoomConfig(section.getConfigurationSection("zoom"), section.getConfigurationSection("shoot"));
       this.rangeConfig = new RangeConfig(section.getConfigurationSection("range-config"));
       this.ammoConfig = new AmmoConfig(section.getConfigurationSection("ammo"));
    }
@@ -119,7 +123,15 @@ public class Weapon {
    }
 
    public Integer getZoomCustomModelData() {
-      return this.mainHandConfig.getZoomCustomModelData();
+      return this.zoomConfig.getZoomCustomModelData();
+   }
+
+   public double getMovementSpeed() {
+      return this.movementSpeed;
+   }
+
+   public boolean isModifiersEnabled() {
+      return this.modifiersEnabled;
    }
 
    public String getOffHandName() {
@@ -136,10 +148,6 @@ public class Weapon {
 
    public int getOffHandCustomModelData() {
       return this.offHandConfig.getCustomModelData();
-   }
-
-   public Integer getOffHandZoomCustomModelData() {
-      return this.offHandConfig.getZoomCustomModelData();
    }
 
    public String getId() {
@@ -183,7 +191,6 @@ public class Weapon {
       private final List<String> lore;
       private final Material material;
       private final int customModelData;
-      private final Integer zoomCustomModelData;
       private final int equipDuration;
 
       public WeaponHandConfig(ConfigurationSection section) {
@@ -191,7 +198,6 @@ public class Weapon {
          this.lore = this.parseLore(section.getStringList("lore"));
          this.material = Material.getMaterial(section.getString("material", "STICK").toUpperCase());
          this.customModelData = section.getInt("custom_model_data", 0);
-         this.zoomCustomModelData = section.contains("zoom_custom_model_data") ? section.getInt("zoom_custom_model_data") : null;
          this.equipDuration = section.getInt("equip-duration", 20);
       }
 
@@ -240,10 +246,6 @@ public class Weapon {
 
       public int getCustomModelData() {
          return this.customModelData;
-      }
-
-      public Integer getZoomCustomModelData() {
-         return this.zoomCustomModelData;
       }
 
       public int getEquipDuration() {
@@ -513,20 +515,34 @@ public class Weapon {
    }
 
    public static class ZoomConfig {
+      private final boolean enable;
+      private final Integer zoomCustomModelData;
       private final int zoomEffect;
       private final boolean zoomReload;
       private final String zoomSound;
 
-      public ZoomConfig(ConfigurationSection section) {
-         if (section == null) {
+      public ZoomConfig(ConfigurationSection zoomSection, ConfigurationSection shootSection) {
+         if (zoomSection == null) {
+            this.enable = true;
+            this.zoomCustomModelData = null;
             this.zoomEffect = 0;
             this.zoomReload = false;
             this.zoomSound = "minecraft:item.spyglass.use";
          } else {
-            this.zoomEffect = section.getInt("zoom-effect", 0);
-            this.zoomReload = section.getBoolean("zoom-reload", false);
-            this.zoomSound = section.getString("zoom-sound", "minecraft:item.spyglass.use");
+            this.enable = zoomSection.getBoolean("enable", true);
+            this.zoomCustomModelData = zoomSection.contains("zoom_custom_model_data") ? zoomSection.getInt("zoom_custom_model_data") : null;
+            this.zoomEffect = zoomSection.getInt("zoom-effect", 0);
+            this.zoomReload = zoomSection.getBoolean("zoom-reload", false);
+            this.zoomSound = zoomSection.getString("zoom-sound", "minecraft:item.spyglass.use");
          }
+      }
+
+      public boolean isEnable() {
+         return this.enable;
+      }
+
+      public Integer getZoomCustomModelData() {
+         return this.zoomCustomModelData;
       }
 
       public int getZoomEffect() {
