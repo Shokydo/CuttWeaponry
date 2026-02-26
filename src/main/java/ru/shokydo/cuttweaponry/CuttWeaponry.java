@@ -39,6 +39,7 @@ public class CuttWeaponry extends JavaPlugin {
       this.createRequiredFolders();
       this.copyExampleConfigs();
       this.copyDefaultConfig();
+      this.getLogger().info("Default-configs loaded");
       this.reloadConfig();
       this.reloadConfigValues();
       this.langManager = new LangManager(this);
@@ -62,7 +63,6 @@ public class CuttWeaponry extends JavaPlugin {
       this.getCommand("cwp").setExecutor(new CwpCommand(this));
       this.registerPlaceholders();
       this.weaponManager.logLoadedItems();
-      this.getLogger().info("Language set to: " + this.langManager.getCurrentLang());
       if (this.debugMode) {
          this.getLogger().info("CuttWeaponry debug mode is ENABLED");
       }
@@ -268,7 +268,6 @@ public class CuttWeaponry extends JavaPlugin {
             InputStream in = this.getClass().getClassLoader().getResourceAsStream("config.yml");
             if (in != null) {
                Files.copy(in, configFile.toPath(), new CopyOption[]{StandardCopyOption.REPLACE_EXISTING});
-               this.getLogger().info("Copied default config.yml with all comments");
             }
          } catch (IOException var3) {
             this.getLogger().log(Level.WARNING, "Failed to copy config.yml", var3);
@@ -279,21 +278,15 @@ public class CuttWeaponry extends JavaPlugin {
 
    private void copyResource(String resourcePath, File target) {
       try {
-         this.getLogger().info("Attempting to copy: " + resourcePath + " -> " + target.getAbsolutePath());
-         this.getLogger().info("Resource exists in jar: " + (this.getResource(resourcePath) != null));
-         this.getLogger().info("Target exists: " + target.exists());
-         
          InputStream in = this.getResource(resourcePath);
 
          label54: {
             try {
                if (in == null) {
-                  this.getLogger().warning("Resource not found: " + resourcePath);
                   break label54;
                }
 
                Files.copy(in, target.toPath(), new CopyOption[]{StandardCopyOption.REPLACE_EXISTING});
-               this.getLogger().info("Copied example config: " + target.getName());
             } catch (Throwable var7) {
                if (in != null) {
                   try {
@@ -324,11 +317,9 @@ public class CuttWeaponry extends JavaPlugin {
 
    private void copyResourceIfMissing(String resourcePath, File target) {
       if (target.exists()) {
-         this.getLogger().info("Resource already exists, skipping: " + target.getName());
          return;
       }
 
-      this.getLogger().info("Copying missing resource: " + resourcePath);
       this.copyResource(resourcePath, target);
    }
 

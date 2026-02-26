@@ -27,13 +27,11 @@ public class AmmoMenuManager {
         File menusFolder = new File(plugin.getDataFolder(), "ammo/menus");
         if (!menusFolder.exists()) {
             menusFolder.mkdirs();
-            plugin.getLogger().info("Created ammo/menus folder");
             return;
         }
 
         File[] files = menusFolder.listFiles((dir, name) -> name.endsWith(".yml"));
         if (files == null || files.length == 0) {
-            plugin.getLogger().info("No ammo menu configs found");
             return;
         }
 
@@ -44,7 +42,6 @@ public class AmmoMenuManager {
                 AmmoSwapMenu.AmmoMenuConfig config = loadMenuConfig(cfg);
                 if (config != null) {
                     menuConfigs.put(gunId, config);
-                    plugin.getLogger().info("Loaded ammo menu for: " + gunId);
                 }
             } catch (Exception e) {
                 plugin.getLogger().warning("Failed to load ammo menu: " + file.getName());

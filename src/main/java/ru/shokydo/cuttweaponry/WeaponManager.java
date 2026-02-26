@@ -112,15 +112,12 @@ public class WeaponManager {
       File animsFolder = new File(this.plugin.getDataFolder(), "animations/walk");
       if (!animsFolder.exists()) {
          animsFolder.mkdirs();
-         this.plugin.getLogger().info("Created animations/walk folder");
       }
 
-      this.plugin.getLogger().info("Loading walk animations from: " + animsFolder.getAbsolutePath());
       File[] files = animsFolder.listFiles((dir, name) -> {
          return name.endsWith(".yml");
       });
-      this.plugin.getLogger().info("Found " + (files != null ? files.length : 0) + " walk animation files");
-      
+
       if (files != null) {
          File[] var3 = files;
          int var4 = files.length;
@@ -128,7 +125,6 @@ public class WeaponManager {
          for(int var5 = 0; var5 < var4; ++var5) {
             File file = var3[var5];
             if (file != null) {
-               this.plugin.getLogger().info("Loading walk animation file: " + file.getName());
                YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
                Iterator var8 = cfg.getKeys(false).iterator();
 
@@ -137,7 +133,6 @@ public class WeaponManager {
                   ConfigurationSection sec = cfg.getConfigurationSection(key);
                   if (sec != null) {
                      this.walkAnimations.put(key, new WalkAnimation(key, sec));
-                     this.plugin.getLogger().fine("Loaded walk animation: " + key);
                   }
                }
             }
@@ -183,15 +178,12 @@ public class WeaponManager {
       File animsFolder = new File(this.plugin.getDataFolder(), "animations/zoom");
       if (!animsFolder.exists()) {
          animsFolder.mkdirs();
-         this.plugin.getLogger().info("Created animations/zoom folder");
       }
 
-      this.plugin.getLogger().info("Loading zoom animations from: " + animsFolder.getAbsolutePath());
       File[] files = animsFolder.listFiles((dir, name) -> {
          return name.endsWith(".yml");
       });
-      this.plugin.getLogger().info("Found " + (files != null ? files.length : 0) + " zoom animation files");
-      
+
       if (files != null) {
          File[] var3 = files;
          int var4 = files.length;
@@ -199,7 +191,6 @@ public class WeaponManager {
          for(int var5 = 0; var5 < var4; ++var5) {
             File file = var3[var5];
             if (file != null) {
-               this.plugin.getLogger().info("Loading zoom animation file: " + file.getName());
                YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
                Iterator var8 = cfg.getKeys(false).iterator();
 
@@ -208,7 +199,6 @@ public class WeaponManager {
                   ConfigurationSection sec = cfg.getConfigurationSection(key);
                   if (sec != null) {
                      this.zoomAnimations.put(key, new ZoomAnimation(key, sec));
-                     this.plugin.getLogger().fine("Loaded zoom animation: " + key);
                   }
                }
             }
@@ -220,15 +210,12 @@ public class WeaponManager {
       File zoomExitFolder = new File(this.plugin.getDataFolder(), "animations/zoom_exit");
       if (!zoomExitFolder.exists()) {
          zoomExitFolder.mkdirs();
-         this.plugin.getLogger().info("Created animations/zoom_exit folder");
       }
 
-      this.plugin.getLogger().info("Loading zoom-exit animations from: " + zoomExitFolder.getAbsolutePath());
       File[] zoomExitFiles = zoomExitFolder.listFiles((dir, name) -> {
          return name.endsWith(".yml");
       });
-      this.plugin.getLogger().info("Found " + (zoomExitFiles != null ? zoomExitFiles.length : 0) + " zoom-exit animation files");
-      
+
       if (zoomExitFiles != null) {
          File[] var3 = zoomExitFiles;
          int var4 = zoomExitFiles.length;
@@ -236,7 +223,6 @@ public class WeaponManager {
          for(int var5 = 0; var5 < var4; ++var5) {
             File file = var3[var5];
             if (file != null) {
-               this.plugin.getLogger().info("Loading zoom-exit animation file: " + file.getName());
                YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
                Iterator var8 = cfg.getKeys(false).iterator();
 
@@ -245,7 +231,6 @@ public class WeaponManager {
                   ConfigurationSection sec = cfg.getConfigurationSection(key);
                   if (sec != null) {
                      this.zoomAnimations.put(key, new ZoomAnimation(key, sec));
-                     this.plugin.getLogger().fine("Loaded zoom-exit animation: " + key);
                   }
                }
             }
@@ -310,13 +295,10 @@ public class WeaponManager {
                if (sec != null) {
                   AmmoType ammo = new AmmoType(sec);
                   this.ammoTypes.put(key, ammo);
-                  this.plugin.getLogger().info("Loaded ammo type: " + key);
                }
             }
          }
 
-      } else {
-         this.plugin.getLogger().info("No ammo files found");
       }
    }
 
