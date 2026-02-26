@@ -2,6 +2,20 @@ charge_shotgun:
   # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
+  # Movement speed multiplier when holding this weapon (1.0 = normal speed)
+  movement-speed: 1.0
+
+  # Enable/disable modifiers for this weapon
+  modifiers: true
+
+  # Zoom configuration
+  zoom:
+    enable: true
+    zoom_custom_model_data: 1422
+    zoom-effect: 1
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+
   # Main Hand Configuration
   main-hand:
     name: "<#FFFF55>Charge Shotgun"
@@ -12,7 +26,6 @@ charge_shotgun:
       - "<#FFFF55>Full charge: 8-pellet shot"
     material: "WOODEN_SWORD"
     custom_model_data: 1421
-    zoom_custom_model_data: 1422
 
   animations:
     shoot: charge_shoot
@@ -37,11 +50,6 @@ charge_shotgun:
     # Reload parameters
     reload-delay: 60
     reload-sound: "minecraft:block.respawn_anchor.charge"
-
-    # Zoom parameters
-    zoom-effect: 1
-    zoom-reload: false
-    zoom-sound: "minecraft:item.spyglass.use"
 
     charge-shoot-delay: 5
 

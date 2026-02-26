@@ -2,6 +2,20 @@ shotgun:
   # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
+  # Movement speed multiplier when holding this weapon (1.0 = normal speed)
+  movement-speed: 1.0
+
+  # Enable/disable modifiers for this weapon
+  modifiers: true
+
+  # Zoom configuration
+  zoom:
+    enable: true
+    zoom_custom_model_data: 1202
+    zoom-effect: 1
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+
   # Main Hand Configuration
   main-hand:
     name: "<#FFFF55>Shotgun"
@@ -11,7 +25,6 @@ shotgun:
       - "<#FFFF55>Effective at close range"
     material: "WOODEN_SWORD"
     custom_model_data: 1201
-    zoom_custom_model_data: 1202
 
   animations:
     shoot: shotgun_shoot
@@ -30,11 +43,6 @@ shotgun:
     # Reload parameters
     reload-delay: 60
     reload-sound: "minecraft:item.crossbow.loading_start"
-
-    # Zoom parameters
-    zoom-effect: 1
-    zoom-reload: false
-    zoom-sound: "minecraft:item.spyglass.use"
 
     # Charge parameters (not used for multi)
     charge-size: 100

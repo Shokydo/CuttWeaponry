@@ -2,6 +2,20 @@ dual_pistol:
   # Off-hand toggle (true = второй пистолет в off-hand)
   off-hand-toggle: true
 
+  # Movement speed multiplier when holding this weapon (1.0 = normal speed)
+  movement-speed: 1.0
+
+  # Enable/disable modifiers for this weapon
+  modifiers: true
+
+  # Zoom configuration
+  zoom:
+    enable: true
+    zoom_custom_model_data: 2001
+    zoom-effect: 1
+    zoom-reload: false
+    zoom-sound: "minecraft:item.spyglass.use"
+
   # Main Hand Configuration
   main-hand:
     name: "<#FFFF55>Dual Pistol"
@@ -11,9 +25,8 @@ dual_pistol:
       - "<#FFFF55>Fire Rate: <#FFFFFF>400 RPM"
     material: "IRON_SWORD"
     custom_model_data: 2000
-    zoom_custom_model_data: 2001
 
-  # Off Hand Configuration (второй пистолет)
+  # Off-hand Configuration (второй пистолет)
   off-hand:
     name: "<#FFFF55>Dual Pistol"
     lore:
@@ -21,7 +34,6 @@ dual_pistol:
       - "<#FFFF55>Off hand"
     material: "GOLDEN_SWORD"
     custom_model_data: 2000
-    zoom_custom_model_data: 2001
 
   animations:
     shoot: dual_pistols_shoot
@@ -40,11 +52,6 @@ dual_pistol:
     # Reload parameters
     reload-delay: 40
     reload-sound: "minecraft:item.crossbow.loading_start"
-
-    # Zoom parameters
-    zoom-effect: 1
-    zoom-reload: false
-    zoom-sound: "minecraft:item.spyglass.use"
 
     # Charge parameters (not used for multi)
     charge-size: 100

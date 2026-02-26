@@ -2,6 +2,20 @@ charge_rifle_auto:
   # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
+  # Movement speed multiplier when holding this weapon (1.0 = normal speed)
+  movement-speed: 1.0
+
+  # Enable/disable modifiers for this weapon
+  modifiers: true
+
+  # Zoom configuration
+  zoom:
+    enable: true
+    zoom_custom_model_data: 1412
+    zoom-effect: 2
+    zoom-reload: true
+    zoom-sound: "minecraft:block.respawn_anchor.charge"
+
   # Main Hand Configuration
   main-hand:
     name: "<#55FFFF>Charge Rifle (Auto)"
@@ -12,7 +26,6 @@ charge_rifle_auto:
       - "<#55FFFF>Release for 30 tick cooldown"
     material: "WOODEN_SWORD"
     custom_model_data: 1411
-    zoom_custom_model_data: 1412
 
   animations:
     shoot: charge_shoot
@@ -38,11 +51,6 @@ charge_rifle_auto:
     # Reload parameters
     reload-delay: 80
     reload-sound: "minecraft:block.respawn_anchor.charge"
-
-    # Zoom parameters
-    zoom-effect: 2
-    zoom-reload: true
-    zoom-sound: "minecraft:block.respawn_anchor.charge"
 
     # Multi-shot parameters (not used for charge-auto)
     multi-delay: 0

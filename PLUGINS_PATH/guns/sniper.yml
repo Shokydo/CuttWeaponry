@@ -2,6 +2,20 @@ sniper:
   # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
+  # Movement speed multiplier when holding this weapon (1.0 = normal speed)
+  movement-speed: 1.0
+
+  # Enable/disable modifiers for this weapon
+  modifiers: true
+
+  # Zoom configuration
+  zoom:
+    enable: true
+    zoom_custom_model_data: 1302
+    zoom-effect: 4
+    zoom-reload: true
+    zoom-sound: "minecraft:item.spyglass.use"
+
   # Main Hand Configuration
   main-hand:
     name: "<#5555FF>AWP"
@@ -11,7 +25,6 @@ sniper:
       - "<#5555FF>One shot, one kill"
     material: "WOODEN_SWORD"
     custom_model_data: 1301
-    zoom_custom_model_data: 1302
 
   animations:
     shoot: sniper_shoot
@@ -28,11 +41,6 @@ sniper:
     # Reload parameters
     reload-delay: 50
     reload-sound: "minecraft:item.crossbow.loading_start"
-
-    # Zoom parameters
-    zoom-effect: 4
-    zoom-reload: true
-    zoom-sound: "minecraft:item.spyglass.use"
 
     # Multi-shot parameters (not used for solo)
     multi-delay: 0
