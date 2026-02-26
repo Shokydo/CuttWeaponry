@@ -2,6 +2,7 @@ package ru.shokydo.cuttweaponry;
 
 import java.util.Iterator;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -107,6 +108,9 @@ public class WeaponUpdateHandler implements Listener {
                }
 
                this.plugin.getCrossbowAnimationHandler().startCrossbowPose(player);
+               
+               // Apply visual preset from NBT
+               this.applyVisualPresetFromNBT(player, mainHand, newWeaponId);
             }
          } else {
             this.plugin.debug("No weapon in hand");
@@ -120,6 +124,34 @@ public class WeaponUpdateHandler implements Listener {
          }
       }
 
+   }
+   
+   private void applyVisualPresetFromNBT(Player player, ItemStack item, String gunId) {
+      if (item != null && item.hasItemMeta()) {
+         ItemMeta meta = item.getItemMeta();
+         NamespacedKey presetKey = new NamespacedKey(this.plugin, "visual_preset");
+         if (meta.getPersistentDataContainer().has(presetKey, PersistentDataType.STRING)) {
+            String presetId = meta.getPersistentDataContainer().get(presetKey, PersistentDataType.STRING);
+            this.plugin.debug("Found saved visual preset: " + presetId);
+            
+            // Get the preset config
+            ModifierManager.GunModifierConfig preset = this.plugin.getModifierManager().getGunModifierConfigs().get(gunId + "_" + presetId);
+            if (preset != null) {
+               // Apply preset appearance
+               if (preset.getMaterial() != null && !preset.getMaterial().isEmpty()) {
+                  Material material = Material.getMaterial(preset.getMaterial().toUpperCase());
+                  if (material != null) {
+                     item.setType(material);
+                  }
+               }
+               if (preset.getCustomModelData() > 0) {
+                  meta.setCustomModelData(preset.getCustomModelData());
+                  item.setItemMeta(meta);
+               }
+               this.plugin.debug("Applied saved visual preset: " + presetId);
+            }
+         }
+      }
    }
 
    private String detectWeaponId(ItemStack item) {

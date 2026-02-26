@@ -286,6 +286,52 @@ public class ModifierMenu implements InventoryHolder {
          this.plugin.debug("updatePlayerWeapon: weapon not found in inventory");
       }
    }
+   
+   /**
+    * Updates the menu's weaponItem from the player's main hand item.
+    * This preserves visual presets applied to the player's item.
+    */
+   void updateWeaponItemFromPlayer(Player player) {
+      ItemStack mainHand = player.getInventory().getItemInMainHand();
+      if (mainHand != null && mainHand.hasItemMeta() && this.weaponItem != null) {
+         NamespacedKey key = new NamespacedKey(this.plugin, "gun_id");
+         String mainHandGunId = (String)mainHand.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+         String menuGunId = (String)this.weaponItem.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+         if (mainHandGunId != null && mainHandGunId.equals(menuGunId)) {
+            // Copy visual state (material, CMD, display name, lore) from player's item
+            // while keeping modifier NBT data in sync
+            ItemMeta mainMeta = mainHand.getItemMeta();
+            ItemMeta weaponMeta = this.weaponItem.getItemMeta();
+            
+            // Copy visual properties
+            weaponMeta.setDisplayName(mainMeta.getDisplayName());
+            weaponMeta.setLore(mainMeta.getLore());
+            weaponMeta.setCustomModelData(mainMeta.hasCustomModelData() ? mainMeta.getCustomModelData() : 0);
+            
+            // Copy modifier NBT data from player's item
+            for (NamespacedKey k : mainMeta.getPersistentDataContainer().getKeys()) {
+               if (k.getKey().startsWith("modifier_")) {
+                  String value = mainMeta.getPersistentDataContainer().get(k, PersistentDataType.STRING);
+                  weaponMeta.getPersistentDataContainer().set(k, PersistentDataType.STRING, value);
+               }
+            }
+            
+            // Copy visual_preset NBT
+            NamespacedKey presetKey = new NamespacedKey(this.plugin, "visual_preset");
+            if (mainMeta.getPersistentDataContainer().has(presetKey, PersistentDataType.STRING)) {
+               String presetId = mainMeta.getPersistentDataContainer().get(presetKey, PersistentDataType.STRING);
+               weaponMeta.getPersistentDataContainer().set(presetKey, PersistentDataType.STRING, presetId);
+               this.plugin.debug("updateWeaponItemFromPlayer: copied visual_preset=" + presetId);
+            }
+            
+            // Copy material
+            this.weaponItem.setType(mainHand.getType());
+            this.weaponItem.setItemMeta(weaponMeta);
+            
+            this.plugin.debug("updateWeaponItemFromPlayer: updated weaponItem from player's hand");
+         }
+      }
+   }
 
    private ItemStack createItem(SlotConfig slotConfig) {
       Material material = slotConfig.getMaterial();

@@ -1330,17 +1330,46 @@ public class ShootHandler {
             int baseCMD = weapon.getCustomModelData();
             Integer zoomCMD = weapon.getZoomCustomModelData();
             boolean isZoomed = pwd != null && pwd.isZoomed();
+
+            // Get current hand and apply visual preset from NBT first
+            ItemStack hand = player.getInventory().getItemInMainHand();
+            if (hand != null && hand.hasItemMeta()) {
+               ItemMeta meta = hand.getItemMeta();
+               NamespacedKey presetKey = new NamespacedKey(this.plugin, "visual_preset");
+               if (meta.getPersistentDataContainer().has(presetKey, PersistentDataType.STRING)) {
+                  String presetId = meta.getPersistentDataContainer().get(presetKey, PersistentDataType.STRING);
+                  this.plugin.debug("playShootAnimation: re-applying visual preset " + presetId + " before animation");
+                  Map<String, String> modifiers = new HashMap();
+                  for (NamespacedKey k : meta.getPersistentDataContainer().getKeys()) {
+                     if (k.getKey().startsWith("modifier_")) {
+                        String value = meta.getPersistentDataContainer().get(k, PersistentDataType.STRING);
+                        modifiers.put(k.getKey().replace("modifier_", ""), value);
+                     }
+                  }
+                  this.plugin.getModifierManager().applyVisualPreset(player, weapon.getId(), modifiers);
+                  // Re-get hand after applying preset
+                  hand = player.getInventory().getItemInMainHand();
+               } else {
+                  // No visual preset - restore base weapon state from config
+                  this.plugin.debug("playShootAnimation: no visual preset, restoring base weapon state");
+                  if (!hand.getType().equals(weapon.getMaterial())) {
+                     hand.setType(weapon.getMaterial());
+                  }
+                  meta.setCustomModelData(weapon.getCustomModelData());
+                  hand.setItemMeta(meta);
+                  // Re-get hand after restoring
+                  hand = player.getInventory().getItemInMainHand();
+               }
+            }
             
-            // Save ORIGINAL weapon state (not current hand state!)
-            final Material originalMaterial = weapon.getMaterial();
-            final int originalCustomModelData = isZoomed && zoomCMD != null ? zoomCMD : baseCMD;
-            this.plugin.debug("Original weapon state: material=" + originalMaterial + ", CMD=" + originalCustomModelData);
+            // Save CURRENT weapon state (including visual preset from modifiers)
+            final Material currentMaterial = hand != null ? hand.getType() : Material.WOODEN_SWORD;
+            final int currentCMD = (hand != null && hand.hasItemMeta() && hand.getItemMeta().hasCustomModelData()) ? hand.getItemMeta().getCustomModelData() : baseCMD;
+            final int originalCustomModelData = isZoomed && zoomCMD != null ? zoomCMD : currentCMD;
+            this.plugin.debug("Current weapon state (with modifiers): material=" + currentMaterial + ", CMD=" + currentCMD + ", originalCMD=" + originalCustomModelData);
 
             // Get current hand state for animation comparison
-            ItemStack hand = player.getInventory().getItemInMainHand();
             final ItemStack originalHand = hand != null ? hand.clone() : null;
-            final Material currentMaterial = hand != null ? hand.getType() : Material.WOODEN_SWORD;
-            final int currentCMD = (hand != null && hand.hasItemMeta() && hand.getItemMeta().hasCustomModelData()) ? hand.getItemMeta().getCustomModelData() : 0;
             this.plugin.debug("Current hand state: material=" + currentMaterial + ", CMD=" + currentCMD);
             
             BukkitRunnable prevAnim = (BukkitRunnable)this.activeShootAnimations.get(player.getUniqueId());
@@ -1354,7 +1383,10 @@ public class ShootHandler {
                int frameIndex = 0;
                int tickCounter = 0;
                final int totalFrames = anim.getFrames().size();
-               
+               // Reference to original weapon state (with visual modifiers)
+               final Material originalMaterial = currentMaterial;
+               final int originalCustomModelDataRef = originalCustomModelData;
+
                {
                   ShootHandler.this.plugin.debug("Starting shoot animation task: " + totalFrames + " frames");
                }
@@ -1433,13 +1465,40 @@ public class ShootHandler {
                      if (currentHand != null && currentHand.hasItemMeta()) {
                         ItemMeta currentMeta = currentHand.getItemMeta();
                         if (currentMeta != null) {
-                           // Restore original material and CMD (preserves visual modifiers)
-                           if (!currentHand.getType().equals(originalMaterial)) {
-                              currentHand.setType(originalMaterial);
+                           int baseWeaponCMD = weapon.getCustomModelData();
+                           // Apply visual preset from NBT
+                           NamespacedKey presetKey = new NamespacedKey(ShootHandler.this.plugin, "visual_preset");
+                           if (currentMeta.getPersistentDataContainer().has(presetKey, PersistentDataType.STRING)) {
+                              String presetId = (String)currentMeta.getPersistentDataContainer().get(presetKey, PersistentDataType.STRING);
+                              ShootHandler.this.plugin.debug("Reset shoot animation: found visual preset " + presetId + " in NBT");
+                              // Re-apply the visual preset appearance using ModifierManager
+                              Map<String, String> modifiers = new HashMap();
+                              for (NamespacedKey k : currentMeta.getPersistentDataContainer().getKeys()) {
+                                 if (k.getKey().startsWith("modifier_")) {
+                                    String value = (String)currentMeta.getPersistentDataContainer().get(k, PersistentDataType.STRING);
+                                    modifiers.put(k.getKey().replace("modifier_", ""), value);
+                                 }
+                              }
+                              ShootHandler.this.plugin.getModifierManager().applyVisualPreset(player, weapon.getId(), modifiers);
+                              // Re-read the item after applying preset
+                              currentHand = player.getInventory().getItemInMainHand();
+                              currentMeta = currentHand.getItemMeta();
+                              // If preset didn't set CMD, restore base weapon CMD
+                              if (!currentMeta.hasCustomModelData() || currentMeta.getCustomModelData() == 0) {
+                                 currentMeta.setCustomModelData(baseWeaponCMD);
+                                 currentHand.setItemMeta(currentMeta);
+                                 ShootHandler.this.plugin.debug("Reset shoot animation: restored base CMD=" + baseWeaponCMD);
+                              }
+                           } else {
+                              // No visual preset - restore base weapon state from config
+                              ShootHandler.this.plugin.debug("Reset shoot animation: no visual preset, restoring base weapon state");
+                              if (!currentHand.getType().equals(weapon.getMaterial())) {
+                                 currentHand.setType(weapon.getMaterial());
+                              }
+                              currentMeta.setCustomModelData(baseWeaponCMD);
+                              currentHand.setItemMeta(currentMeta);
                            }
-                           currentMeta.setCustomModelData(originalCustomModelData);
-                           currentHand.setItemMeta(currentMeta);
-                           ShootHandler.this.plugin.debug("Reset shoot animation: material=" + originalMaterial + ", CMD=" + originalCustomModelData);
+                           ShootHandler.this.plugin.debug("Reset shoot animation: material=" + currentHand.getType() + ", CMD=" + currentMeta.getCustomModelData());
                         }
                      }
                   }

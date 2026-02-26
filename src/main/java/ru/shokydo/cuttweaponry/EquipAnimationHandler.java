@@ -63,10 +63,10 @@ public class EquipAnimationHandler {
         final String originalWeaponUuid = plugin.getPlayerDataManager().getItemUuid(hand);
         final String weaponId = weapon.getId();
 
-        // Save ORIGINAL weapon state (not current hand state!)
-        final Material originalMaterial = weapon.getMaterial();
-        final int originalCustomModelData = weapon.getCustomModelData();
-        plugin.debug("Original weapon state: material=" + originalMaterial + ", CMD=" + originalCustomModelData);
+        // Save CURRENT weapon state (including visual preset from modifiers)
+        final Material currentMaterial = hand.getType();
+        final int currentCustomModelData = hand.getItemMeta().getCustomModelData();
+        plugin.debug("Current weapon state (with modifiers): material=" + currentMaterial + ", CMD=" + currentCustomModelData);
 
         // Set equip cooldown - player cannot shoot during this time
         long currentTick = plugin.getServer().getCurrentTick();
@@ -132,18 +132,18 @@ public class EquipAnimationHandler {
 
                 ticksPlayed++;
                 if (ticksPlayed >= equipDuration) {
-                    plugin.debug("Equip animation complete: restoring original weapon state");
-                    // Restore original weapon material and CMD
+                    plugin.debug("Equip animation complete: restoring weapon state with modifiers");
+                    // Restore weapon material and CMD (including visual preset from modifiers)
                     ItemStack currentHand2 = player.getInventory().getItemInMainHand();
                     if (currentHand2 != null && currentHand2.hasItemMeta()) {
                         ItemMeta currentMeta = currentHand2.getItemMeta();
                         if (currentMeta != null) {
-                            if (!currentHand2.getType().equals(originalMaterial)) {
-                                currentHand2.setType(originalMaterial);
+                            if (!currentHand2.getType().equals(currentMaterial)) {
+                                currentHand2.setType(currentMaterial);
                             }
-                            currentMeta.setCustomModelData(originalCustomModelData);
+                            currentMeta.setCustomModelData(currentCustomModelData);
                             currentHand2.setItemMeta(currentMeta);
-                            plugin.debug("Restored: material=" + originalMaterial + ", CMD=" + originalCustomModelData);
+                            plugin.debug("Restored: material=" + currentMaterial + ", CMD=" + currentCustomModelData);
                         }
                     }
                     pwd.setEquipping(false);

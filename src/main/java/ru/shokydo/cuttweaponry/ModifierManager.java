@@ -28,6 +28,10 @@ public class ModifierManager {
       this.loadModifiers();
       this.loadGunModifierConfigs();
    }
+   
+   public Map<String, GunModifierConfig> getGunModifierConfigs() {
+      return this.gunModifierConfigs;
+   }
 
    private void loadModifiers() {
       this.modifiers.clear();
@@ -195,29 +199,44 @@ public class ModifierManager {
          if (gunId.equals(currentGunId)) {
             GunModifierConfig preset = this.getActivePreset(gunId, currentModifiers);
             ItemMeta meta = weapon.getItemMeta();
+            NamespacedKey presetKey = new NamespacedKey(this.plugin, "visual_preset");
             if (preset != null) {
+               // Get base weapon for fallback
+               Weapon weaponObj = this.plugin.getWeaponManager().getWeapon(gunId);
+               
+               // Apply preset name or weapon name
                if (preset.getName() != null && !preset.getName().isEmpty()) {
                   meta.setDisplayName(preset.getName());
+               } else if (weaponObj != null) {
+                  meta.setDisplayName(weaponObj.getName());
                }
 
-               if (preset.getMaterial() != null && !preset.getMaterial().isEmpty()) {
-                  Material material = Material.getMaterial(preset.getMaterial().toUpperCase());
+               // Apply preset material or weapon material
+               String materialStr = (preset.getMaterial() != null && !preset.getMaterial().isEmpty()) ? preset.getMaterial() : (weaponObj != null ? weaponObj.getMaterial().name() : "");
+               if (!materialStr.isEmpty()) {
+                  Material material = Material.getMaterial(materialStr.toUpperCase());
                   if (material != null) {
                      weapon.setType(material);
                   }
                }
 
-               if (preset.getCustomModelData() > 0) {
-                  meta.setCustomModelData(preset.getCustomModelData());
-               }
+               // Apply preset CMD or weapon CMD
+               int cmd = preset.getCustomModelData() > 0 ? preset.getCustomModelData() : (weaponObj != null ? weaponObj.getCustomModelData() : 0);
+               meta.setCustomModelData(cmd);
 
-               this.plugin.debug("Applied visual preset: " + preset.getId());
+               // Save visual preset ID to NBT
+               meta.getPersistentDataContainer().set(presetKey, PersistentDataType.STRING, preset.getId());
+
+               this.plugin.debug("Applied visual preset: " + preset.getId() + " (material=" + weapon.getType() + ", CMD=" + cmd + ")");
             } else {
                Weapon weaponObj = this.plugin.getWeaponManager().getWeapon(gunId);
                if (weaponObj != null) {
                   meta.setDisplayName(weaponObj.getName());
                   meta.setCustomModelData(weaponObj.getCustomModelData());
+                  weapon.setType(weaponObj.getMaterial());
                }
+               // Remove visual preset from NBT
+               meta.getPersistentDataContainer().remove(presetKey);
 
                this.plugin.debug("No matching preset, using default weapon appearance");
             }
@@ -235,6 +254,7 @@ public class ModifierManager {
          if (gunId.equals(currentGunId)) {
             GunModifierConfig preset = this.getActivePreset(gunId, currentModifiers);
             ItemMeta meta = item.getItemMeta();
+            NamespacedKey presetKey = new NamespacedKey(this.plugin, "visual_preset");
             if (preset != null) {
                boolean isOffHand = preset.getOffHandMaterial() != null && !preset.getOffHandMaterial().isEmpty() && item.getType().name().toUpperCase().contains(preset.getOffHandMaterial().toUpperCase());
                String name = isOffHand && !preset.getOffHandName().isEmpty() ? preset.getOffHandName() : preset.getName();
@@ -254,6 +274,9 @@ public class ModifierManager {
                if (cmd > 0) {
                   meta.setCustomModelData(cmd);
                }
+               
+               // Save visual preset ID to NBT
+               meta.getPersistentDataContainer().set(presetKey, PersistentDataType.STRING, preset.getId());
 
                CuttWeaponry var10000 = this.plugin;
                String var10001 = preset.getId();
@@ -264,6 +287,8 @@ public class ModifierManager {
                   meta.setDisplayName(weaponObj.getName());
                   meta.setCustomModelData(weaponObj.getCustomModelData());
                }
+               // Remove visual preset from NBT
+               meta.getPersistentDataContainer().remove(presetKey);
 
                this.plugin.debug("No matching preset for item, using default appearance");
             }

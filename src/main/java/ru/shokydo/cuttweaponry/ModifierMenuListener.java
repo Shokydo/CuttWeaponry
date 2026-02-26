@@ -126,7 +126,10 @@ public class ModifierMenuListener implements Listener {
                      this.plugin.debug("handlePlaceItem: installing modifier");
                      menu.setInstalledModifier(requiredClass, modifierId);
                      this.applyVisualPreset(player, menu.getGunId());
-                     
+
+                     // Update menu's weaponItem to match the player's hand (with visual preset)
+                     menu.updateWeaponItemFromPlayer(player);
+
                      // Wait for Minecraft to process the swap, then reopen menu
                      Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
                         this.plugin.debug("handlePlaceItem: clearing cursor");
@@ -166,6 +169,10 @@ public class ModifierMenuListener implements Listener {
                   // Remove modifier from NBT immediately
                   menu.setInstalledModifier(modifierClass, (String)null);
                   this.applyVisualPreset(player, menu.getGunId());
+                  
+                  // Update menu's weaponItem to match the player's hand (with visual preset)
+                  menu.updateWeaponItemFromPlayer(player);
+                  
                   this.plugin.debug("handlePickupItem: removed modifier from NBT");
 
                   // Wait for Minecraft to process the pickup (item goes to cursor/inventory), then reopen menu

@@ -13,11 +13,14 @@ ak47_base:
   off-hand-toggle: false
 
   main-hand:
-    name: ""
-    lore: []
-    material: ""
-    custom_model_data: 0
-    zoom_custom_model_data: null
+    name: "<#FF5555>AK-47"
+    lore:
+      - "<#AAAAAA>Kalashnikov Assault Rifle"
+      - "<#FF5555>Damage: <#FFFFFF>10"
+      - "<#FF5555>Fire Rate: <#FFFFFF>600 RPM"
+    material: "WOODEN_SWORD"
+    custom_model_data: 1001
+    zoom_custom_model_data: 1002
 
   modifiers:
     scope: ""
