@@ -321,96 +321,51 @@ public class WeaponManager {
    }
 
    public void logLoadedItems() {
-      this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.header").replace("%version%", this.plugin.getDescription().getVersion()));
-      this.plugin.getLogger().info("---------------------------------------------");
-      this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.guns"));
-      Iterator var1;
-      String id;
-      if (this.weapons.isEmpty()) {
-         this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.no_guns"));
-      } else {
-         var1 = this.weapons.keySet().iterator();
-
-         while(var1.hasNext()) {
-            id = (String)var1.next();
-            Weapon w = (Weapon)this.weapons.get(id);
-            String zoom = w.getZoomCustomModelData() != null ? String.valueOf(w.getZoomCustomModelData()) : "null";
-            this.plugin.getLogger().info("  - " + id + " (cmd: " + w.getCustomModelData() + ", zoom-cmd: " + zoom + ")");
+      String version = this.plugin.getDescription().getVersion();
+      String lang = this.plugin.getLangManager().getCurrentLang();
+      String langDisplay = "ru_RU".equals(lang) ? "Русский" : "English";
+      
+      // Header
+      this.plugin.getLogger().info("=================");
+      this.plugin.getLogger().info("CuttWeaponry - ENABLE");
+      this.plugin.getLogger().info("Language : " + langDisplay);
+      this.plugin.getLogger().info("=================");
+      
+      // Guns, Ammo, Modifiers counts
+      this.plugin.getLogger().info("Guns : " + this.weapons.size());
+      this.plugin.getLogger().info("Ammo : " + this.ammoTypes.size());
+      
+      // Count modifiers from ModifierManager
+      int modifierCount = this.plugin.getModifierManager().getModifiers().size();
+      this.plugin.getLogger().info("Modifiers : " + modifierCount);
+      
+      // Count gun-modifier variations (visual presets)
+      int gunModifierVars = this.plugin.getModifierManager().getGunModifierConfigs().size();
+      this.plugin.getLogger().info("Guns-Modifiers-variables : " + gunModifierVars);
+      
+      this.plugin.getLogger().info("=================");
+      
+      // Animation counts
+      this.plugin.getLogger().info("Equip : " + this.equipAnimations.size());
+      this.plugin.getLogger().info("Reload : " + this.reloadAnimations.size());
+      this.plugin.getLogger().info("Shoot : " + this.shootAnimations.size());
+      this.plugin.getLogger().info("Zoom : " + this.zoomAnimations.size());
+      
+      // Count zoom-exit animations separately
+      int zoomExitCount = 0;
+      for (String key : this.zoomAnimations.keySet()) {
+         if (key.endsWith("_zoom_exit")) {
+            zoomExitCount++;
          }
       }
-
-      this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.ammo"));
-      if (this.ammoTypes.isEmpty()) {
-         this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.no_ammo"));
-      } else {
-         var1 = this.ammoTypes.keySet().iterator();
-
-         while(var1.hasNext()) {
-            id = (String)var1.next();
-            this.plugin.getLogger().info("  - " + id);
-         }
-      }
-
-      this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.reload"));
-      if (this.reloadAnimations.isEmpty()) {
-         this.plugin.getLogger().info(this.plugin.getLangManager().getMessage("loading.no_reload"));
-      } else {
-         var1 = this.reloadAnimations.keySet().iterator();
-
-         while(var1.hasNext()) {
-            id = (String)var1.next();
-            this.plugin.getLogger().info("  - " + id);
-         }
-      }
-
-      this.plugin.getLogger().info("  [ ----- SHOOT ANIMATIONS ----- ]");
-      if (this.shootAnimations.isEmpty()) {
-         this.plugin.getLogger().info("  No shoot animations loaded");
-      } else {
-         var1 = this.shootAnimations.keySet().iterator();
-
-         while(var1.hasNext()) {
-            id = (String)var1.next();
-            this.plugin.getLogger().info("  - " + id);
-         }
-      }
-
-      this.plugin.getLogger().info("  [ ----- WALK ANIMATIONS ----- ]");
-      if (this.walkAnimations.isEmpty()) {
-         this.plugin.getLogger().info("  No walk animations loaded");
-      } else {
-         var1 = this.walkAnimations.keySet().iterator();
-
-         while(var1.hasNext()) {
-            id = (String)var1.next();
-            this.plugin.getLogger().info("  - " + id);
-         }
-      }
-
-      this.plugin.getLogger().info("  [ ----- EQUIP ANIMATIONS ----- ]");
-      if (this.equipAnimations.isEmpty()) {
-         this.plugin.getLogger().info("  No equip animations loaded");
-      } else {
-         var1 = this.equipAnimations.keySet().iterator();
-
-         while(var1.hasNext()) {
-            id = (String)var1.next();
-            this.plugin.getLogger().info("  - " + id);
-         }
-      }
-
-      this.plugin.getLogger().info("  [ ----- ZOOM ANIMATIONS ----- ]");
-      if (this.zoomAnimations.isEmpty()) {
-         this.plugin.getLogger().info("  No zoom animations loaded");
-      } else {
-         var1 = this.zoomAnimations.keySet().iterator();
-
-         while(var1.hasNext()) {
-            id = (String)var1.next();
-            this.plugin.getLogger().info("  - " + id);
-         }
-      }
-
+      this.plugin.getLogger().info("Zoom-exit : " + zoomExitCount);
+      
+      this.plugin.getLogger().info("Walk : " + this.walkAnimations.size());
+      this.plugin.getLogger().info("=================");
+      
+      // Debug mode status
+      this.plugin.getLogger().info("DEBUG : " + (this.plugin.isDebugMode() ? "TRUE" : "false"));
+      this.plugin.getLogger().info("=================");
    }
 
    public Weapon getWeapon(String id) {

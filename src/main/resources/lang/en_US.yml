@@ -44,6 +44,8 @@ loading:
   no_guns: "  No weapons loaded. Check plugins/CuttWeaponry/guns folder"
   no_ammo: "  No ammo loaded. Check plugins/CuttWeaponry/ammo folder"
   no_reload: "  No reload animations loaded. Check plugins/CuttWeaponry/animations/reload folder"
+  language_en: "English"
+  language_ru: "Russian"
 
 # Placeholder info
 placeholders:

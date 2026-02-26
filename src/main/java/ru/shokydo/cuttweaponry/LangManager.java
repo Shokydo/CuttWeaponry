@@ -257,6 +257,8 @@ public class LangManager {
       this.enConfig.set("loading.no_guns", "  No weapons loaded. Check plugins/CuttWeaponry/guns folder");
       this.enConfig.set("loading.no_ammo", "  No ammo loaded. Check plugins/CuttWeaponry/ammo folder");
       this.enConfig.set("loading.no_reload", "  No reload animations loaded. Check plugins/CuttWeaponry/animations/reload folder");
+      this.enConfig.set("loading.language_en", "English");
+      this.enConfig.set("loading.language_ru", "Russian");
    }
 
    private void setupDefaultRussian() {
@@ -293,6 +295,8 @@ public class LangManager {
       this.ruConfig.set("loading.no_guns", "  РќРµС‚ Р·Р°РіСЂСѓР¶РµРЅРЅРѕРіРѕ РѕСЂСѓР¶РёСЏ. РџСЂРѕРІРµСЂСЊС‚Рµ РїР°РїРєСѓ plugins/CuttWeaponry/guns");
       this.ruConfig.set("loading.no_ammo", "  РќРµС‚ Р·Р°РіСЂСѓР¶РµРЅРЅС‹С… РїР°С‚СЂРѕРЅРѕРІ. РџСЂРѕРІРµСЂСЊС‚Рµ РїР°РїРєСѓ plugins/CuttWeaponry/ammo");
       this.ruConfig.set("loading.no_reload", "  РќРµС‚ Р·Р°РіСЂСѓР¶РµРЅРЅС‹С… Р°РЅРёРјР°С†РёР№. РџСЂРѕРІРµСЂСЊС‚Рµ РїР°РїРєСѓ plugins/CuttWeaponry/animations/reload");
+      this.ruConfig.set("loading.language_en", "English");
+      this.ruConfig.set("loading.language_ru", "Р РЈСЃСЃРєРёР№");
    }
 
    public String getMessage(String path) {

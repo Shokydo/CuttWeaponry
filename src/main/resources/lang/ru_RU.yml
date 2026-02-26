@@ -44,6 +44,8 @@ loading:
   no_guns: "  Нет загруженного оружия. Проверьте папку plugins/CuttWeaponry/guns"
   no_ammo: "  Нет загруженных патронов. Проверьте папку plugins/CuttWeaponry/ammo"
   no_reload: "  Нет загруженных анимаций. Проверьте папку plugins/CuttWeaponry/animations/reload"
+  language_en: "English"
+  language_ru: "Русский"
 
 # Placeholder info
 placeholders:
