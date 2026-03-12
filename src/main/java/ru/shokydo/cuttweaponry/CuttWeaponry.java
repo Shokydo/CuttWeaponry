@@ -31,6 +31,8 @@ public class CuttWeaponry extends JavaPlugin {
    private boolean debugMode;
    private AmmoMenuManager ammoMenuManager;
    private EquipAnimationHandler equipAnimationHandler;
+   private BetterModelIntegration betterModelIntegration;
+   private KeyBindManager keyBindManager;
 
    public CuttWeaponry() {
    }
@@ -59,14 +61,21 @@ public class CuttWeaponry extends JavaPlugin {
       this.getServer().getPluginManager().registerEvents(new WeaponUpdateHandler(this), this);
       this.getServer().getPluginManager().registerEvents(new ModifierMenuListener(this), this);
       this.getServer().getPluginManager().registerEvents(new AmmoSwapMenuListener(this), this);
-      new KeyBindManager(this);
+      this.keyBindManager = new KeyBindManager(this);
       this.getCommand("cwp").setExecutor(new CwpCommand(this));
+      this.registerBetterModelIntegration();
       this.registerPlaceholders();
       this.weaponManager.logLoadedItems();
       if (this.debugMode) {
          this.getLogger().info("CuttWeaponry debug mode is ENABLED");
       }
 
+   }
+
+   private void registerBetterModelIntegration() {
+      // Initialize BetterModel integration (checks if plugin is installed)
+      this.betterModelIntegration = new BetterModelIntegration(this);
+      this.betterModelIntegration.initialize();
    }
 
    private void registerPlaceholders() {
@@ -411,5 +420,9 @@ public class CuttWeaponry extends JavaPlugin {
 
    public EquipAnimationHandler getEquipAnimationHandler() {
       return this.equipAnimationHandler;
+   }
+
+   public KeyBindManager getKeyBindManager() {
+      return this.keyBindManager;
    }
 }

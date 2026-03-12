@@ -112,14 +112,10 @@ public class MovementListener {
       }
       
       // Check if hand item matches weapon material (don't start walk during other animations)
+      // Skip this check for BetterModel Disguise compatibility - trust PlayerWeaponData
       ItemStack hand = player.getInventory().getItemInMainHand();
       if (hand == null || !hand.hasItemMeta()) {
-         return;
-      }
-      
-      int handCMD = hand.getItemMeta().hasCustomModelData() ? hand.getItemMeta().getCustomModelData() : 0;
-      if (handCMD != weapon.getCustomModelData()) {
-         this.plugin.debug("Cannot start walk animation: hand CMD (" + handCMD + ") != weapon CMD (" + weapon.getCustomModelData() + ")");
+         this.plugin.debug("Cannot start walk animation: no item in hand");
          return;
       }
       

@@ -1185,27 +1185,19 @@ public class ShootHandler {
    }
 
    private boolean isHoldingValidWeapon(Player player, PlayerWeaponData pwd) {
-      this.plugin.debug("Checking if holding valid weapon");
-      if (pwd.getCurrentWeaponId().isEmpty()) {
+      this.plugin.debug("Checking if holding valid weapon (Disguise-compatible)");
+      if (pwd.getCurrentWeaponId() == null || pwd.getCurrentWeaponId().isEmpty()) {
          this.plugin.debug("No weapon ID set");
          return false;
       } else {
-         ItemStack hand = player.getInventory().getItemInMainHand();
-         if (hand != null && hand.hasItemMeta()) {
-            NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttWeaponry.class), "gun_id");
-            String itemId = (String)hand.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
-            if (itemId == null) {
-               this.plugin.debug("No gun_id in item");
-               return false;
-            } else {
-               boolean isValid = itemId.equals(pwd.getCurrentWeaponId());
-               this.plugin.debug("Item gun_id: " + itemId + ", Current weapon: " + pwd.getCurrentWeaponId() + ", Valid: " + isValid);
-               return isValid;
-            }
-         } else {
-            this.plugin.debug("No item in hand or no meta");
+         // Check if weapon exists (works with BetterModel Disguise - item in hand may be disguised)
+         Weapon weapon = this.plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
+         if (weapon == null) {
+            this.plugin.debug("Weapon not found: " + pwd.getCurrentWeaponId());
             return false;
          }
+         this.plugin.debug("Valid weapon: " + pwd.getCurrentWeaponId());
+         return true;
       }
    }
 

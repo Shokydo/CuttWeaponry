@@ -247,26 +247,17 @@ public class ReloadHandler {
    }
 
    private boolean isHoldingValidWeapon(Player player, PlayerWeaponData pwd) {
-      if (pwd.getCurrentWeaponId().isEmpty()) {
+      if (pwd.getCurrentWeaponId() == null || pwd.getCurrentWeaponId().isEmpty()) {
          return false;
       } else {
-         ItemStack hand = player.getInventory().getItemInMainHand();
-         if (hand != null && hand.hasItemMeta()) {
-            ItemMeta meta = hand.getItemMeta();
-            if (meta == null) {
-               return false;
-            } else {
-               NamespacedKey key = new NamespacedKey(JavaPlugin.getPlugin(CuttWeaponry.class), "gun_id");
-               if (!meta.getPersistentDataContainer().has(key, PersistentDataType.STRING)) {
-                  return false;
-               } else {
-                  String gid = (String)meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
-                  return gid.equals(pwd.getCurrentWeaponId());
-               }
-            }
-         } else {
+         // Check if weapon exists (works with BetterModel Disguise - item in hand may be disguised)
+         Weapon weapon = this.plugin.getWeaponManager().getWeapon(pwd.getCurrentWeaponId());
+         if (weapon == null) {
+            this.plugin.debug("isHoldingValidWeapon: weapon object is null");
             return false;
          }
+         this.plugin.debug("isHoldingValidWeapon: Valid weapon: " + pwd.getCurrentWeaponId());
+         return true;
       }
    }
 
