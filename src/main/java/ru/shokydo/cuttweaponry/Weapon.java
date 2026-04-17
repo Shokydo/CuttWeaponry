@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
@@ -32,6 +33,7 @@ public class Weapon {
    private final ZoomConfig zoomConfig;
    private final RangeConfig rangeConfig;
    private final AmmoConfig ammoConfig;
+   private final ShootMultiplierConfig shootMultiplierConfig;
 
    public Weapon(String id, ConfigurationSection section) {
       this.id = id;
@@ -62,6 +64,7 @@ public class Weapon {
       this.zoomConfig = new ZoomConfig(section.getConfigurationSection("zoom"), section.getConfigurationSection("shoot"));
       this.rangeConfig = new RangeConfig(section.getConfigurationSection("range-config"));
       this.ammoConfig = new AmmoConfig(section.getConfigurationSection("ammo"));
+      this.shootMultiplierConfig = new ShootMultiplierConfig(section.getConfigurationSection("shoot-multiplier"));
    }
 
    public boolean isOffHandToggle() {
@@ -176,6 +179,10 @@ public class Weapon {
 
    public AmmoConfig getAmmoConfig() {
       return this.ammoConfig;
+   }
+
+   public ShootMultiplierConfig getShootMultiplierConfig() {
+      return this.shootMultiplierConfig;
    }
 
    public boolean isAmmoTypeValid(String ammoTypeId) {
@@ -673,6 +680,78 @@ public class Weapon {
 
       public String getDefaultType() {
          return this.defaultType;
+      }
+   }
+
+   public static class ShootMultiplierConfig {
+      private final double damage;
+      private final double recoil;
+      private final double spread;
+      private final double zoomRecoil;
+      private final double zoomSpread;
+      private final double walkRecoil;
+      private final double walkSpread;
+      private final double sneakRecoil;
+      private final double sneakSpread;
+
+      public ShootMultiplierConfig(ConfigurationSection section) {
+         if (section == null) {
+            this.damage = 1.0;
+            this.recoil = 1.0;
+            this.spread = 1.0;
+            this.zoomRecoil = 1.0;
+            this.zoomSpread = 1.0;
+            this.walkRecoil = 1.0;
+            this.walkSpread = 1.0;
+            this.sneakRecoil = 1.0;
+            this.sneakSpread = 1.0;
+         } else {
+            this.damage = section.getDouble("damage", 1.0);
+            this.recoil = section.getDouble("recoil", 1.0);
+            this.spread = section.getDouble("spread", 1.0);
+            this.zoomRecoil = section.getDouble("zoom-recoil", 1.0);
+            this.zoomSpread = section.getDouble("zoom-spread", 1.0);
+            this.walkRecoil = section.getDouble("walk-recoil", 1.0);
+            this.walkSpread = section.getDouble("walk-spread", 1.0);
+            this.sneakRecoil = section.getDouble("sneak-recoil", 1.0);
+            this.sneakSpread = section.getDouble("sneak-spread", 1.0);
+         }
+      }
+
+      public double getDamage() {
+         return this.damage;
+      }
+
+      public double getRecoil() {
+         return this.recoil;
+      }
+
+      public double getSpread() {
+         return this.spread;
+      }
+
+      public double getZoomRecoil() {
+         return this.zoomRecoil;
+      }
+
+      public double getZoomSpread() {
+         return this.zoomSpread;
+      }
+
+      public double getWalkRecoil() {
+         return this.walkRecoil;
+      }
+
+      public double getWalkSpread() {
+         return this.walkSpread;
+      }
+
+      public double getSneakRecoil() {
+         return this.sneakRecoil;
+      }
+
+      public double getSneakSpread() {
+         return this.sneakSpread;
       }
    }
 

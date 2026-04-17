@@ -9,6 +9,7 @@ ru\shokydo\cuttweaponry\Weapon$AmmoConfig.class
 ru\shokydo\cuttweaponry\EquipAnimationHandler$1.class
 ru\shokydo\cuttweaponry\ShootType.class
 ru\shokydo\cuttweaponry\ReloadHandler.class
+ru\shokydo\cuttweaponry\BetterModelIntegration.class
 ru\shokydo\cuttweaponry\PlayerDataManager.class
 ru\shokydo\cuttweaponry\Weapon$RangeConfig.class
 ru\shokydo\cuttweaponry\ZoomAnimation.class

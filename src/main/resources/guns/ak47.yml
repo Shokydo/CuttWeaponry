@@ -42,6 +42,17 @@
     equip: ak47_equip
     equip-duration: 20
 
+  shoot-multiplier:
+    damage: 1.0
+    recoil: 1.0
+    spread: 1.0
+    zoom-recoil: 1.0
+    zoom-spread: 1.0
+    walk-recoil: 1.0
+    walk-spread: 1.0
+    sneak-recoil: 1.0
+    sneak-spread: 1.0
+
   # Weapon shooting parameters
   shoot:
     type: auto

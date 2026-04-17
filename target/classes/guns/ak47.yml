@@ -2,6 +2,19 @@
   # Off-hand toggle (false = off-hand отключен)
   off-hand-toggle: false
 
+  # Movement speed multiplier when holding this weapon (1.0 = normal speed)
+  movement-speed: 1.0
+
+  # Enable/disable modifiers for this weapon
+  modifiers: true
+
+  # Zoom configuration
+  zoom:
+    enable: true
+    zoom_custom_model_data: 1002
+    zoom-effect: 2
+    zoom-reload: false
+
   # Main Hand Configuration
   main-hand:
     name: "<#FF5555>AK-47"
@@ -11,7 +24,6 @@
       - "<#FF5555>Fire Rate: <#FFFFFF>600 RPM"
     material: "WOODEN_SWORD"
     custom_model_data: 1001
-    zoom_custom_model_data: 1002
 
   animations:
     shoot: ak47_shoot
@@ -34,10 +46,6 @@
   shoot:
     type: auto
     shoot-delay: 4          # Delay between shots (ticks)
-
-    # Zoom parameters
-    zoom-effect: 2
-    zoom-reload: false
 
     # Multi-shot parameters (not used for auto)
     multi-delay: 0

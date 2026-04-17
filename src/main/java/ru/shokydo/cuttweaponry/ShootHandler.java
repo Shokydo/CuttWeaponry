@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -24,7 +25,6 @@ import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.RayTraceResult;
@@ -376,9 +376,9 @@ public class ShootHandler {
             CuttWeaponry var10000 = this.plugin;
             String var10001 = player.getName();
             var10000.debug("Player: " + var10001 + ", Weapon: " + weapon.getId());
-            double baseRecoil = ammo.getRecoil();
+            double baseRecoil = ammo.getRecoil() * weapon.getShootMultiplierConfig().getRecoil();
             final double recoilWithModifiers = this.plugin.getModifierManager().applyModifiers(baseRecoil, activeModifiers, "recoil");
-            this.plugin.debug("Base recoil: " + baseRecoil + ", Final recoil with modifiers: " + recoilWithModifiers);
+            this.plugin.debug("Base recoil (ammo * weapon): " + baseRecoil + ", Final recoil with modifiers: " + recoilWithModifiers);
             this.plugin.debug("=== END MULTI CHARGE SHOOT MODIFIERS DEBUG ===");
 
             for(int shotIndex = 0; shotIndex < shotsToFire; ++shotIndex) {
@@ -538,9 +538,9 @@ public class ShootHandler {
                   CuttWeaponry var10000 = this.plugin;
                   String var10001 = player.getName();
                   var10000.debug("Player: " + var10001 + ", Weapon: " + weapon.getId());
-                  double baseRecoil = ammo.getRecoil();
+                  double baseRecoil = ammo.getRecoil() * weapon.getShootMultiplierConfig().getRecoil();
                   final double recoilWithModifiers = this.plugin.getModifierManager().applyModifiers(baseRecoil, activeModifiers, "recoil");
-                  this.plugin.debug("Base recoil: " + baseRecoil + ", Final recoil with modifiers: " + recoilWithModifiers);
+                  this.plugin.debug("Base recoil (ammo * weapon): " + baseRecoil + ", Final recoil with modifiers: " + recoilWithModifiers);
                   this.plugin.debug("=== END MULTI SHOOT MODIFIERS DEBUG ===");
 
                   for(int shotIndex = 0; shotIndex < shotsToFire; ++shotIndex) {
@@ -607,22 +607,23 @@ public class ShootHandler {
       boolean isMoving = this.plugin.getMovementListener().isPlayerMoving(player.getUniqueId());
       double baseSpread;
       double baseRecoil;
+      Weapon.ShootMultiplierConfig weaponMultipliers = weapon.getShootMultiplierConfig();
       if (pwd.isZoomed()) {
-         baseSpread = ammo.getZoomSpread();
-         baseRecoil = ammo.getZoomRecoil();
+         baseSpread = ammo.getZoomSpread() * weaponMultipliers.getZoomSpread();
+         baseRecoil = ammo.getZoomRecoil() * weaponMultipliers.getZoomRecoil();
       } else {
-         baseSpread = ammo.getSpread();
-         baseRecoil = ammo.getRecoil();
+         baseSpread = ammo.getSpread() * weaponMultipliers.getSpread();
+         baseRecoil = ammo.getRecoil() * weaponMultipliers.getRecoil();
       }
 
       double spreadMultiplier = 1.0;
       double recoilMultiplier = 1.0;
       if (isSneaking) {
-         spreadMultiplier = ammo.getSneakSpreadMultiplier();
-         recoilMultiplier = ammo.getSneakRecoilMultiplier();
+         spreadMultiplier = ammo.getSneakSpreadMultiplier() * weaponMultipliers.getSneakSpread();
+         recoilMultiplier = ammo.getSneakRecoilMultiplier() * weaponMultipliers.getSneakRecoil();
       } else if (isMoving) {
-         spreadMultiplier = ammo.getWalkSpreadMultiplier();
-         recoilMultiplier = ammo.getWalkRecoilMultiplier();
+         spreadMultiplier = ammo.getWalkSpreadMultiplier() * weaponMultipliers.getWalkSpread();
+         recoilMultiplier = ammo.getWalkRecoilMultiplier() * weaponMultipliers.getWalkRecoil();
       }
 
       double spread = baseSpread * spreadMultiplier;
@@ -795,9 +796,9 @@ public class ShootHandler {
             this.plugin.debug("Distance: " + distance + " / MaxRange: " + maxRange);
             this.plugin.debug("HitBlockFirst: " + hitBlockFirst);
             this.plugin.debug("DamageMultiplier: " + damageMultiplier);
-            double baseDamage = ammo.getDamage();
+            double baseDamage = ammo.getDamage() * weapon.getShootMultiplierConfig().getDamage();
             double damage = this.calculateDamage(weapon, distance, baseDamage, ammo) * damageMultiplier;
-            this.plugin.debug("Base ammo damage: " + baseDamage);
+            this.plugin.debug("Base ammo damage with weapon multiplier: " + baseDamage);
             this.plugin.debug("Calculated damage (with range): " + damage);
             int ammoAmount = ammo.getAmount();
             if (ammoAmount > 1) {
@@ -908,7 +909,7 @@ public class ShootHandler {
          } else {
             if (entityHit != null && entityHit.getHitEntity() instanceof LivingEntity && !hitBlockFirst) {
                LivingEntity target = (LivingEntity)entityHit.getHitEntity();
-               double baseDamage = ammo.getDamage();
+               double baseDamage = ammo.getDamage() * weapon.getShootMultiplierConfig().getDamage();
                double damage = this.calculateDamage(weapon, distance, baseDamage, ammo) * damageMultiplier;
                this.plugin.debug("Hit entity " + target.getName() + " for " + damage + " damage at distance " + distance);
                target.damage(damage, player);
